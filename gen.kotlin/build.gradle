@@ -7,7 +7,7 @@ description = 'GumTree tree generator for Kotlin using Kotlin PSI.'
 
 dependencies {
     implementation project(':core')
-    implementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21'
+    implementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0'
 
     testImplementation project(':gen.treesitter-ng')
 }
