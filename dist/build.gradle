@@ -90,6 +90,10 @@ shadowJar {
 distributions {
     shadow {
         distributionBaseName = 'gumtree'
+        contents {
+            // GumTree's license at the root of the distribution.
+            from(rootProject.files('COPYING', 'COPYING.LESSER'))
+        }
     }
 }
 

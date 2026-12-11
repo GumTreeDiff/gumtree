@@ -7,6 +7,14 @@ repositories {
     mavenCentral()
 }
 
+// Ship GumTree's license in every jar (binary, sources, javadoc and the fat
+// jar): the LGPL-3.0, plus the GPL-3.0 whose terms it incorporates.
+tasks.withType(Jar).configureEach {
+    from(rootProject.files('COPYING', 'COPYING.LESSER')) {
+        into 'META-INF'
+    }
+}
+
 // Tree-sitter loads its native library through System.load, a restricted
 // method the JDK warns about (and will eventually block) unless native
 // access is enabled.

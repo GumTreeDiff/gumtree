@@ -26,8 +26,9 @@ publishing {
 
                 licenses {
                     license {
-                        name = 'GNU Lesser General Public License v3.0'
-                        url = 'https://www.gnu.org/copyleft/lesser.html'
+                        name = 'GNU Lesser General Public License v3.0 or later'
+                        url = 'https://spdx.org/licenses/LGPL-3.0-or-later.html'
+                        distribution = 'repo'
                     }
                 }
 
