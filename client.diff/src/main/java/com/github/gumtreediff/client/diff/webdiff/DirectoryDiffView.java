@@ -54,7 +54,7 @@ public class DirectoryDiffView {
                             iff(comparator.getAddedFiles().size() > 0,
                                 draggableFiles(comparator.getAddedFiles(), comparator.getDst(), "added")))
                     ).withClass("cards")
-                ).withClass("page")
+                ).withClasses("page", "narrow")
             )).withLang("en");
     }
 

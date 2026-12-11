@@ -52,7 +52,7 @@ public class EditScriptView {
                                     .withClasses("edit-script", "scroll-area")
                         ).withClass("pane")
                     ).withClass("panes")
-                ).withClasses("page", "fill")
+                ).withClasses("page", "fill", "narrow")
             )
         ).withLang("en");
     }

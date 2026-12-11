@@ -108,6 +108,13 @@ h1, h2 {
 	overflow: hidden;
 }
 
+/* Pages with a single column of content, like the file list, centered with their toolbar on wide screens. */
+.page.narrow {
+	width: 100%;
+	max-width: 80rem;
+	margin-inline: auto;
+}
+
 .toolbar {
 	display: flex;
 	flex-wrap: wrap;

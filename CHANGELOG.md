@@ -25,6 +25,7 @@
 * Update the bundled Monaco editor from 0.52.2 to 0.58.0
 * Webdiff's tree and text diffs open Monaco's search on ⌘F / Ctrl+F from anywhere in the page, in the last clicked side, and list it in their keyboard help
 * Webdiff's code panes, including the edit script, are framed with a thin header naming the side (before / after) and the file path relative to the compared folder, replacing the large file name titles
+* Webdiff's file list and edit script are centered and capped in width on wide screens, while the tree and text diffs keep the whole window
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed
