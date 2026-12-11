@@ -2,7 +2,7 @@
 
 ## Build, test, and lint
 
-Use the Gradle wrapper from the repository root. The build targets Java 17 and the wrapper supplies Gradle 9.7.1.
+Use the Gradle wrapper from the repository root. The build uses a Java 25 toolchain and the wrapper supplies Gradle 9.8.2.
 
 ```bash
 # Build, test, Checkstyle, and package all subprojects
@@ -28,7 +28,7 @@ Use the Gradle wrapper from the repository root. The build targets Java 17 and t
 ./gradlew :dist:shadowDistZip
 ```
 
-Tests use JUnit Jupiter. The common `java-conv` convention in `buildSrc` applies Java 17, JUnit Platform, and the repository Checkstyle configuration (`gumtree_checkstyle.xml`, with suppressions in `checkstyle_ignore.xml`) to the Java modules. `gen.srcml` uses the external-test convention, so its tests are skipped unless the required `srcml` executable is installed and `-PtestExternal` is supplied:
+Tests use JUnit Jupiter. The common `java-conv` convention in `buildSrc` applies the Java 25 toolchain, JUnit Platform, and the repository Checkstyle configuration (`gumtree_checkstyle.xml`, with suppressions in `checkstyle_ignore.xml`) to the Java modules. `gen.srcml` uses the external-test convention, so its tests are skipped unless the required `srcml` executable is installed and `-PtestExternal` is supplied:
 
 ```bash
 ./gradlew -PtestExternal :gen.srcml:test

@@ -7,15 +7,14 @@ repositories {
     mavenCentral()
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.release = 17
-}
-
 compileJava {
     options.compilerArgs << '-Xlint:deprecation'
 }
 
 java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
     withJavadocJar()
     withSourcesJar()
 }
