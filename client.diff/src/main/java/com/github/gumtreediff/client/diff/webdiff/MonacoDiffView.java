@@ -59,7 +59,8 @@ public class MonacoDiffView {
                 ).withClasses("container-fluid", "h-100"),
                 script("config = { file: \"" + srcFile.getName() + "\", left: " + getLeftJsConfig(diff, id)
                         + ", right: " + getRightJsConfig(diff, id)
-                        + ", mappings: " + getMappingsJsConfig(diff) + "};").withType("text/javascript"),
+                        + ", mappings: " + getMappingsJsConfig(diff)
+                        + " anchors: " + getAnchorsJsConfig(diff) + "};").withType("text/javascript"),
                 script().withSrc("/monaco/min/vs/loader.js").withType("text/javascript"),
                 script().withSrc("/dist/monaco.js").withType("text/javascript"),
                 script().withSrc("/dist/shortcuts.js").withType("text/javascript")
@@ -119,19 +120,32 @@ public class MonacoDiffView {
         return b.toString();
     }
 
+    /**
+     * Start offsets of the mapped leaves that are not part of a move, as
+     * [srcPos, dstPos] pairs. The client turns them into line anchors to
+     * synchronize the scrolling of both editors.
+     */
+    private static String getAnchorsJsConfig(Diff diff) {
+        TreeClassifier c = diff.createAllNodeClassifier();
+        StringBuilder b = new StringBuilder();
+        b.append("[");
+        for (Tree t: diff.src.getRoot().preOrder()) {
+            if (t.isLeaf() && diff.mappings.isSrcMapped(t) && !c.getMovedSrcs().contains(t)) {
+                Tree d = diff.mappings.getDstForSrc(t);
+                b.append("[").append(t.getPos()).append(",").append(d.getPos()).append("],");
+            }
+        }
+        b.append("]");
+        return b.toString();
+    }
+
     private static void appendRange(StringBuilder b, Tree t, String kind) {
         b.append("{")
                 .append("from: ").append(t.getPos())
                 .append(",").append("to: ").append(t.getEndPos()).append(",")
                 .append("index: ").append(t.getMetrics().depth).append(",")
                 .append("kind: ").append("\"" + kind + "\"").append(",")
-                .append("tooltip: ").append("\"" + tooltip(t) + "\"").append(",")
                 .append("}").append(",");
-    }
-
-    private static String tooltip(Tree t) {
-        return (t.getParent() != null)
-                ? t.getParent().getType() + "/" + t.getType() : t.getType().toString();
     }
 
     private static class MenuBar {
@@ -145,7 +159,11 @@ public class MonacoDiffView {
                         rawHtml("<button class=\"btn btn-primary btn-sm\" id=\"legend\" data-bs-toggle=\"popover\" data-bs-placement=\"bottom\" " +
                                     "data-bs-html=\"true\" data-bs-content=\"<span class='deleted'>&nbsp;&nbsp;</span> deleted<br><span class='inserted'>&nbsp;&nbsp;</span> added<br><span class='moved'>&nbsp;&nbsp;</span> moved<br><span class='updated';>&nbsp;&nbsp;</span> updated<br>\">Legend</button>"),
                         rawHtml("<button class=\"btn btn-primary btn-sm\" id=\"shortcuts\" data-bs-toggle=\"popover\" data-bs-placement=\"bottom\" " +
-                                "data-bs-html=\"true\" data-bs-content=\"<b>q</b> quit<br><b>l</b> list<br><b>n</b> next<br><b>t</b> top<br><b>b</b> bottom\">Shortcuts</button>")
+                                "data-bs-html=\"true\" data-bs-content=\"<b>q</b> quit<br><b>l</b> list<br><b>n</b> next change<br><b>p</b> previous change<br><b>t</b> top<br><b>b</b> bottom<br><b>Esc</b> clear selection\">Shortcuts</button>"),
+                        button("Sync scroll").withId("sync-scroll").withType("button")
+                                .withClasses("btn", "btn-primary", "btn-sm", "active")
+                                .attr("aria-pressed", "true")
+                                .withTitle("Scroll both sides together, aligned on the unmoved code")
                     ).withClass("btn-group mr-2"),
                     div(
                         a("Back").withHref("/list").withClasses("btn", "btn-default", "btn-sm", "btn-primary"),

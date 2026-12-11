@@ -13,3 +13,8 @@
 .updated {
 	background-color: GoldenRod;
 }
+
+/* Selected node and its counterpart: distinct from the edit colors above. */
+.gumtree-selected {
+	background-color: LightSkyBlue;
+}
