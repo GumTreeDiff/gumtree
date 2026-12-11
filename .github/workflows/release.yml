@@ -16,26 +16,24 @@ jobs:
   version:
     runs-on: ubuntu-24.04
     outputs:
-      matches_tag: ${{ steps.version.outputs.matches_tag }}
+      matches_tag: ${{ steps.tag.outputs.matches_tag }}
       version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout GumTree
         uses: actions/checkout@v7
         with:
           show-progress: ''
-      - name: Check release tag
+      - name: Read GumTree version
         id: version
+        uses: ./.github/actions/read-version
+      - name: Check release tag
+        id: tag
         shell: bash
         env:
+          VERSION: ${{ steps.version.outputs.version }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          version=$(sed -n "s/^def projectsVersion = '\\([^']*\\)'.*/\\1/p" build.gradle)
-          if [[ -z "$version" ]]; then
-            echo "Could not determine projectsVersion from build.gradle" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$version" != *SNAPSHOT && "v$version" == "$RELEASE_TAG" ]]; then
+          if [[ "$VERSION" != *SNAPSHOT && "v$VERSION" == "$RELEASE_TAG" ]]; then
             echo "matches_tag=true" >> "$GITHUB_OUTPUT"
           else
             echo "matches_tag=false" >> "$GITHUB_OUTPUT"

@@ -24,14 +24,7 @@ jobs:
           show-progress: ''
       - name: Read GumTree version
         id: version
-        shell: bash
-        run: |
-          version=$(sed -n "s/^def projectsVersion = '\\([^']*\\)'.*/\\1/p" build.gradle)
-          if [[ -z "$version" ]]; then
-            echo "Could not determine projectsVersion from build.gradle" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/read-version
 
   build:
     if: ${{ !contains(github.event.head_commit.message || '', '[no ci]') && !startsWith(github.event.head_commit.message || '', 'doc') }}

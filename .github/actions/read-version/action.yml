@@ -1,0 +1,21 @@
+name: Read GumTree version
+description: Read projectsVersion from build.gradle.
+
+outputs:
+  version:
+    description: The GumTree version declared in build.gradle.
+    value: ${{ steps.read.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Read projectsVersion
+      id: read
+      shell: bash
+      run: |
+        version=$(sed -n "s/^def projectsVersion = '\\([^']*\\)'.*/\\1/p" build.gradle)
+        if [[ -z "$version" ]]; then
+          echo "Could not determine projectsVersion from build.gradle" >&2
+          exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
