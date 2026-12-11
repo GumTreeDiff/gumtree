@@ -14,40 +14,58 @@
  * You should have received a copy of the GNU Lesser General Public License
  * along with GumTree.  If not, see <http://www.gnu.org/licenses/>.
  *
- * Copyright 2011-2015 Jean-Rémy Falleri <jr.falleri@gmail.com>
- * Copyright 2011-2015 Floréal Morandat <florealm@gmail.com>
+ * Copyright 2020 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
 package com.github.gumtreediff.client.diff.webdiff;
 
-import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.io.ActionsIoUtils;
 import j2html.tags.specialized.HtmlTag;
+
+import java.io.File;
 
 import static j2html.TagCreator.*;
 
-import java.io.File;
-import java.io.IOException;
-
 public class TextDiffView {
 
-    public static HtmlTag build(File srcFile, File dstFile, Diff diff,
-                                String selectedMatcherId, String selectedGeneratorId, int id) throws IOException {
-        String returnTo = "/raw-diff/" + id;
+    public static HtmlTag build(File srcFile, File dstFile, int id) {
         return html(
             Page.head(),
             body(
                 div(
-                    Page.toolbar(
-                        Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
-                        Page.help(Page.TOP, Page.BOTTOM, Page.LIST, Page.QUIT),
-                        Page.navigation(true)
-                    ),
-                    h1(join("Raw edit script ", small(srcFile.getName() + " → " + dstFile.getName()))),
-                    pre(ActionsIoUtils.toText(diff.src, diff.editScript, diff.mappings).toString())
-                            .withClass("edit-script")
-                ).withClass("page")
+                    Page.toolbar(Page.help(Page.LIST, Page.QUIT), Page.navigation(true)),
+                    div(
+                        div(
+                            h2(srcFile.getName() + " → " + dstFile.getName()),
+                            div().withId("container").withClass("editor")
+                        ).withClass("pane")
+                    ).withClass("panes")
+                ).withClasses("page", "fill"),
+                script("config = { file: \"" + jsString(srcFile.getName()) + "\", left: " + getLeftJsConfig(id)
+                        + ", right: " + getRightJsConfig(id)
+                        + "};"),
+                script().withSrc("/monaco/min/vs/loader.js"),
+                script().withSrc("/dist/text-diff.js")
             )
         ).withLang("en");
+    }
+
+    private static String jsString(String s) {
+        return s.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    private static String getLeftJsConfig(int id) {
+        StringBuilder b = new StringBuilder();
+        b.append("{");
+        b.append("url:").append("\"/left/" + id + "\"").append(",");
+        b.append("}");
+        return b.toString();
+    }
+
+    private static String getRightJsConfig(int id) {
+        StringBuilder b = new StringBuilder();
+        b.append("{");
+        b.append("url:").append("\"/right/" + id + "\"").append(",");
+        b.append("}");
+        return b.toString();
     }
 }

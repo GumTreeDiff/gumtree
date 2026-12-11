@@ -29,13 +29,13 @@ import java.io.File;
 
 import static j2html.TagCreator.*;
 
-public class MonacoDiffView {
+public class TreeDiffView {
 
     public static HtmlTag build(File srcFile, File dstFile, Diff diff, int id,
                                 String selectedMatcherId, String selectedGeneratorId) {
-        String returnTo = "/monaco-diff/" + id;
+        String returnTo = "/tree-diff/" + id;
         return html(
-            Page.head(link().withRel("stylesheet").withHref("/dist/monaco.css")),
+            Page.head(link().withRel("stylesheet").withHref("/dist/tree-diff.css")),
             body(
                 div(
                     Page.toolbar(
@@ -80,7 +80,7 @@ public class MonacoDiffView {
                         + ", mappings: " + getMappingsJsConfig(diff)
                         + " anchors: " + getAnchorsJsConfig(diff) + "};"),
                 script().withSrc("/monaco/min/vs/loader.js"),
-                script().withSrc("/dist/monaco.js")
+                script().withSrc("/dist/tree-diff.js")
             )
         ).withLang("en");
     }

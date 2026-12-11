@@ -10,10 +10,11 @@
 * Fix plugin discovery and restore the JSON generator in the CLI distribution
 * Make DOT diff labels configurable and preserve their original content
 * Tree-sitter generators are 2–10× faster, label multi-line nodes with their source text, and compute correct offsets after non-ASCII characters and byte order marks
-* Webdiff's Monaco view scrolls both sides together, aligned on unmoved code, highlights a selected moved or updated node with its counterpart, navigates changes with `n` / `p` (and `t` / `b` for top and bottom), marks only outermost changes in the scrollbar using the legend colors, and no longer shows node types on hover
-* Remove Webdiff's Mergely view, which duplicated the monaco-native text diff and needed a CDN; the monaco-native view now has syntax highlighting
+* Webdiff's tree diff view (formerly the Monaco view) scrolls both sides together, aligned on unmoved code, highlights a selected moved or updated node with its counterpart, navigates changes with `n` / `p` (and `t` / `b` for top and bottom), marks only outermost changes in the scrollbar using the legend colors, and no longer shows node types on hover
+* Remove Webdiff's Mergely view, which duplicated the text diff view (formerly monaco-native) and needed a CDN; the text diff view now has syntax highlighting
 * Remove Webdiff's classic view; its page lives on in the `htmldiff` client, which now produces a fully standalone page that works offline (no Bootstrap, jQuery or toolbar, no node type tooltips)
 * Webdiff no longer loads Bootstrap and jQuery from CDNs: its pages use a small bundled stylesheet, so they work offline, render in standards mode, and keyboard shortcuts work again on the file list and raw view
+* Webdiff's views are named after what they show: tree diff, text diff and edit script (formerly monaco, monaco-native and raw), with matching URLs
 * Webdiff's toolbar shows the color legend, previous / next change buttons, a settings dialog choosing the matcher and tree generator together (replacing the toolbar selectors), and a keyboard shortcuts help (`?`)
 
 ## v4.1.0

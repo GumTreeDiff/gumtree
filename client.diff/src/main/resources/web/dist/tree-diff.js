@@ -71,7 +71,7 @@ function getLanguage() {
         return undefined;
 }
 
-// Same colors as the edit classes in monaco.css.
+// Same colors as the edit classes in tree-diff.css.
 function getEditColor(edit) {
     if (edit == "inserted") return 'MediumSeaGreen';
     else if (edit == "deleted") return 'IndianRed';

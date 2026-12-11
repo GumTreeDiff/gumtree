@@ -44,7 +44,7 @@ import static spark.Spark.*;
 @Register(description = "Web diff client", options = WebDiff.WebDiffOptions.class, priority = Registry.Priority.HIGH)
 public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
     private static final Pattern SETTINGS_RETURN_PATH =
-            Pattern.compile("^/(monaco-diff/\\d+|raw-diff/\\d+)$");
+            Pattern.compile("^/(tree-diff/\\d+|edit-script/\\d+)$");
 
     private volatile String selectedMatcherId;
     private volatile String selectedGeneratorId;
@@ -97,34 +97,34 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             if (comparator.isDirMode())
                 response.redirect("/list");
             else
-                response.redirect("/monaco-diff/0");
+                response.redirect("/tree-diff/0");
             return "";
         });
         get("/list", (request, response) -> {
             return Page.render(DirectoryDiffView.build(comparator));
         });
-        get("/monaco-diff/:id", (request, response) -> {
+        get("/tree-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             String matcherId = selectedMatcherId;
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return Page.render(MonacoDiffView.build(pair.first, pair.second, diff, id, matcherId, generatorId));
+            return Page.render(TreeDiffView.build(pair.first, pair.second, diff, id, matcherId, generatorId));
         });
-        get("/monaco-native-diff/:id", (request, response) -> {
+        get("/text-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            return Page.render(MonacoNativeDiffView.build(pair.first, pair.second, id));
+            return Page.render(TextDiffView.build(pair.first, pair.second, id));
         });
-        get("/raw-diff/:id", (request, response) -> {
+        get("/edit-script/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             String matcherId = selectedMatcherId;
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return Page.render(TextDiffView.build(pair.first, pair.second, diff, matcherId, generatorId, id));
+            return Page.render(EditScriptView.build(pair.first, pair.second, diff, matcherId, generatorId, id));
         });
         get("/left/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
