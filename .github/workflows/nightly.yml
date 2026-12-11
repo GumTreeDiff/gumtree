@@ -27,7 +27,6 @@ jobs:
         uses: ./.github/actions/read-version
 
   build:
-    if: ${{ !contains(github.event.head_commit.message || '', '[no ci]') && !startsWith(github.event.head_commit.message || '', 'doc') }}
     uses: ./.github/workflows/reusable-build.yml
     with:
       upload_distribution: ${{ github.event_name == 'schedule' }}
@@ -35,7 +34,7 @@ jobs:
       contents: read
 
   benchmarks:
-    if: ${{ github.event_name == 'schedule' && !contains(github.event.head_commit.message || '', '[no ci]') && !startsWith(github.event.head_commit.message || '', 'doc') }}
+    if: ${{ github.event_name == 'schedule' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -114,7 +113,7 @@ jobs:
 
   docker:
     needs: build
-    if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && !contains(github.event.head_commit.message || '', '[no ci]') && !startsWith(github.event.head_commit.message || '', 'doc') }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
