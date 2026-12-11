@@ -189,6 +189,24 @@ document.addEventListener("change", event => {
     applyDiffColors();
 });
 
+// Options shared by the read-only Monaco editors of the diff views: the code font, and no
+// editing aids that would compete with the change colors around the cursor.
+function readOnlyCodeOptions() {
+    return {
+        readOnly: true,
+        // Follows the size of its container, for instance when the window is resized.
+        automaticLayout: true,
+        fontFamily: codeFontFamily(),
+        fontSize: codeFontSize(),
+        // Ligatures would hide which characters changed (!= drawn as one symbol).
+        fontLigatures: false,
+        occurrencesHighlight: "off",
+        selectionHighlight: false,
+        renderLineHighlight: "none",
+        matchBrackets: "never",
+    };
+}
+
 // Makes the given Monaco editors use the code font and size, also when they change.
 function followCodeFontInMonaco(editors) {
     onCodeFontChange(() => {

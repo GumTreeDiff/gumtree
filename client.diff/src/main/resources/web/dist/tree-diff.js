@@ -18,16 +18,13 @@
  * Copyright 2011-2015 Floréal Morandat <florealm@gmail.com>
  */
 
-function getEditorOptions(text) {
+// Options of the editor showing one side of the diff. Its model is named after the file
+// so that Monaco picks the syntax highlighting from its extension.
+function getEditorOptions(side, text) {
     return {
-        value: text,
-        readOnly: true,
-        language: getLanguage(),
-        automaticLayout: true,
-        fontFamily: codeFontFamily(),
-        fontSize: codeFontSize(),
-        // Ligatures would hide which characters changed (!= drawn as one symbol).
-        fontLigatures: false,
+        ...readOnlyCodeOptions(),
+        model: monaco.editor.createModel(text, undefined, monaco.Uri.file("/" + side + "/" + config.file)),
+        ariaLabel: (side === "left" ? "Before: " : "After: ") + config.file,
         scrollBeyondLastLine: false,
         // Scroll synchronization assumes that every line has the same height: folding
         // a block on one side would shift everything below it.
@@ -38,44 +35,6 @@ function getEditorOptions(text) {
             enabled: false,
         },
     };
-}
-
-function getLanguage() {
-    let extension = config.file.split('.').pop().toLowerCase();
-    if (extension == "java")
-        return "java";
-    else if (extension == "js")
-        return "javascript";
-    else if (extension == "rb")
-        return "ruby";
-    else if (extension == "css")
-        return "css";
-    else if (extension == "py")
-        return "python";
-    else if (extension == "cs")
-        return "csharp";
-    else if (extension == "r")
-        return "r";
-    else if (extension == "php")
-        return "php";
-    else if (extension == "c" || extension == "h" || extension == "cpp")
-        return "cpp";
-    else if (extension == "ts")
-        return "typescript";
-    else if (extension == "rs")
-        return "rust";
-    else if (extension == "kt")
-        return "kotlin";
-    else if (extension == "xml")
-        return "xml";
-    else if (extension == "yaml")
-        return "yaml";
-    else if (extension == "go")
-        return "go";
-    else if (extension == "ml")
-        return "ocaml";
-    else
-        return undefined;
 }
 
 // Color of a tree-diff.css variable (--gt-inserted, --gt-moved, ...) in the current theme.
@@ -347,7 +306,7 @@ function setupNavigation(leftEditor, rightEditor, leftBlocks, rightBlocks, scrol
 // Innermost updated or moved node range at the given position, if any.
 function innermostChangedRange(editor, position) {
     let innermost = null;
-    for (const decoration of editor.getModel().getDecorationsInRange(position, editor.id, true)) {
+    for (const decoration of editor.getModel().getDecorationsInRange(position)) {
         const kind = decoration.options.className;
         if ((kind === "updated" || kind === "moved") && (innermost === null || innermost.containsRange(decoration.range)))
             innermost = decoration.range;
@@ -395,11 +354,11 @@ require(['vs/editor/editor.main'], function() {
             fetch(config.left.url)
                 .then(result => result.text())
                 .then(text => codeFontReady().then(() =>
-                    monaco.editor.create(document.getElementById('left-container'), getEditorOptions(text)))),
+                    monaco.editor.create(document.getElementById('left-container'), getEditorOptions("left", text)))),
             fetch(config.right.url)
                 .then(result => result.text())
                 .then(text => codeFontReady().then(() =>
-                    monaco.editor.create(document.getElementById('right-container'), getEditorOptions(text))))
+                    monaco.editor.create(document.getElementById('right-container'), getEditorOptions("right", text))))
         ]
     ).then(([leftEditor, rightEditor]) => {
         followCodeFontInMonaco([leftEditor, rightEditor]);
@@ -413,18 +372,20 @@ require(['vs/editor/editor.main'], function() {
         markOutermost(config.right.ranges);
 
         // Change decorations, recreated when the theme changes to update their ruler colors.
-        const decorate = (editor, ranges, ids) => {
+        const decorate = (collection, editor, ranges) => {
             const colors = Object.fromEntries(["deleted", "inserted", "moved", "updated"].map(kind => [kind, cssColor(kind)]));
             const model = editor.getModel();
-            return editor.deltaDecorations(ids, ranges.map(range => getDecoration(
+            collection.set(ranges.map(range => getDecoration(
                 range, model.getPositionAt(range.from), model.getPositionAt(range.to), colors)));
         };
-        let leftIds = decorate(leftEditor, config.left.ranges, []);
-        let rightIds = decorate(rightEditor, config.right.ranges, []);
-        onThemeChange(() => {
-            leftIds = decorate(leftEditor, config.left.ranges, leftIds);
-            rightIds = decorate(rightEditor, config.right.ranges, rightIds);
-        });
+        const leftChanges = leftEditor.createDecorationsCollection();
+        const rightChanges = rightEditor.createDecorationsCollection();
+        const decorateAll = () => {
+            decorate(leftChanges, leftEditor, config.left.ranges);
+            decorate(rightChanges, rightEditor, config.right.ranges);
+        };
+        decorateAll();
+        onThemeChange(decorateAll);
 
         setupMappingSelection(leftEditor, rightEditor);
 

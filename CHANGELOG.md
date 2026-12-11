@@ -21,6 +21,7 @@
 * Webdiff shows code in JetBrains Mono by default and its settings offer Fira Code, Roboto Mono, Inconsolata or the system monospace font, and the code font size; these fonts are bundled (about 230 KB, SIL Open Font License) so they work offline, and ligatures are disabled so changed characters stay visible
 * Webdiff's tree diff settings offer palettes for the change colors: classic, soft, ocean and colorblind-friendly (based on the Okabe-Ito palette), each in light and dark versions
 * Fix webdiff's text diff, which could be edited and did not follow window resizing, and disable code folding in the tree diff, which broke scroll synchronization
+* Webdiff's tree diff picks syntax highlighting from the file name, like the text diff, so it covers every language Monaco knows; both views drop the cursor and word highlights that competed with the change colors, and label their two sides for screen readers; the text diff shows whitespace-only changes and collapses long unchanged regions
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed
