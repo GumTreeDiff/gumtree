@@ -5,9 +5,6 @@
 <suppressions>
     <suppress files=".*generated-src.*" checks=".*"/>
     <suppress files=".*IndentingXMLStreamWriter.java" checks=".*"/>
-    <suppress files=".*InfoTree.java" checks=".*"/>
-    <suppress files=".*LabelDictionary.java" checks=".*"/>
-    <suppress files=".*RtedAlgorithm.java" checks=".*"/>
     <suppress files=".*StreamWriterDelegate.java" checks=".*"/>
     <suppress files=".*HungarianAlgorithm.java" checks=".*"/>
     <suppress files=".*Indentation.java" checks=".*"/>

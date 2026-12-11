@@ -29,7 +29,6 @@ import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerBottomUpMatch
 import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerLeavesMatcher;
 import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerParallelLeavesMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.*;
-import com.github.gumtreediff.matchers.optimal.rted.RtedMatcher;
 import com.github.gumtreediff.matchers.optimizations.CrossMoveMatcherThetaF;
 import com.github.gumtreediff.matchers.optimizations.IdenticalSubtreeMatcherThetaA;
 import com.github.gumtreediff.matchers.optimizations.InnerNodesMatcherThetaD;
@@ -190,18 +189,6 @@ public class CompositeMatchers {
          */
         public SimpleIdGumtreeTheta() {
             super(new IdMatcher(), new GreedySubtreeMatcher(), new SimpleBottomUpMatcher(), new LcsOptMatcherThetaB(),
-                    new UnmappedLeavesMatcherThetaC(), new InnerNodesMatcherThetaD(), new LeafMoveMatcherThetaE(),
-                    new CrossMoveMatcherThetaF());
-        }
-    }
-
-    @Register(id = "rted-theta")
-    public static class RtedTheta extends CompositeMatcher {
-        /**
-         * Instantiates RTED with Theta A-F.
-         */
-        public RtedTheta() {
-            super(new IdenticalSubtreeMatcherThetaA(), new RtedMatcher(), new LcsOptMatcherThetaB(),
                     new UnmappedLeavesMatcherThetaC(), new InnerNodesMatcherThetaD(), new LeafMoveMatcherThetaE(),
                     new CrossMoveMatcherThetaF());
         }

@@ -179,7 +179,7 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
          'com.github.gumtreediff.matchers.AutoMatchers$SimpleGumtreeAuto',
          'com.github.gumtreediff.matchers.heuristic.gt.AssignmentMatcher',
          'com.github.gumtreediff.matchers.heuristic.gt.ContextualMatcher',
-         'com.github.gumtreediff.matchers.optimal.rted.RtedMatcher'].each { clazz ->
+         'com.github.gumtreediff.matchers.optimal.zs.ZsMatcher'].each { clazz ->
             if (!matcherIndex.contains(clazz))
                 throw new GradleException("Matcher index is missing '${clazz}'.")
         }

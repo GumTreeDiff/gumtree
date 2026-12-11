@@ -2,6 +2,7 @@
 
 ## Unreleased
 * **Breaking:** GumTree now requires Java 25 or later
+* **Breaking:** Removed the `rted-theta` matcher and the RTED algorithm, whose AGPL-3.0 license is incompatible with GumTree's LGPL-3.0
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code
 * Webdiff matcher and tree generator selection is available only on GumTree diff views
