@@ -1,20 +1,26 @@
-FROM ubuntu:noble AS build-stage
+# srcML packages, one stage per architecture, selected below through the
+# BUILDARCH (machine running the build) and TARGETARCH (image platform) args.
+FROM scratch AS srcml-amd64
+ADD https://github.com/srcML/srcML/releases/download/v1.1.0/srcml_1.1.0-1_ubuntu24.04_amd64.deb /srcml.deb
 
-ARG TARGETARCH
+FROM scratch AS srcml-arm64
+ADD https://github.com/srcML/srcML/releases/download/v1.1.0/srcml_1.1.0-1_ubuntu24.10_arm64.deb /srcml.deb
+
+FROM srcml-${BUILDARCH} AS srcml-build
+FROM srcml-${TARGETARCH} AS srcml-target
+
+# GumTree is platform independent: compile and test it once, natively on the
+# build machine, instead of once per target platform under emulation.
+FROM --platform=$BUILDPLATFORM ubuntu:noble AS build-stage
+
 ARG DEBIAN_FRONTEND=noninteractive
 ENV TZ=GMT
 ENV LANG=C.UTF-8
 
 # Install all dependencies
-RUN apt-get update \
-	&& apt-get install -y --no-install-recommends openjdk-25-jdk-headless wget && \
-    if [ "${TARGETARCH}" = "arm64" ]; then \
-            wget https://github.com/srcML/srcML/releases/download/v1.1.0/srcml_1.1.0-1_ubuntu24.10_arm64.deb && \
-            apt install -y --no-install-recommends ./srcml_1.1.0-1_ubuntu24.10_arm64.deb; \
-        else \
-            wget https://github.com/srcML/srcML/releases/download/v1.1.0/srcml_1.1.0-1_ubuntu24.04_amd64.deb && \
-            apt install -y --no-install-recommends ./srcml_1.1.0-1_ubuntu24.04_amd64.deb; \
-    fi
+COPY --from=srcml-build /srcml.deb /tmp/srcml.deb
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends openjdk-25-jdk-headless /tmp/srcml.deb
 
 # Compile gumtree
 COPY . /opt/gumtree
@@ -22,25 +28,19 @@ RUN /opt/gumtree/gradlew -PtestExternal -p /opt/gumtree build
 
 FROM ubuntu:noble AS final-stage
 
-ARG TARGETARCH
 ARG DEBIAN_FRONTEND=noninteractive
 ENV TZ=GMT
 ENV LANG=C.UTF-8
 
 # Copy gumtree distribution from build-stage.
 COPY --from=build-stage /opt/gumtree/dist/build/install/gumtree/ /opt/gumtree
-# Copy srcml package from build-stage.
-COPY --from=build-stage /*.deb /opt
+# Copy the srcML package matching the image platform.
+COPY --from=srcml-target /srcml.deb /tmp/srcml.deb
 
 # Install all dependencies
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends openjdk-25-jre-headless && \
-    if [ "${TARGETARCH}" = "arm64" ]; then \
-        apt install -y --no-install-recommends /opt/srcml_1.1.0-1_ubuntu24.10_arm64.deb; \
-    else \
-        apt install -y --no-install-recommends /opt/srcml_1.1.0-1_ubuntu24.04_amd64.deb; \
-    fi && \
-    rm -rf /var/cache/apt/archives /var/lib/apt/lists/*. /opt/*.deb && \
+    apt-get install -y --no-install-recommends openjdk-25-jre-headless /tmp/srcml.deb && \
+    rm -rf /var/cache/apt/archives /var/lib/apt/lists/* /tmp/srcml.deb && \
     mkdir -p /left /right
 
 VOLUME /left /right
