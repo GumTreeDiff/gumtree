@@ -93,7 +93,7 @@ The full text of the Apache License, Version 2.0 is reproduced at the end of
 this file.
 
 ==============================================================================
-Monaco Editor 0.52.2 (MIT)
+Monaco Editor 0.58.0 (MIT)
 Files: client.diff/src/main/resources/web/monaco/
        (notices for the components it bundles: web/monaco/ThirdPartyNotices.txt)
 ==============================================================================
