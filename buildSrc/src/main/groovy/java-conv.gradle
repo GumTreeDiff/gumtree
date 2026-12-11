@@ -8,9 +8,10 @@ repositories {
 }
 
 // Ship GumTree's license in every jar (binary, sources, javadoc and the fat
-// jar): the LGPL-3.0, plus the GPL-3.0 whose terms it incorporates.
+// jar): the LGPL-3.0, plus the GPL-3.0 whose terms it incorporates, and the
+// notices of the third-party code copied into GumTree.
 tasks.withType(Jar).configureEach {
-    from(rootProject.files('COPYING', 'COPYING.LESSER')) {
+    from(rootProject.files('COPYING', 'COPYING.LESSER', 'THIRD-PARTY-NOTICES')) {
         into 'META-INF'
     }
 }
