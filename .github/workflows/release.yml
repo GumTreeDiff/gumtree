@@ -16,7 +16,6 @@ jobs:
   version:
     runs-on: ubuntu-24.04
     outputs:
-      matches_tag: ${{ steps.tag.outputs.matches_tag }}
       version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout GumTree
@@ -27,21 +26,22 @@ jobs:
         id: version
         uses: ./.github/actions/read-version
       - name: Check release tag
-        id: tag
         shell: bash
         env:
           VERSION: ${{ steps.version.outputs.version }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          if [[ "$VERSION" != *SNAPSHOT && "v$VERSION" == "$RELEASE_TAG" ]]; then
-            echo "matches_tag=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "matches_tag=false" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" == *SNAPSHOT ]]; then
+            echo "::error::Cannot release snapshot version $VERSION (tag $RELEASE_TAG)."
+            exit 1
+          fi
+          if [[ "v$VERSION" != "$RELEASE_TAG" ]]; then
+            echo "::error::Tag $RELEASE_TAG does not match version v$VERSION in build.gradle."
+            exit 1
           fi
 
   build:
     needs: version
-    if: ${{ needs.version.outputs.matches_tag == 'true' }}
     uses: ./.github/workflows/reusable-build.yml
     with:
       upload_distribution: true
@@ -50,7 +50,6 @@ jobs:
 
   publish-maven:
     needs: [ build, version ]
-    if: ${{ needs.version.outputs.matches_tag == 'true' }}
     runs-on: ubuntu-24.04
     environment: MavenCentral
     permissions:
@@ -72,7 +71,6 @@ jobs:
 
   github-release:
     needs: [ build, version, publish-maven ]
-    if: ${{ needs.version.outputs.matches_tag == 'true' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
