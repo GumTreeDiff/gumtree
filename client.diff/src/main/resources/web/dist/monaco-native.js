@@ -27,8 +27,9 @@ require(['vs/editor/editor.main'], function() {
             .then(result => result.text())
     ])
         .then(([left, right]) => {
-            var originalModel = monaco.editor.createModel(left);
-            var modifiedModel = monaco.editor.createModel(right);
+            // The file extension in the model URIs lets Monaco pick the syntax highlighting.
+            var originalModel = monaco.editor.createModel(left, undefined, monaco.Uri.file("/left/" + config.file));
+            var modifiedModel = monaco.editor.createModel(right, undefined, monaco.Uri.file("/right/" + config.file));
 
             var diffEditor = monaco.editor.createDiffEditor(document.getElementById("container"));
             diffEditor.setModel({

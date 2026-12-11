@@ -111,7 +111,6 @@ public class DirectoryDiffView {
                                             )
                                         ),
                                         a("monaco-native").withHref("/monaco-native-diff/" + id).withClasses("btn", "btn-primary", "btn-sm"),
-                                        a("mergely").withHref("/mergely-diff/" + id).withClasses("btn", "btn-primary", "btn-sm"),
                                         a("raw").withHref("/raw-diff/" + id).withClasses("btn", "btn-primary", "btn-sm"),
                                         iff(isRenamed,
                                             button("unpair").withClasses("btn", "btn-warning", "btn-sm", "ms-2")

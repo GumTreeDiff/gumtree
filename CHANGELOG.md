@@ -11,6 +11,7 @@
 * Make DOT diff labels configurable and preserve their original content
 * Tree-sitter generators are 2–10× faster, label multi-line nodes with their source text, and compute correct offsets after non-ASCII characters and byte order marks
 * Webdiff's Monaco view scrolls both sides together, aligned on unmoved code, highlights a selected moved or updated node with its counterpart, navigates changes with `n` / `p` (and `t` / `b` for top and bottom), marks only outermost changes in the scrollbar using the legend colors, and no longer shows node types on hover
+* Remove Webdiff's Mergely view, which duplicated the monaco-native text diff and needed a CDN; the monaco-native view now has syntax highlighting
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed

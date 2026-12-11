@@ -132,10 +132,6 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             return MonacoNativeDiffView.build(pair.first, pair.second, id).renderFormatted();
         });
-        get("/mergely-diff/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
-            return MergelyDiffView.build(id).renderFormatted();
-        });
         get("/raw-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);

@@ -42,12 +42,16 @@ public class MonacoNativeDiffView {
                     ).withClasses("col", "h-100")
                 ).withClasses("row", "h-100")
             ).withClass("h-100").withStyle("overflow: hidden;"),
-            script("config = { left: " + getLeftJsConfig(id)
+            script("config = { file: \"" + jsString(srcFile.getName()) + "\", left: " + getLeftJsConfig(id)
                     + ", right: " + getRightJsConfig(id)
                     + "};").withType("text/javascript"),
             script().withSrc("/monaco/min/vs/loader.js").withType("text/javascript"),
             script().withSrc("/dist/monaco-native.js").withType("text/javascript")
         ).withLang("en").withClass("h-100");
+    }
+
+    private static String jsString(String s) {
+        return s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private static String getLeftJsConfig(int id) {
