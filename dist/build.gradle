@@ -34,11 +34,21 @@ shadowJar {
         attributes 'Enable-Native-Access': 'ALL-UNNAMED'
     }
 
-    // Do NOT use DuplicatesStrategy.EXCLUDE here: it makes shadow drop the
-    // service-file transformer's merged output in favor of the first plain
-    // duplicate, silently breaking plugin discovery. INCLUDE keeps the merge;
-    // the redundant packaging metadata is handled by the exclude rules below.
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    // Duplicate entries: keep only the first copy of any file present in
+    // several dependencies (licenses, notices, identical Kotlin builtins...),
+    // except for the files that transformers merge: the classindex indexes
+    // (service-file transformers below) and Kotlin module metadata (shadow's
+    // built-in KotlinModuleMetadataTransformer). A global INCLUDE would merge them too,
+    // but would also write every other duplicate as a separate zip entry with
+    // the same name. Never apply EXCLUDE to the classindex paths: shadow would then
+    // keep the first plain copy instead of the merged output, silently
+    // breaking plugin discovery (verifyShadowJar checks for this).
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    filesMatching(['META-INF/services/**', 'META-INF/annotations/**', 'META-INF/*.kotlin_module']) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+    // Make any duplicate entry that slips through a build error.
+    failOnDuplicateEntries = true
 
     // Every module produces its own classindex ServiceLoader index
     // (META-INF/services/<fqn>). They must be merged or plugin discovery will
@@ -60,6 +70,8 @@ shadowJar {
     // Unused packaging metadata.
     exclude('META-INF/maven/**')
     exclude('META-INF/buildinfo.xml')
+    // Per-dependency SBOMs, which do not describe the fat jar.
+    exclude('META-INF/sbom/**')
     exclude('META-INF/eclipse.inf')
     exclude('META-INF/p2.inf')
     exclude('META-INF/versions/*/OSGI-INF/**')
@@ -86,10 +98,6 @@ application {
     applicationName = 'gumtree'
     // Allow tree-sitter's native library loading from the launcher scripts.
     applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
-}
-
-tasks.named('shadowJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
-    archiveBaseName.set('gumtree')
 }
 
 shadowDistZip.enabled = true
