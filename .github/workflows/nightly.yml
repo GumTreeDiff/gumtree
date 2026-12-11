@@ -86,8 +86,9 @@ jobs:
       - name: Checkout GumTree
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
           show-progress: ''
+      - name: Move nightly tag to current commit
+        run: git push --force origin "${GITHUB_SHA}:refs/tags/nightly"
       - name: Download distribution
         uses: actions/download-artifact@v8
         with:
@@ -107,8 +108,6 @@ jobs:
           body: "Nightly distribution built from commit ${{ github.sha }}."
           prerelease: true
           makeLatest: false
-      - name: Move nightly tag to current commit
-        run: git push --force origin "${GITHUB_SHA}:refs/tags/nightly"
 
   docker:
     needs: build
