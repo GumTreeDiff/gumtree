@@ -29,6 +29,11 @@ shadowJar {
     archiveVersion.set('')
     zip64 = true
 
+    // Allow tree-sitter's native library loading when run with `java -jar`.
+    manifest {
+        attributes 'Enable-Native-Access': 'ALL-UNNAMED'
+    }
+
     // Do NOT use DuplicatesStrategy.EXCLUDE here: it makes shadow drop the
     // service-file transformer's merged output in favor of the first plain
     // duplicate, silently breaking plugin discovery. INCLUDE keeps the merge;
@@ -79,6 +84,8 @@ distributions {
 application {
     mainClass = 'com.github.gumtreediff.client.Run'
     applicationName = 'gumtree'
+    // Allow tree-sitter's native library loading from the launcher scripts.
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
 }
 
 tasks.named('shadowJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {

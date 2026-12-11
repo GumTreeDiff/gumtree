@@ -7,6 +7,19 @@ repositories {
     mavenCentral()
 }
 
+// Tree-sitter loads its native library through System.load, a restricted
+// method the JDK warns about (and will eventually block) unless native
+// access is enabled.
+def nativeAccessArgs = ['--enable-native-access=ALL-UNNAMED']
+
+tasks.withType(Test).configureEach {
+    jvmArgs nativeAccessArgs
+}
+
+tasks.withType(JavaExec).configureEach {
+    jvmArgs nativeAccessArgs
+}
+
 compileJava {
     options.compilerArgs << '-Xlint:deprecation'
 }

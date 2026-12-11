@@ -2,7 +2,7 @@
 
 ## Build, test, and lint
 
-Use the Gradle wrapper from the repository root. The build uses a Java 25 toolchain and the wrapper supplies Gradle 9.8.2.
+Use the Gradle wrapper from the repository root. The build uses a Java 25 toolchain and the wrapper supplies Gradle 9.9.3.
 
 ```bash
 # Build, test, Checkstyle, and package all subprojects
