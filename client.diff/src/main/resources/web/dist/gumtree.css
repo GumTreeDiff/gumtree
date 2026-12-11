@@ -1,0 +1,420 @@
+/*
+ * This file is part of GumTree.
+ *
+ * GumTree is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * GumTree is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with GumTree.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Copyright 2026 Jean-Rémy Falleri <jr.falleri@gmail.com>
+ */
+
+/*
+ * Style shared by the webdiff pages. Classes:
+ *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane, .editor
+ *   controls   .btn (.secondary, .danger, .warning, .active, .note inside), .btn-group, .legend, .swatch
+ *   dialogs    dialog (with h2, dl of kbd shortcuts, form labels, .actions)
+ *   file list  .cards, .card (.deleted, .added), .count, table.files, td.actions,
+ *              tr.draggable-file, tr.drag-over
+ *   raw view   pre.edit-script
+ * Colors and sizes are variables, so that themes only redefine them.
+ */
+
+:root {
+	--gt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--gt-font-code: "Hack", "Inconsolata", "Consolas", "DejaVu Sans Mono", monospace;
+	--gt-text: #212529;
+	--gt-text-muted: #6c757d;
+	--gt-background: #ffffff;
+	--gt-surface: #f8f9fa;
+	--gt-stripe: rgba(0, 0, 0, 0.03);
+	--gt-border: #dee2e6;
+	--gt-border-strong: #adb5bd;
+	--gt-primary: #0d6efd;
+	--gt-primary-hover: #0b5ed7;
+	--gt-primary-active: #0a58ca;
+	--gt-danger: #dc3545;
+	--gt-danger-hover: #bb2d3b;
+	--gt-warning: #ffc107;
+	--gt-warning-hover: #ffca2c;
+	--gt-success: #198754;
+	--gt-on-color: #ffffff;
+	--gt-radius: 0.375rem;
+	--gt-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html, body {
+	height: 100%;
+	margin: 0;
+}
+
+body {
+	font-family: var(--gt-font);
+	font-size: 1rem;
+	line-height: 1.5;
+	color: var(--gt-text);
+	background-color: var(--gt-background);
+}
+
+h1, h2 {
+	margin: 0;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+/* Layout. */
+
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-height: 100%;
+	padding: 0 0.75rem 0.75rem;
+}
+
+/* Pages whose content fills the window, like editors. */
+.page.fill {
+	height: 100%;
+	overflow: hidden;
+}
+
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 0.5rem;
+	padding-top: 0.5rem;
+}
+
+.panes {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-auto-columns: 1fr;
+	grid-auto-flow: column;
+	gap: 0.75rem;
+}
+
+.pane {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-width: 0;
+	min-height: 0;
+}
+
+.pane h2 {
+	font-size: 1.25rem;
+}
+
+.editor {
+	flex: 1;
+	min-height: 0;
+	border: 1px solid var(--gt-border-strong);
+}
+
+/* Buttons. */
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.25rem 0.5rem;
+	font: inherit;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	white-space: nowrap;
+	color: var(--gt-on-color);
+	background-color: var(--gt-primary);
+	border: 1px solid var(--gt-primary);
+	border-radius: var(--gt-radius);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.btn:hover {
+	background-color: var(--gt-primary-hover);
+	border-color: var(--gt-primary-hover);
+}
+
+.btn.active {
+	background-color: var(--gt-primary-active);
+	border-color: var(--gt-primary-active);
+	box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+}
+
+.btn.secondary {
+	color: var(--gt-text);
+	background-color: var(--gt-surface);
+	border-color: var(--gt-border-strong);
+}
+
+.btn.secondary:hover {
+	background-color: var(--gt-border);
+	border-color: var(--gt-border-strong);
+}
+
+.btn.danger {
+	background-color: var(--gt-danger);
+	border-color: var(--gt-danger);
+}
+
+.btn.danger:hover {
+	background-color: var(--gt-danger-hover);
+	border-color: var(--gt-danger-hover);
+}
+
+.btn.warning {
+	color: #000000;
+	background-color: var(--gt-warning);
+	border-color: var(--gt-warning);
+}
+
+.btn.warning:hover {
+	background-color: var(--gt-warning-hover);
+	border-color: var(--gt-warning-hover);
+}
+
+/* Secondary text inside a button, like the non-default settings. */
+.btn .note {
+	margin-left: 0.4em;
+	padding: 0 0.4em;
+	font-size: 0.85em;
+	background-color: rgba(255, 255, 255, 0.25);
+	border-radius: var(--gt-radius);
+}
+
+.btn:focus-visible, dialog select:focus-visible {
+	outline: 2px solid var(--gt-primary);
+	outline-offset: 1px;
+}
+
+/* Buttons joined side by side (other children are ignored). */
+.btn-group {
+	display: inline-flex;
+}
+
+.btn-group > .btn ~ .btn {
+	margin-left: -1px;
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+}
+
+.btn-group > .btn:has(~ .btn) {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+/* Color legend, on the left of the toolbar. */
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	margin-right: auto;
+	font-size: 0.875rem;
+}
+
+/* Dialogs: help and settings. */
+
+dialog {
+	min-width: 20rem;
+	max-width: min(32rem, 90vw);
+	padding: 1rem 1.25rem;
+	color: var(--gt-text);
+	background-color: var(--gt-background);
+	border: 1px solid var(--gt-border);
+	border-radius: var(--gt-radius);
+	box-shadow: var(--gt-shadow);
+}
+
+dialog::backdrop {
+	background-color: rgba(0, 0, 0, 0.3);
+}
+
+dialog h2 {
+	margin-bottom: 0.75rem;
+	font-size: 1.25rem;
+}
+
+dialog dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.4rem 1rem;
+	margin: 0;
+}
+
+dialog dd {
+	margin: 0;
+}
+
+kbd {
+	display: inline-block;
+	min-width: 1.6em;
+	padding: 0.1em 0.4em;
+	font-family: var(--gt-font-code);
+	font-size: 0.875em;
+	text-align: center;
+	background-color: var(--gt-surface);
+	border: 1px solid var(--gt-border-strong);
+	border-radius: 0.25rem;
+}
+
+dialog form label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin-bottom: 0.75rem;
+	font-size: 0.875rem;
+}
+
+dialog select {
+	padding: 0.375rem 0.5rem;
+	font: inherit;
+	font-size: 1rem;
+	color: var(--gt-text);
+	background-color: var(--gt-background);
+	border: 1px solid var(--gt-border-strong);
+	border-radius: var(--gt-radius);
+}
+
+dialog .actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+/* Action pushed to the left of the other dialog actions. */
+dialog .actions .start {
+	margin-right: auto;
+}
+
+.btn:disabled {
+	opacity: 0.5;
+	cursor: default;
+	pointer-events: none;
+}
+
+/* Color sample in a legend. */
+.swatch {
+	display: inline-block;
+	width: 1.5em;
+	height: 1em;
+	margin-right: 0.25em;
+	vertical-align: -0.15em;
+}
+
+/* File list. */
+
+.cards {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+	align-items: start;
+}
+
+.card {
+	overflow: hidden;
+	border: 1px solid var(--gt-border);
+	border-radius: var(--gt-radius);
+}
+
+.cards > .card:first-child {
+	grid-column: 1 / -1;
+}
+
+.card > h2 {
+	padding: 0.5rem 1rem;
+	font-size: 1.5rem;
+	background-color: var(--gt-surface);
+}
+
+.card.deleted > h2 {
+	color: var(--gt-on-color);
+	background-color: var(--gt-danger);
+}
+
+.card.added > h2 {
+	color: var(--gt-on-color);
+	background-color: var(--gt-success);
+}
+
+/* Number of files next to a card title. */
+.count {
+	display: inline-block;
+	padding: 0.35em 0.65em;
+	font-size: 0.6em;
+	font-weight: 700;
+	line-height: 1;
+	vertical-align: 0.2em;
+	color: var(--gt-on-color);
+	background-color: var(--gt-text-muted);
+	border-radius: var(--gt-radius);
+}
+
+table.files {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+table.files td {
+	padding: 0.5rem;
+	vertical-align: middle;
+	border-top: 1px solid var(--gt-border);
+}
+
+table.files tr:nth-child(odd) td {
+	background-color: var(--gt-stripe);
+}
+
+table.files td.actions {
+	text-align: right;
+}
+
+table.files .btn.warning {
+	margin-left: 0.5rem;
+}
+
+tr.draggable-file {
+	cursor: grab;
+}
+
+tr.draggable-file td {
+	transition: background-color 0.15s;
+}
+
+tr.drag-over td {
+	background-color: var(--gt-warning) !important;
+}
+
+/* Raw view. */
+
+.page > h1 {
+	font-size: 1.75rem;
+}
+
+.page > h1 small {
+	font-size: 0.75em;
+	font-weight: 400;
+	color: var(--gt-text-muted);
+}
+
+pre.edit-script {
+	margin: 0;
+	padding: 0.5rem;
+	overflow: auto;
+	font-family: var(--gt-font-code);
+	border: 1px solid var(--gt-border);
+}

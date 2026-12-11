@@ -22,7 +22,6 @@ package com.github.gumtreediff.client.diff.webdiff;
 
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.io.ActionsIoUtils;
-import j2html.tags.Tag;
 import j2html.tags.specialized.HtmlTag;
 
 import static j2html.TagCreator.*;
@@ -32,65 +31,23 @@ import java.io.IOException;
 
 public class TextDiffView {
 
-    public static HtmlTag build(File srcFile, File dstFile, Diff diff) throws IOException {
-        return build(srcFile, dstFile, diff, null, -1);
-    }
-
-    public static HtmlTag build(File srcFile, File dstFile, Diff diff,
-                                String selectedMatcherId, int id) throws IOException {
-        return build(srcFile, dstFile, diff, selectedMatcherId, null, id);
-    }
-
     public static HtmlTag build(File srcFile, File dstFile, Diff diff,
                                 String selectedMatcherId, String selectedGeneratorId, int id) throws IOException {
+        String returnTo = "/raw-diff/" + id;
         return html(
-            Header.build(),
+            Page.head(),
             body(
                 div(
-                    div(MenuBar.build(selectedMatcherId, selectedGeneratorId, id)).withClass("row"),
-                    div(
-                        div(
-                            h3(
-                                join("Raw edit script",
-                                        small(String.format("%s -> %s", srcFile.getName(), dstFile.getName()))
-                            )),
-                            pre(ActionsIoUtils.toText(diff.src, diff.editScript,
-                                    diff.mappings).toString()).withClasses("border", "p-2")
-                        ).withClass("col")
-                    ).withClass("row")
-                ).withClass("container-fluid")
+                    Page.toolbar(
+                        Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
+                        Page.help(Page.TOP, Page.BOTTOM, Page.LIST, Page.QUIT),
+                        Page.navigation(true)
+                    ),
+                    h1(join("Raw edit script ", small(srcFile.getName() + " → " + dstFile.getName()))),
+                    pre(ActionsIoUtils.toText(diff.src, diff.editScript, diff.mappings).toString())
+                            .withClass("edit-script")
+                ).withClass("page")
             )
-        );
-    }
-
-    private static class Header {
-
-        public static Tag build() {
-            return head(
-                meta().withCharset("utf8"),
-                meta().withName("viewport").withContent("width=device-width, initial-scale=1.0"),
-                title("GumTree"),
-                link().withRel("stylesheet").withType("text/css").withHref(WebDiff.BOOTSTRAP_CSS_URL),
-                script().withType("text/javascript").withSrc(WebDiff.BOOTSTRAP_JS_URL),
-                script().withType("text/javascript").withSrc("/dist/shortcuts.js")
-            );
-        }
-    }
-
-    private static class MenuBar  {
-
-        public static Tag build(String selectedMatcherId, String selectedGeneratorId, int id) {
-            return             div(
-                div(
-                iff(id >= 0, MatcherSelector.build(selectedMatcherId, "/raw-diff/" + id)),
-                iff(id >= 0, GeneratorSelector.build(selectedGeneratorId, "/raw-diff/" + id)),
-                    div(
-                        a("Back").withHref("/list").withClasses("btn btn-default", "btn-sm btn-primary"),
-                        a("Quit").withHref("/quit").withClasses("btn btn-default", "btn-sm btn-danger")
-                    ).withClass("btn-group")
-                ).withClasses("btn-toolbar", "justify-content-end", "gap-2")
-                        .withStyle("min-height: 31px; align-items: center;")
-            ).withClass("col");
-        }
+        ).withLang("en");
     }
 }

@@ -315,6 +315,8 @@ function setupNavigation(leftEditor, rightEditor, leftBlocks, rightBlocks, scrol
             withoutScrollSync(() => editor.setScrollTop(toTop ? 0 : maxScrollTop(editor)));
     };
     const actions = { n: () => jump(1), p: () => jump(-1), t: () => edge(true), b: () => edge(false) };
+    document.getElementById("next-change").addEventListener("click", actions.n);
+    document.getElementById("previous-change").addEventListener("click", actions.p);
     for (const editor of [leftEditor, rightEditor])
         editor.onKeyDown(event => {
             const action = actions[event.browserEvent.key];
@@ -326,7 +328,7 @@ function setupNavigation(leftEditor, rightEditor, leftBlocks, rightBlocks, scrol
     document.addEventListener("keydown", event => {
         const action = actions[event.key];
         if (!action || event.ctrlKey || event.metaKey || event.altKey) return;
-        if (event.target.closest(".monaco-editor, input, select, textarea")) return;
+        if (event.target.closest(".monaco-editor, input, select, textarea, dialog")) return;
         event.preventDefault();
         action();
     });

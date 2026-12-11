@@ -43,13 +43,8 @@ import static spark.Spark.*;
 
 @Register(description = "Web diff client", options = WebDiff.WebDiffOptions.class, priority = Registry.Priority.HIGH)
 public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
-    private static final Pattern MATCHER_RETURN_PATH =
+    private static final Pattern SETTINGS_RETURN_PATH =
             Pattern.compile("^/(monaco-diff/\\d+|raw-diff/\\d+)$");
-    private static final Pattern DIFF_RETURN_PATH = MATCHER_RETURN_PATH;
-
-    public static final String JQUERY_JS_URL = "https://code.jquery.com/jquery-3.4.1.min.js";
-    public static final String BOOTSTRAP_CSS_URL = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css";
-    public static final String BOOTSTRAP_JS_URL = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js";
 
     private volatile String selectedMatcherId;
     private volatile String selectedGeneratorId;
@@ -106,7 +101,7 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             return "";
         });
         get("/list", (request, response) -> {
-            return DirectoryDiffView.build(comparator).renderFormatted();
+            return Page.render(DirectoryDiffView.build(comparator));
         });
         get("/monaco-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
@@ -115,12 +110,12 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return MonacoDiffView.build(pair.first, pair.second, diff, id, matcherId, generatorId).renderFormatted();
+            return Page.render(MonacoDiffView.build(pair.first, pair.second, diff, id, matcherId, generatorId));
         });
         get("/monaco-native-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            return MonacoNativeDiffView.build(pair.first, pair.second, id).renderFormatted();
+            return Page.render(MonacoNativeDiffView.build(pair.first, pair.second, id));
         });
         get("/raw-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
@@ -129,7 +124,7 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return TextDiffView.build(pair.first, pair.second, diff, matcherId, generatorId, id).renderFormatted();
+            return Page.render(TextDiffView.build(pair.first, pair.second, diff, matcherId, generatorId, id));
         });
         get("/left/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
@@ -156,39 +151,28 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             response.redirect("/list");
             return "";
         });
-        post("/matcher", (request, response) -> {
+        post("/settings", (request, response) -> {
             String returnTo = request.queryParams("returnTo");
-            if (returnTo == null || !MATCHER_RETURN_PATH.matcher(returnTo).matches()) {
+            if (returnTo == null || !SETTINGS_RETURN_PATH.matcher(returnTo).matches()) {
                 response.status(400);
                 return "Invalid return path.";
             }
 
-            String matcherId = request.queryParams("matcher");
-            if (matcherId != null && !matcherId.isEmpty()
-                    && Matchers.getInstance().findById(matcherId) == null) {
+            boolean reset = request.queryParams("reset") != null;
+            String matcherId = reset ? null : emptyToNull(request.queryParams("matcher"));
+            if (matcherId != null && Matchers.getInstance().findById(matcherId) == null) {
                 response.status(400);
                 return "Unknown matcher: " + matcherId;
             }
 
-            selectedMatcherId = matcherId == null || matcherId.isEmpty() ? null : matcherId;
-            response.redirect(returnTo);
-            return "";
-        });
-        post("/generator", (request, response) -> {
-            String returnTo = request.queryParams("returnTo");
-            if (returnTo == null || !DIFF_RETURN_PATH.matcher(returnTo).matches()) {
-                response.status(400);
-                return "Invalid return path.";
-            }
-
-            String generatorId = request.queryParams("generator");
-            if (generatorId != null && !generatorId.isEmpty()
-                    && TreeGenerators.getInstance().findById(generatorId) == null) {
+            String generatorId = reset ? null : emptyToNull(request.queryParams("generator"));
+            if (generatorId != null && TreeGenerators.getInstance().findById(generatorId) == null) {
                 response.status(400);
                 return "Unknown tree generator: " + generatorId;
             }
 
-            selectedGeneratorId = generatorId == null || generatorId.isEmpty() ? null : generatorId;
+            selectedMatcherId = matcherId;
+            selectedGeneratorId = generatorId;
             response.redirect(returnTo);
             return "";
         });
@@ -196,6 +180,10 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             System.exit(0);
             return "";
         });
+    }
+
+    private static String emptyToNull(String value) {
+        return value == null || value.isEmpty() ? null : value;
     }
 
     private Diff getWebDiff(String src, String dst, String matcherId, String generatorId) throws IOException {

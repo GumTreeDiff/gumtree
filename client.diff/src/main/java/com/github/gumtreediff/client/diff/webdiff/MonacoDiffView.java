@@ -22,7 +22,7 @@ package com.github.gumtreediff.client.diff.webdiff;
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.actions.TreeClassifier;
 import com.github.gumtreediff.tree.Tree;
-import j2html.tags.Tag;
+import j2html.tags.DomContent;
 import j2html.tags.specialized.HtmlTag;
 
 import java.io.File;
@@ -31,41 +31,62 @@ import static j2html.TagCreator.*;
 
 public class MonacoDiffView {
 
-    public static HtmlTag build(File srcFile, File dstFile, Diff diff, int id) {
-        return build(srcFile, dstFile, diff, id, null, null);
-    }
-
-    public static HtmlTag build(File srcFile, File dstFile, Diff diff, int id, String selectedMatcherId) {
-        return build(srcFile, dstFile, diff, id, selectedMatcherId, null);
-    }
-
     public static HtmlTag build(File srcFile, File dstFile, Diff diff, int id,
                                 String selectedMatcherId, String selectedGeneratorId) {
+        String returnTo = "/monaco-diff/" + id;
         return html(
-            Header.build(),
+            Page.head(link().withRel("stylesheet").withHref("/dist/monaco.css")),
             body(
                 div(
-                    div(MenuBar.build(selectedMatcherId, selectedGeneratorId, id)).withClass("row"),
+                    Page.toolbar(
+                        div(
+                            legendEntry("deleted", "deleted"),
+                            legendEntry("inserted", "added"),
+                            legendEntry("moved", "moved"),
+                            legendEntry("updated", "updated")
+                        ).withClass("legend"),
+                        div(
+                            button("↑ Prev").withId("previous-change").withType("button").withClass("btn")
+                                    .withTitle("Previous change (p)"),
+                            button("↓ Next").withId("next-change").withType("button").withClass("btn")
+                                    .withTitle("Next change (n)")
+                        ).withClass("btn-group"),
+                        button("Sync scroll").withId("sync-scroll").withType("button")
+                                .withClasses("btn", "active")
+                                .attr("aria-pressed", "true")
+                                .withTitle("Scroll both sides together, aligned on the unmoved code"),
+                        Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
+                        Page.help(
+                            new Page.Shortcut("n", "Next change"),
+                            new Page.Shortcut("p", "Previous change"),
+                            Page.TOP, Page.BOTTOM,
+                            new Page.Shortcut("Esc", "Clear the selected node"),
+                            Page.LIST, Page.QUIT),
+                        Page.navigation(true)
+                    ),
                     div(
                         div(
-                            h5(srcFile.getName()),
-                            div().withId("left-container").withStyle("height: calc(100% - 80px); border:1px solid grey;")
-                        ).withClasses("col-6 h-100"),
+                            h2(srcFile.getName()),
+                            div().withId("left-container").withClass("editor")
+                        ).withClass("pane"),
                         div(
-                            h5(dstFile.getName()),
-                            div().withId("right-container").withStyle("height: calc(100% - 80px); border:1px solid grey;")
-                        ).withClasses("col-6", "h-100")
-                    ).withClasses("row", "h-100")
-                ).withClasses("container-fluid", "h-100"),
+                            h2(dstFile.getName()),
+                            div().withId("right-container").withClass("editor")
+                        ).withClass("pane")
+                    ).withClass("panes")
+                ).withClasses("page", "fill"),
                 script("config = { file: \"" + srcFile.getName() + "\", left: " + getLeftJsConfig(diff, id)
                         + ", right: " + getRightJsConfig(diff, id)
                         + ", mappings: " + getMappingsJsConfig(diff)
-                        + " anchors: " + getAnchorsJsConfig(diff) + "};").withType("text/javascript"),
-                script().withSrc("/monaco/min/vs/loader.js").withType("text/javascript"),
-                script().withSrc("/dist/monaco.js").withType("text/javascript"),
-                script().withSrc("/dist/shortcuts.js").withType("text/javascript")
-            ).withClass("h-100").withStyle("overflow: hidden;")
-        ).withLang("en").withClass("h-100");
+                        + " anchors: " + getAnchorsJsConfig(diff) + "};"),
+                script().withSrc("/monaco/min/vs/loader.js"),
+                script().withSrc("/dist/monaco.js")
+            )
+        ).withLang("en");
+    }
+
+    private static DomContent legendEntry(String kind, String label) {
+        return span(span().withClasses("swatch", kind), text(label));
     }
 
     private static String getLeftJsConfig(Diff diff, int id) {
@@ -146,47 +167,5 @@ public class MonacoDiffView {
                 .append("index: ").append(t.getMetrics().depth).append(",")
                 .append("kind: ").append("\"" + kind + "\"").append(",")
                 .append("}").append(",");
-    }
-
-    private static class MenuBar {
-
-        public static Tag build(String selectedMatcherId, String selectedGeneratorId, int id) {
-            return div(
-                div(
-                    MatcherSelector.build(selectedMatcherId, "/monaco-diff/" + id),
-                    GeneratorSelector.build(selectedGeneratorId, "/monaco-diff/" + id),
-                    div(
-                        rawHtml("<button class=\"btn btn-primary btn-sm\" id=\"legend\" data-bs-toggle=\"popover\" data-bs-placement=\"bottom\" " +
-                                    "data-bs-html=\"true\" data-bs-content=\"<span class='deleted'>&nbsp;&nbsp;</span> deleted<br><span class='inserted'>&nbsp;&nbsp;</span> added<br><span class='moved'>&nbsp;&nbsp;</span> moved<br><span class='updated';>&nbsp;&nbsp;</span> updated<br>\">Legend</button>"),
-                        rawHtml("<button class=\"btn btn-primary btn-sm\" id=\"shortcuts\" data-bs-toggle=\"popover\" data-bs-placement=\"bottom\" " +
-                                "data-bs-html=\"true\" data-bs-content=\"<b>q</b> quit<br><b>l</b> list<br><b>n</b> next change<br><b>p</b> previous change<br><b>t</b> top<br><b>b</b> bottom<br><b>Esc</b> clear selection\">Shortcuts</button>"),
-                        button("Sync scroll").withId("sync-scroll").withType("button")
-                                .withClasses("btn", "btn-primary", "btn-sm", "active")
-                                .attr("aria-pressed", "true")
-                                .withTitle("Scroll both sides together, aligned on the unmoved code")
-                    ).withClass("btn-group mr-2"),
-                    div(
-                        a("Back").withHref("/list").withClasses("btn", "btn-default", "btn-sm", "btn-primary"),
-                        a("Quit").withHref("/quit").withClasses("btn", "btn-default", "btn-sm", "btn-danger")
-                    ).withClass("btn-group")
-                ).withClasses("btn-toolbar", "justify-content-end", "gap-2")
-                        .withStyle("min-height: 31px; align-items: center;")
-            ).withClass("col");
-        }
-    }
-
-    private static class Header {
-
-        public static Tag build() {
-            return head(
-                meta().withCharset("utf8"),
-                meta().withName("viewport").withContent("width=device-width, initial-scale=1.0"),
-                title("GumTree"),
-                link().withRel("stylesheet").withType("text/css").withHref(WebDiff.BOOTSTRAP_CSS_URL),
-                link().withRel("stylesheet").withType("text/css").withHref("/dist/monaco.css"),
-                script().withType("text/javascript").withSrc(WebDiff.JQUERY_JS_URL),
-                script().withType("text/javascript").withSrc(WebDiff.BOOTSTRAP_JS_URL)
-            );
-        }
     }
 }
