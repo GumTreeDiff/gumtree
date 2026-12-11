@@ -55,7 +55,7 @@ public class TreeDiffView {
                                 .withId("sync-scroll").withType("button").withClass("switch")
                                 .attr("role", "switch").attr("aria-checked", "true")
                                 .withTitle("Scroll both sides together, aligned on the unmoved code"),
-                        Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
+                        Page.settings(selectedMatcherId, selectedGeneratorId, returnTo, true),
                         Page.theme(),
                         Page.help(
                             new Page.Shortcut("n", "Next change"),

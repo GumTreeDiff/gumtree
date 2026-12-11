@@ -162,6 +162,33 @@ document.addEventListener("change", event => {
     applyFont();
 });
 
+// Palette of the change colors in the tree diff (tree-diff.css), chosen in the settings,
+// remembered by the browser and applied as data-diff-colors on the root element. A change
+// is announced like a theme change, so that the editors redraw their scrollbar marks.
+const DIFF_COLORS = ["classic", "soft", "ocean", "colorblind"];
+let currentDiffColors = stored("gumtree-diff-colors", colors => DIFF_COLORS.includes(colors), "classic");
+
+function applyDiffColors() {
+    if (currentDiffColors === "classic")
+        delete document.documentElement.dataset.diffColors;
+    else
+        document.documentElement.dataset.diffColors = currentDiffColors;
+    const select = document.getElementById("diff-colors");
+    if (select !== null)
+        select.value = currentDiffColors;
+    document.dispatchEvent(new Event("gumtree-theme-change"));
+}
+
+applyDiffColors();
+document.addEventListener("DOMContentLoaded", applyDiffColors);
+
+document.addEventListener("change", event => {
+    if (event.target.id !== "diff-colors") return;
+    currentDiffColors = event.target.value;
+    remember("gumtree-diff-colors", currentDiffColors);
+    applyDiffColors();
+});
+
 // Makes the given Monaco editors use the code font and size, also when they change.
 function followCodeFontInMonaco(editors) {
     onCodeFontChange(() => {

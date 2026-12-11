@@ -110,6 +110,14 @@ final class Page {
         new String[] {"system", "System monospace font"}
     );
 
+    /** Palettes of the change colors offered in the settings, as page.js keys and labels (in tree-diff.css). */
+    private static final List<String[]> DIFF_COLORS = List.of(
+        new String[] {"classic", "Classic"},
+        new String[] {"soft", "Soft"},
+        new String[] {"ocean", "Ocean"},
+        new String[] {"colorblind", "Colorblind-friendly"}
+    );
+
     /** Code font sizes offered in the settings, in pixels (as in page.js). */
     private static final List<Integer> CODE_FONT_SIZES = List.of(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24);
 
@@ -119,7 +127,7 @@ final class Page {
             settingsButton(List.of(), "Display settings"),
             dialog(
                 h2("Settings"),
-                displaySettings(),
+                displaySettings(false),
                 form(div(button("Close").withClass("btn")).withClass("actions")).withMethod("dialog")
             ).withId("settings")
         );
@@ -131,6 +139,11 @@ final class Page {
      * returnTo. The button shows the non-default diff settings, which the dialog can reset at once.
      */
     static DomContent settings(String matcherId, String generatorId, String returnTo) {
+        return settings(matcherId, generatorId, returnTo, false);
+    }
+
+    /** Same as {@link #settings(String, String, String)}, also choosing the change colors when diffColors is true. */
+    static DomContent settings(String matcherId, String generatorId, String returnTo, boolean diffColors) {
         List<String> custom = new ArrayList<>();
         if (matcherId != null)
             custom.add(matcherId);
@@ -140,7 +153,7 @@ final class Page {
             settingsButton(custom, "Display and diff settings"),
             dialog(
                 h2("Settings"),
-                displaySettings(),
+                displaySettings(diffColors),
                 section(
                     h3("Diff"),
                     form(
@@ -168,8 +181,11 @@ final class Page {
         ).withType("button").withClass("btn").attr("data-dialog", "settings").withTitle(title);
     }
 
-    /** Display settings, outside any form: page.js applies and remembers them as soon as they change. */
-    private static DomContent displaySettings() {
+    /**
+     * Display settings, outside any form: page.js applies and remembers them as soon as they change.
+     * The change colors are offered when diffColors is true, on pages showing them.
+     */
+    private static DomContent displaySettings(boolean diffColors) {
         return section(
             h3("Display"),
             div(
@@ -183,6 +199,11 @@ final class Page {
                             option(size + " px").withValue(String.valueOf(size)))).withId("code-font-size")
                 )
             ).withClass("row"),
+            iff(diffColors, label(
+                text("Change colors"),
+                TagCreator.select(each(DIFF_COLORS, colors ->
+                        option(colors[1]).withValue(colors[0]))).withId("diff-colors")
+            )),
             p("Applied immediately.").withClass("hint")
         );
     }
