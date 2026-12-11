@@ -24,6 +24,10 @@ function getEditorOptions(text) {
         readOnly: true,
         language: getLanguage(),
         automaticLayout: true,
+        fontFamily: codeFontFamily(),
+        fontSize: codeFontSize(),
+        // Ligatures would hide which characters changed (!= drawn as one symbol).
+        fontLigatures: false,
         scrollBeyondLastLine: false,
         lineDecorationsWidth: 0,
         glyphMargin: false,
@@ -273,10 +277,11 @@ function setupScrollSync(leftEditor, rightEditor, anchors) {
 // top / bottom of both files. Changes of both sides are ordered by the left
 // scroll position at which scroll synchronization would show them.
 function setupNavigation(leftEditor, rightEditor, leftBlocks, rightBlocks, scrollPoints) {
-    const lineHeight = leftEditor.getOption(monaco.editor.EditorOption.lineHeight);
+    // Read at each use: it follows the font size chosen in the settings.
+    const lineHeight = () => leftEditor.getOption(monaco.editor.EditorOption.lineHeight);
     // Scroll position showing a block start one third down the viewport.
     const revealTop = (editor, block) =>
-        Math.max(0, Math.min(maxScrollTop(editor), (block.start - 1) * lineHeight - editor.getLayoutInfo().height / 3));
+        Math.max(0, Math.min(maxScrollTop(editor), (block.start - 1) * lineHeight() - editor.getLayoutInfo().height / 3));
     const stops = () => {
         const points = scrollPoints();
         const all = [
@@ -289,7 +294,7 @@ function setupNavigation(leftEditor, rightEditor, leftBlocks, rightBlocks, scrol
         // Changes displayed together (e.g. both sides of an update) form a single stop.
         const merged = [];
         for (const stop of all)
-            if (merged.length === 0 || stop.key - merged[merged.length - 1].key >= 3 * lineHeight)
+            if (merged.length === 0 || stop.key - merged[merged.length - 1].key >= 3 * lineHeight())
                 merged.push(stop);
         return merged;
     };
@@ -386,12 +391,15 @@ require(['vs/editor/editor.main'], function() {
         [
             fetch(config.left.url)
                 .then(result => result.text())
-                .then(text => monaco.editor.create(document.getElementById('left-container'), getEditorOptions(text))),
+                .then(text => codeFontReady().then(() =>
+                    monaco.editor.create(document.getElementById('left-container'), getEditorOptions(text)))),
             fetch(config.right.url)
                 .then(result => result.text())
-                .then(text => monaco.editor.create(document.getElementById('right-container'), getEditorOptions(text)))
+                .then(text => codeFontReady().then(() =>
+                    monaco.editor.create(document.getElementById('right-container'), getEditorOptions(text))))
         ]
     ).then(([leftEditor, rightEditor]) => {
+        followCodeFontInMonaco([leftEditor, rightEditor]);
         config.mappings = config.mappings.map(mapping =>
             [
                 monaco.Range.fromPositions(leftEditor.getModel().getPositionAt(mapping[0]), leftEditor.getModel().getPositionAt(mapping[1])),

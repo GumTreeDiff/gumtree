@@ -25,14 +25,20 @@ require(['vs/editor/editor.main'], function() {
         fetch(config.left.url)
             .then(result => result.text()),
         fetch(config.right.url)
-            .then(result => result.text())
+            .then(result => result.text()),
+        codeFontReady()
     ])
         .then(([left, right]) => {
             // The file extension in the model URIs lets Monaco pick the syntax highlighting.
             var originalModel = monaco.editor.createModel(left, undefined, monaco.Uri.file("/left/" + config.file));
             var modifiedModel = monaco.editor.createModel(right, undefined, monaco.Uri.file("/right/" + config.file));
 
-            var diffEditor = monaco.editor.createDiffEditor(document.getElementById("container"));
+            var diffEditor = monaco.editor.createDiffEditor(document.getElementById("container"), {
+                fontFamily: codeFontFamily(),
+                fontSize: codeFontSize(),
+                fontLigatures: false,
+            });
+            followCodeFontInMonaco([diffEditor]);
             diffEditor.setModel({
             	original: originalModel,
             	modified: modifiedModel

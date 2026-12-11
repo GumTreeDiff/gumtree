@@ -22,7 +22,7 @@
  *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane, .editor
  *   controls   .btn (.primary, .danger, .warning, .note inside), .btn-group,
  *              .switch (role="switch" button with a .track), .legend, .swatch
- *   dialogs    dialog (with h2, dl of kbd shortcuts, form labels, .actions)
+ *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
  *   file list  .cards, .card (.deleted, .added), .count, table.files, td.actions,
  *              tr.draggable-file, tr.drag-over
  *   raw view   pre.edit-script
@@ -33,7 +33,9 @@
 :root {
 	color-scheme: light dark;
 	--gt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-	--gt-font-code: "Hack", "Inconsolata", "Consolas", "DejaVu Sans Mono", monospace;
+	/* Replaced by the code font and size chosen in the settings (page.js). */
+	--gt-font-code: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+	--gt-font-size-code: 13px;
 	/* light-dark(light value, dark value), chosen by color-scheme. */
 	--gt-text: light-dark(#212529, #dee2e6);
 	--gt-text-muted: light-dark(#6c757d, #9ba3ab);
@@ -335,7 +337,36 @@ kbd {
 	border-radius: 0.25rem;
 }
 
-dialog form label {
+dialog h3 {
+	margin: 0 0 0.5rem;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+/* Sections of a dialog, like display and diff settings. */
+dialog section + section {
+	margin-top: 1rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--gt-border);
+}
+
+/* Fields side by side, the first one taking the remaining width. */
+dialog .row {
+	display: flex;
+	gap: 0.75rem;
+}
+
+dialog .row > :first-child {
+	flex: 1;
+}
+
+dialog .hint {
+	margin: -0.5rem 0 0;
+	font-size: 0.8rem;
+	color: var(--gt-text-muted);
+}
+
+dialog label {
 	display: flex;
 	flex-direction: column;
 	gap: 0.25rem;
@@ -480,5 +511,7 @@ pre.edit-script {
 	padding: 0.5rem;
 	overflow: auto;
 	font-family: var(--gt-font-code);
+	font-size: var(--gt-font-size-code);
+	font-variant-ligatures: none;
 	border: 1px solid var(--gt-border);
 }

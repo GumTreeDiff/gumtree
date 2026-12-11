@@ -75,6 +75,101 @@ document.addEventListener("click", event => {
     applyTheme(next);
 });
 
+// Code font: one of the fonts bundled in /fonts/fonts.css, or the system monospace font,
+// and its size, chosen in the settings dialog, remembered by the browser and applied, before
+// the page is drawn, as the --gt-font-code and --gt-font-size-code variables of the root element.
+const FONTS = {
+    "jetbrains-mono": "JetBrains Mono",
+    "fira-code": "Fira Code",
+    "roboto-mono": "Roboto Mono",
+    "inconsolata": "Inconsolata",
+    "system": null,
+};
+const DEFAULT_FONT = "jetbrains-mono";
+const SYSTEM_MONOSPACE = 'ui-monospace, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace';
+// Sizes in pixels, as offered in the settings.
+const FONT_SIZES = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24];
+const DEFAULT_FONT_SIZE = 13;
+let currentFont = stored("gumtree-font", font => font in FONTS, DEFAULT_FONT);
+let currentFontSize = Number(stored("gumtree-font-size", size => FONT_SIZES.includes(Number(size)), DEFAULT_FONT_SIZE));
+
+// Value remembered by the browser under key, or the default when missing or invalid.
+function stored(key, valid, defaultValue) {
+    try {
+        const value = localStorage.getItem(key);
+        return value !== null && valid(value) ? value : defaultValue;
+    } catch (e) {
+        return defaultValue; // storage disabled
+    }
+}
+
+function remember(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch (e) {
+        // storage disabled: the choice lasts until the page is left
+    }
+}
+
+// CSS font-family of the code, falling back to the system monospace font.
+function codeFontFamily() {
+    const name = FONTS[currentFont];
+    return name === null ? SYSTEM_MONOSPACE : '"' + name + '", ' + SYSTEM_MONOSPACE;
+}
+
+// Size of the code font, in pixels.
+function codeFontSize() {
+    return currentFontSize;
+}
+
+// Resolves once the code font is loaded, so that editors measure its characters.
+function codeFontReady() {
+    const name = FONTS[currentFont];
+    return name === null ? Promise.resolve() : document.fonts.load('1em "' + name + '"').catch(() => {});
+}
+
+function applyFont() {
+    const root = document.documentElement.style;
+    root.setProperty("--gt-font-code", codeFontFamily());
+    root.setProperty("--gt-font-size-code", currentFontSize + "px");
+    const fontSelect = document.getElementById("code-font");
+    if (fontSelect !== null)
+        fontSelect.value = currentFont;
+    const sizeSelect = document.getElementById("code-font-size");
+    if (sizeSelect !== null)
+        sizeSelect.value = String(currentFontSize);
+    document.dispatchEvent(new Event("gumtree-font-change"));
+}
+
+// Calls back when the code font or its size changed, once the font is loaded.
+function onCodeFontChange(callback) {
+    document.addEventListener("gumtree-font-change", () => codeFontReady().then(callback));
+}
+
+applyFont();
+document.addEventListener("DOMContentLoaded", applyFont);
+
+document.addEventListener("change", event => {
+    if (event.target.id === "code-font") {
+        currentFont = event.target.value;
+        remember("gumtree-font", currentFont);
+    } else if (event.target.id === "code-font-size") {
+        currentFontSize = Number(event.target.value);
+        remember("gumtree-font-size", currentFontSize);
+    } else {
+        return;
+    }
+    applyFont();
+});
+
+// Makes the given Monaco editors use the code font and size, also when they change.
+function followCodeFontInMonaco(editors) {
+    onCodeFontChange(() => {
+        editors.forEach(editor => editor.updateOptions({ fontFamily: codeFontFamily(), fontSize: codeFontSize() }));
+        monaco.editor.remeasureFonts();
+    });
+}
+
 // Makes the Monaco editors follow the theme. Called by the editor pages once Monaco is loaded.
 function followColorSchemeInMonaco() {
     const apply = () => monaco.editor.setTheme(isDark() ? "vs-dark" : "vs");

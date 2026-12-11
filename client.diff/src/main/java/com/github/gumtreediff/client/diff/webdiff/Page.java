@@ -61,6 +61,7 @@ final class Page {
             meta().withCharset("utf-8"),
             meta().withName("viewport").withContent("width=device-width, initial-scale=1.0"),
             title("GumTree"),
+            link().withRel("stylesheet").withHref("/fonts/fonts.css"),
             link().withRel("stylesheet").withHref("/dist/gumtree.css"),
             script().withSrc("/dist/page.js"),
             join((Object[]) extras)
@@ -100,10 +101,34 @@ final class Page {
         );
     }
 
+    /** Code fonts offered in the settings, as page.js keys and labels (bundled in /fonts/fonts.css). */
+    private static final List<String[]> CODE_FONTS = List.of(
+        new String[] {"jetbrains-mono", "JetBrains Mono"},
+        new String[] {"fira-code", "Fira Code"},
+        new String[] {"roboto-mono", "Roboto Mono"},
+        new String[] {"inconsolata", "Inconsolata"},
+        new String[] {"system", "System monospace font"}
+    );
+
+    /** Code font sizes offered in the settings, in pixels (as in page.js). */
+    private static final List<Integer> CODE_FONT_SIZES = List.of(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24);
+
+    /** Settings button and dialog with only the display settings, for pages without a diff to configure. */
+    static DomContent settings() {
+        return join(
+            settingsButton(List.of(), "Display settings"),
+            dialog(
+                h2("Settings"),
+                displaySettings(),
+                form(div(button("Close").withClass("btn")).withClass("actions")).withMethod("dialog")
+            ).withId("settings")
+        );
+    }
+
     /**
-     * Settings button and dialog choosing the matcher and tree generator, posted to /settings,
-     * which redirects to returnTo. The button shows the non-default choices, which the dialog
-     * can reset at once.
+     * Settings button and dialog with the display settings, applied at once by page.js, and the
+     * diff settings, the matcher and tree generator, posted to /settings, which redirects to
+     * returnTo. The button shows the non-default diff settings, which the dialog can reset at once.
      */
     static DomContent settings(String matcherId, String generatorId, String returnTo) {
         List<String> custom = new ArrayList<>();
@@ -112,27 +137,53 @@ final class Page {
         if (generatorId != null)
             custom.add(generatorId);
         return join(
-            button(
-                text("⚙ Settings"),
-                iff(!custom.isEmpty(), span(String.join(" · ", custom)).withClass("note"))
-            ).withType("button").withClass("btn").attr("data-dialog", "settings")
-                    .withTitle("Matcher and tree generator"),
+            settingsButton(custom, "Display and diff settings"),
             dialog(
                 h2("Settings"),
-                form(
-                    input().withType("hidden").withName("returnTo").withValue(returnTo),
-                    label(text("Matcher"), select(Matchers.getInstance().getEntries(), matcherId, "matcher")),
-                    label(text("Tree generator"),
-                            select(TreeGenerators.getInstance().getEntries(), generatorId, "generator")),
-                    div(
-                        button("Reset to defaults").withType("submit").withName("reset").withValue("true")
-                                .withClasses("btn", "start").withCondDisabled(custom.isEmpty()),
-                        button("Cancel").withType("submit").withClass("btn").attr("formmethod", "dialog")
-                                .attr("formnovalidate"),
-                        button("Apply").withType("submit").withClasses("btn", "primary")
-                    ).withClass("actions")
-                ).withAction("/settings").withMethod("post")
+                displaySettings(),
+                section(
+                    h3("Diff"),
+                    form(
+                        input().withType("hidden").withName("returnTo").withValue(returnTo),
+                        label(text("Matcher"), select(Matchers.getInstance().getEntries(), matcherId, "matcher")),
+                        label(text("Tree generator"),
+                                select(TreeGenerators.getInstance().getEntries(), generatorId, "generator")),
+                        div(
+                            button("Reset to defaults").withType("submit").withName("reset").withValue("true")
+                                    .withClasses("btn", "start").withCondDisabled(custom.isEmpty()),
+                            button("Cancel").withType("submit").withClass("btn").attr("formmethod", "dialog")
+                                    .attr("formnovalidate"),
+                            button("Apply").withType("submit").withClasses("btn", "primary")
+                        ).withClass("actions")
+                    ).withAction("/settings").withMethod("post")
+                )
             ).withId("settings")
+        );
+    }
+
+    private static DomContent settingsButton(List<String> notes, String title) {
+        return button(
+            text("⚙ Settings"),
+            iff(!notes.isEmpty(), span(String.join(" · ", notes)).withClass("note"))
+        ).withType("button").withClass("btn").attr("data-dialog", "settings").withTitle(title);
+    }
+
+    /** Display settings, outside any form: page.js applies and remembers them as soon as they change. */
+    private static DomContent displaySettings() {
+        return section(
+            h3("Display"),
+            div(
+                label(
+                    text("Code font"),
+                    TagCreator.select(each(CODE_FONTS, font -> option(font[1]).withValue(font[0]))).withId("code-font")
+                ),
+                label(
+                    text("Size"),
+                    TagCreator.select(each(CODE_FONT_SIZES, size ->
+                            option(size + " px").withValue(String.valueOf(size)))).withId("code-font-size")
+                )
+            ).withClass("row"),
+            p("Applied immediately.").withClass("hint")
         );
     }
 
