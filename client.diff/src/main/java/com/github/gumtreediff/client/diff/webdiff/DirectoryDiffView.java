@@ -105,10 +105,8 @@ public class DirectoryDiffView {
                             td(
                                 div(
                                     div(
-                                        iff(TreeGenerators.getInstance().hasGeneratorForFile(file.first.getAbsolutePath()), join(
-                                                a("monaco").withHref("/monaco-diff/" + id).withClasses("btn", "btn-primary", "btn-sm"),
-                                                a("classic").withHref("/vanilla-diff/" + id).withClasses("btn", "btn-primary", "btn-sm")
-                                            )
+                                        iff(TreeGenerators.getInstance().hasGeneratorForFile(file.first.getAbsolutePath()),
+                                                a("monaco").withHref("/monaco-diff/" + id).withClasses("btn", "btn-primary", "btn-sm")
                                         ),
                                         a("monaco-native").withHref("/monaco-native-diff/" + id).withClasses("btn", "btn-primary", "btn-sm"),
                                         a("raw").withHref("/raw-diff/" + id).withClasses("btn", "btn-primary", "btn-sm"),

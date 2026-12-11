@@ -64,7 +64,7 @@ public class AbstractTreeSitterNgGeneratorTest {
         // '#' (1) + ' ' (1) + '🐍' (2 UTF-16 chars, surrogate pair) + '\n' (1) = 5 chars total
         // Line 2: "x = 1"
         // Offsets must be char-based (UTF-16 code units) to match how the rest of GumTree
-        // (e.g. AbstractJdtVisitor, VanillaDiffHtmlBuilder) indexes source text, not UTF-8 bytes.
+        // (e.g. AbstractJdtVisitor, HtmlDiffBuilder) indexes source text, not UTF-8 bytes.
         String content = "# 🐍\nx = 1";
         TreeContext ctx = generator.generateFrom().string(content);
 

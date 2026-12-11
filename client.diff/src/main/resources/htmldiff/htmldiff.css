@@ -1,0 +1,138 @@
+/*
+ * This file is part of GumTree.
+ *
+ * GumTree is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * GumTree is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with GumTree.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Copyright 2011-2015 Jean-Rémy Falleri <jr.falleri@gmail.com>
+ * Copyright 2011-2015 Floréal Morandat <florealm@gmail.com>
+ */
+
+/* Style of the standalone page produced by the htmldiff client. */
+
+* {
+	box-sizing: border-box;
+}
+
+html, body {
+	height: 100%;
+	margin: 0;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color: #212529;
+	background-color: white;
+}
+
+/* Legend and help line. */
+
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1.25rem;
+	padding: 0.5rem 0.75rem;
+	font-size: 0.875rem;
+	border-bottom: 1px solid #dee2e6;
+}
+
+.legend > span > span {
+	display: inline-block;
+	width: 1.5em;
+	height: 1em;
+	vertical-align: -0.1em;
+}
+
+.legend .help {
+	margin-left: auto;
+	color: #6c757d;
+}
+
+/* Two code panes side by side, each scrolling on its own. */
+
+main {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+	padding: 0.75rem;
+}
+
+.pane {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.pane h2 {
+	margin: 0 0 0.25rem;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.pane pre {
+	flex: 1;
+	margin: 0;
+	padding: 0.25rem;
+	overflow: auto;
+	border: 1px solid black;
+	font-family: "Hack", "Inconsolata", "Consolas", "DejaVu Sans Mono", monospace;
+	font-size: 10pt;
+}
+
+/* Changes. */
+
+.add {
+	border: 1px solid black;
+	background-color: MediumSeaGreen;
+}
+
+.del {
+	border: 1px solid black;
+	background-color: IndianRed;
+}
+
+.mv {
+	border: 1px solid black;
+	background-color: Plum;
+}
+
+.upd {
+	border: 1px solid black;
+	background-color: DarkOrange;
+	font-weight: bold;
+}
+
+/* Characters that changed inside an updated node. */
+.cupd {
+	font-weight: normal;
+	color: DimGray;
+}
+
+.mv, .upd {
+	cursor: pointer;
+}
+
+.selected {
+	background-color: Gold;
+}
+
+.marker {
+	margin: 0;
+	padding: 0;
+}

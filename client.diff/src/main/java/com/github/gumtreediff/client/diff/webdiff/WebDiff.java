@@ -44,7 +44,7 @@ import static spark.Spark.*;
 @Register(description = "Web diff client", options = WebDiff.WebDiffOptions.class, priority = Registry.Priority.HIGH)
 public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
     private static final Pattern MATCHER_RETURN_PATH =
-            Pattern.compile("^/(monaco-diff/\\d+|vanilla-diff/\\d+|raw-diff/\\d+)$");
+            Pattern.compile("^/(monaco-diff/\\d+|raw-diff/\\d+)$");
     private static final Pattern DIFF_RETURN_PATH = MATCHER_RETURN_PATH;
 
     public static final String JQUERY_JS_URL = "https://code.jquery.com/jquery-3.4.1.min.js";
@@ -107,16 +107,6 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
         });
         get("/list", (request, response) -> {
             return DirectoryDiffView.build(comparator).renderFormatted();
-        });
-        get("/vanilla-diff/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
-            Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            String matcherId = selectedMatcherId;
-            String generatorId = selectedGeneratorId;
-            Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
-                    matcherId, generatorId);
-            return VanillaDiffView.build(pair.first, pair.second, diff, false,
-                    matcherId, generatorId, id).renderFormatted();
         });
         get("/monaco-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));

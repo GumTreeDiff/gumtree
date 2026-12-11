@@ -24,11 +24,12 @@ import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.utils.Pair;
 import com.github.gumtreediff.client.Option;
-import com.github.gumtreediff.client.diff.webdiff.VanillaDiffView;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.FileWriter;
+
+import static j2html.TagCreator.document;
 
 @Register(name = "htmldiff", description = "Dump diff as HTML in stdout",
         options = HtmlDiff.HtmlDiffOptions.class)
@@ -64,15 +65,14 @@ public class HtmlDiff extends AbstractDiffClient<HtmlDiff.HtmlDiffOptions> {
         DirectoryComparator comparator = new DirectoryComparator(opts.srcPath, opts.dstPath);
         Pair<File, File> pair = comparator.getModifiedFiles().get(0);
         Diff diff = getDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath());
-        var html = VanillaDiffView.build(pair.first, pair.second, diff, true);
+        String page = document(HtmlDiffView.build(pair.first, pair.second, diff));
         if (opts.output == null) {
-            System.out.println(html.render());
+            System.out.println(page);
         }
         else {
-            File htmlOutput = new File(opts.output);
-            FileWriter writer = new FileWriter(htmlOutput);
-            writer.write(html.render());
-            writer.close();
+            try (FileWriter writer = new FileWriter(opts.output)) {
+                writer.write(page);
+            }
         }
     }
 }
