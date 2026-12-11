@@ -7,7 +7,7 @@ ENV LANG=C.UTF-8
 
 # Install all dependencies
 RUN apt-get update \
-	&& apt-get install -y --no-install-recommends openjdk-17-jdk-headless wget && \
+	&& apt-get install -y --no-install-recommends openjdk-25-jdk-headless wget && \
     if [ "${TARGETARCH}" = "arm64" ]; then \
             wget https://github.com/srcML/srcML/releases/download/v1.1.0/srcml_1.1.0-1_ubuntu24.10_arm64.deb && \
             apt install -y --no-install-recommends ./srcml_1.1.0-1_ubuntu24.10_arm64.deb; \
@@ -34,7 +34,7 @@ COPY --from=build-stage /*.deb /opt
 
 # Install all dependencies
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends openjdk-17-jre-headless && \
+    apt-get install -y --no-install-recommends openjdk-25-jre-headless && \
     if [ "${TARGETARCH}" = "arm64" ]; then \
         apt install -y --no-install-recommends /opt/srcml_1.1.0-1_ubuntu24.10_arm64.deb; \
     else \
