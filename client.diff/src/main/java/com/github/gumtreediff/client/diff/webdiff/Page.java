@@ -48,6 +48,9 @@ final class Page {
     static final Shortcut QUIT = new Shortcut("q", "Quit");
     static final Shortcut TOP = new Shortcut("t", "Top");
     static final Shortcut BOTTOM = new Shortcut("b", "Bottom");
+    /** Search in Monaco editors, opened from anywhere in the page by page.js. */
+    static final Shortcut SEARCH = new Shortcut("⌘F / Ctrl+F", "Search in the last clicked side");
+    static final Shortcut SEARCH_NEXT = new Shortcut("Enter / ⇧Enter", "Next / previous match, Esc to close");
 
     /** Renders a page as an HTML5 document, so that browsers use standards mode. */
     static String render(HtmlTag page) {

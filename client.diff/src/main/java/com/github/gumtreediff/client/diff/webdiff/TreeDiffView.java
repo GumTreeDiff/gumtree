@@ -62,6 +62,7 @@ public class TreeDiffView {
                             new Page.Shortcut("p", "Previous change"),
                             Page.TOP, Page.BOTTOM,
                             new Page.Shortcut("Esc", "Clear the selected node"),
+                            Page.SEARCH, Page.SEARCH_NEXT,
                             Page.LIST, Page.QUIT),
                         Page.navigation(true)
                     ),

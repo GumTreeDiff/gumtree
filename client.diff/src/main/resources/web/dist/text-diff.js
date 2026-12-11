@@ -46,6 +46,7 @@ require(['vs/editor/editor.main'], function() {
             diffEditor.getOriginalEditor().updateOptions({ ariaLabel: "Before: " + config.file });
             diffEditor.getModifiedEditor().updateOptions({ ariaLabel: "After: " + config.file });
             followCodeFontInMonaco([diffEditor]);
+            searchInMonacoFromAnywhere([diffEditor.getModifiedEditor(), diffEditor.getOriginalEditor()]);
             diffEditor.setModel({
             	original: originalModel,
             	modified: modifiedModel

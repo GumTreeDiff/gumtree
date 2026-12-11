@@ -207,6 +207,22 @@ function readOnlyCodeOptions() {
     };
 }
 
+// Makes ⌘F / Ctrl+F open Monaco's search in the last focused of the given editors (the
+// first one by default) even when the focus is elsewhere in the page: the browser's own
+// search would miss the lines that Monaco does not render.
+function searchInMonacoFromAnywhere(editors) {
+    let last = editors[0];
+    editors.forEach(editor => editor.onDidFocusEditorText(() => last = editor));
+    document.addEventListener("keydown", event => {
+        if (event.key.toLowerCase() !== "f" || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+        // Inside an editor, Monaco handles the shortcut itself; in a dialog, leave it to the browser.
+        if (event.target.closest(".monaco-editor, dialog") !== null) return;
+        event.preventDefault();
+        last.focus();
+        last.getAction("actions.find").run();
+    });
+}
+
 // Makes the given Monaco editors use the code font and size, also when they change.
 function followCodeFontInMonaco(editors) {
     onCodeFontChange(() => {

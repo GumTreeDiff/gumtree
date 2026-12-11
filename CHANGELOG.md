@@ -23,6 +23,7 @@
 * Fix webdiff's text diff, which could be edited and did not follow window resizing, and disable code folding in the tree diff, which broke scroll synchronization
 * Webdiff's tree diff picks syntax highlighting from the file name, like the text diff, so it covers every language Monaco knows; both views drop the cursor and word highlights that competed with the change colors, and label their two sides for screen readers; the text diff shows whitespace-only changes and collapses long unchanged regions
 * Update the bundled Monaco editor from 0.52.2 to 0.58.0
+* Webdiff's tree and text diffs open Monaco's search on ⌘F / Ctrl+F from anywhere in the page, in the last clicked side, and list it in their keyboard help
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed

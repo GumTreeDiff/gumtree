@@ -363,6 +363,7 @@ require(['vs/editor/editor.main'], function() {
         ]
     ).then(([leftEditor, rightEditor]) => {
         followCodeFontInMonaco([leftEditor, rightEditor]);
+        searchInMonacoFromAnywhere([leftEditor, rightEditor]);
         config.mappings = config.mappings.map(mapping =>
             [
                 monaco.Range.fromPositions(leftEditor.getModel().getPositionAt(mapping[0]), leftEditor.getModel().getPositionAt(mapping[1])),
