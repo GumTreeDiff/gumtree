@@ -39,6 +39,29 @@ jobs:
             echo "::error::Tag $RELEASE_TAG does not match version v$VERSION in build.gradle."
             exit 1
           fi
+      - name: Extract release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! awk -v version="$VERSION" '
+            /^## v/ {
+              if (found) exit
+              heading = "## v" version
+              if ($0 == heading || index($0, heading " ") == 1) found = 1
+            }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md > release-notes.md; then
+            echo "::error::CHANGELOG.md has no '## v$VERSION' section."
+            exit 1
+          fi
+      - name: Upload release notes
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+          retention-days: 7
 
   build:
     needs: version
@@ -70,33 +93,20 @@ jobs:
           ORG_GRADLE_PROJECT_gumtreeKeyPassphrase: ${{ secrets.GUMTREE_KEY_PASSPHRASE }}
 
   github-release:
-    needs: [ build, version, publish-maven ]
+    needs: [ build, publish-maven ]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - name: Checkout GumTree
-        uses: actions/checkout@v7
-        with:
-          show-progress: ''
       - name: Download distribution
         uses: actions/download-artifact@v8
         with:
           name: gumtree-dist
           path: dist/build/distributions
-      - name: Prepare release notes
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          awk -v version="$VERSION" '
-            /^## v/ {
-              if (found) exit
-              heading = "## v" version
-              if ($0 == heading || index($0, heading " ") == 1) found = 1
-            }
-            found { print }
-            END { if (!found) exit 1 }
-          ' CHANGELOG.md > release-notes.md
+      - name: Download release notes
+        uses: actions/download-artifact@v8
+        with:
+          name: release-notes
       - name: Create GitHub release
         uses: ncipollo/release-action@v1.21.0
         with:
