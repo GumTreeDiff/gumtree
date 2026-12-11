@@ -29,7 +29,8 @@ function getEditorOptions(side, text) {
         // Scroll synchronization assumes that every line has the same height: folding
         // a block on one side would shift everything below it.
         folding: false,
-        lineDecorationsWidth: 0,
+        // Gap between the line numbers and the code, which the folding margin provided.
+        lineDecorationsWidth: 10,
         glyphMargin: false,
         minimap: {
             enabled: false,
