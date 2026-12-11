@@ -263,8 +263,7 @@ function setupScrollSync(leftEditor, rightEditor, anchors) {
     rightEditor.onDidScrollChange(e => { if (e.scrollTopChanged) sync(rightEditor, leftEditor, "right", "left"); });
     button.addEventListener("click", () => {
         enabled = !enabled;
-        button.classList.toggle("active", enabled);
-        button.setAttribute("aria-pressed", String(enabled));
+        button.setAttribute("aria-checked", String(enabled));
         if (enabled) sync(leftEditor, rightEditor, "left", "right");
     });
     return scrollPoints;

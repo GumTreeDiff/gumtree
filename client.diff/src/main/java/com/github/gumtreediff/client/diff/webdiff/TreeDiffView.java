@@ -51,9 +51,9 @@ public class TreeDiffView {
                             button("↓ Next").withId("next-change").withType("button").withClass("btn")
                                     .withTitle("Next change (n)")
                         ).withClass("btn-group"),
-                        button("Sync scroll").withId("sync-scroll").withType("button")
-                                .withClasses("btn", "active")
-                                .attr("aria-pressed", "true")
+                        button(span().withClass("track"), text("Sync scroll"))
+                                .withId("sync-scroll").withType("button").withClass("switch")
+                                .attr("role", "switch").attr("aria-checked", "true")
                                 .withTitle("Scroll both sides together, aligned on the unmoved code"),
                         Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
                         Page.theme(),

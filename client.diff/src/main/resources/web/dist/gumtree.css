@@ -20,7 +20,8 @@
 /*
  * Style shared by the webdiff pages. Classes:
  *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane, .editor
- *   controls   .btn (.secondary, .danger, .warning, .active, .note inside), .btn-group, .legend, .swatch
+ *   controls   .btn (.primary, .danger, .warning, .note inside), .btn-group,
+ *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, dl of kbd shortcuts, form labels, .actions)
  *   file list  .cards, .card (.deleted, .added), .count, table.files, td.actions,
  *              tr.draggable-file, tr.drag-over
@@ -42,11 +43,12 @@
 	--gt-stripe: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.04));
 	--gt-border: light-dark(#dee2e6, #3d4349);
 	--gt-border-strong: light-dark(#adb5bd, #5c636a);
+	--gt-button: light-dark(#f8f9fa, #2b3035);
+	--gt-button-hover: light-dark(#e9ecef, #3a4046);
 	--gt-primary: #0d6efd;
 	--gt-primary-hover: light-dark(#0b5ed7, #3d8bfd);
-	--gt-primary-active: light-dark(#0a58ca, #0b5ed7);
 	--gt-danger: #dc3545;
-	--gt-danger-hover: light-dark(#bb2d3b, #e35d6a);
+	--gt-danger-text: light-dark(#b02a37, #ea868f);
 	--gt-warning: #ffc107;
 	--gt-warning-hover: #ffca2c;
 	--gt-success: #198754;
@@ -140,7 +142,10 @@ h1, h2 {
 	border: 1px solid var(--gt-border-strong);
 }
 
-/* Buttons. */
+/*
+ * Buttons. Neutral by default (tools, navigation); .primary for the main action of a
+ * page or dialog; .danger for Quit, red only on hover. Toggles are .switch instead.
+ */
 
 .btn {
 	display: inline-flex;
@@ -150,44 +155,37 @@ h1, h2 {
 	font-size: 0.875rem;
 	line-height: 1.5;
 	white-space: nowrap;
-	color: var(--gt-on-color);
-	background-color: var(--gt-primary);
-	border: 1px solid var(--gt-primary);
+	color: var(--gt-text);
+	background-color: var(--gt-button);
+	border: 1px solid var(--gt-border-strong);
 	border-radius: var(--gt-radius);
 	text-decoration: none;
 	cursor: pointer;
 }
 
 .btn:hover {
+	background-color: var(--gt-button-hover);
+}
+
+.btn.primary {
+	color: var(--gt-on-color);
+	background-color: var(--gt-primary);
+	border-color: var(--gt-primary);
+}
+
+.btn.primary:hover {
 	background-color: var(--gt-primary-hover);
 	border-color: var(--gt-primary-hover);
 }
 
-.btn.active {
-	background-color: var(--gt-primary-active);
-	border-color: var(--gt-primary-active);
-	box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
-}
-
-.btn.secondary {
-	color: var(--gt-text);
-	background-color: var(--gt-surface);
-	border-color: var(--gt-border-strong);
-}
-
-.btn.secondary:hover {
-	background-color: var(--gt-border);
-	border-color: var(--gt-border-strong);
-}
-
 .btn.danger {
-	background-color: var(--gt-danger);
-	border-color: var(--gt-danger);
+	color: var(--gt-danger-text);
 }
 
 .btn.danger:hover {
-	background-color: var(--gt-danger-hover);
-	border-color: var(--gt-danger-hover);
+	color: var(--gt-on-color);
+	background-color: var(--gt-danger);
+	border-color: var(--gt-danger);
 }
 
 .btn.warning {
@@ -201,16 +199,68 @@ h1, h2 {
 	border-color: var(--gt-warning-hover);
 }
 
+/* On / off switch: a button with role="switch", aria-checked and a .track drawing the knob. */
+.switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.25rem 0.25rem;
+	font: inherit;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	white-space: nowrap;
+	color: var(--gt-text);
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+.switch .track {
+	position: relative;
+	flex: none;
+	width: 2.1em;
+	height: 1.2em;
+	background-color: var(--gt-border-strong);
+	border-radius: 1em;
+	transition: background-color 0.15s;
+}
+
+/* The knob. */
+.switch .track::after {
+	content: "";
+	position: absolute;
+	top: 0.15em;
+	left: 0.15em;
+	width: 0.9em;
+	height: 0.9em;
+	background-color: #ffffff;
+	border-radius: 50%;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+	transition: transform 0.15s;
+}
+
+.switch[aria-checked="true"] .track {
+	background-color: var(--gt-primary);
+}
+
+.switch[aria-checked="true"] .track::after {
+	transform: translateX(0.9em);
+}
+
+.switch:hover .track {
+	filter: brightness(1.1);
+}
+
 /* Secondary text inside a button, like the non-default settings. */
 .btn .note {
 	margin-left: 0.4em;
 	padding: 0 0.4em;
 	font-size: 0.85em;
-	background-color: rgba(255, 255, 255, 0.25);
+	background-color: var(--gt-border);
 	border-radius: var(--gt-radius);
 }
 
-.btn:focus-visible, dialog select:focus-visible {
+.btn:focus-visible, .switch:focus-visible, dialog select:focus-visible {
 	outline: 2px solid var(--gt-primary);
 	outline-offset: 1px;
 }

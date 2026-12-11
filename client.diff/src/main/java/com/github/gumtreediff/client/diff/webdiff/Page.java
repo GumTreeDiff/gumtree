@@ -82,7 +82,7 @@ final class Page {
 
     /** Button cycling between the automatic, light and dark themes, labeled by page.js. */
     static DomContent theme() {
-        return button("◐ Auto").withId("theme").withType("button").withClasses("btn", "secondary");
+        return button("◐ Auto").withId("theme").withType("button").withClass("btn");
     }
 
     /** Help button and dialog listing the given shortcuts, followed by the shared ones (also opened by ?). */
@@ -95,7 +95,7 @@ final class Page {
             dialog(
                 h2("Keyboard shortcuts"),
                 dl(each(all, shortcut -> join(dt(kbd(shortcut.key())), dd(shortcut.description())))),
-                form(button("Close").withClasses("btn", "secondary")).withMethod("dialog").withClass("actions")
+                form(button("Close").withClass("btn")).withMethod("dialog").withClass("actions")
             ).withId("help")
         );
     }
@@ -126,10 +126,10 @@ final class Page {
                             select(TreeGenerators.getInstance().getEntries(), generatorId, "generator")),
                     div(
                         button("Reset to defaults").withType("submit").withName("reset").withValue("true")
-                                .withClasses("btn", "secondary", "start").withCondDisabled(custom.isEmpty()),
-                        button("Cancel").withType("submit").withClasses("btn", "secondary").attr("formmethod", "dialog")
+                                .withClasses("btn", "start").withCondDisabled(custom.isEmpty()),
+                        button("Cancel").withType("submit").withClass("btn").attr("formmethod", "dialog")
                                 .attr("formnovalidate"),
-                        button("Apply").withType("submit").withClass("btn")
+                        button("Apply").withType("submit").withClasses("btn", "primary")
                     ).withClass("actions")
                 ).withAction("/settings").withMethod("post")
             ).withId("settings")

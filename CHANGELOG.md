@@ -17,6 +17,7 @@
 * Webdiff's views are named after what they show: tree diff, text diff and edit script (formerly monaco, monaco-native and raw), with matching URLs
 * Webdiff's toolbar shows the color legend, previous / next change buttons, a settings dialog choosing the matcher and tree generator together (replacing the toolbar selectors), and a keyboard shortcuts help (`?`)
 * Webdiff has a dark mode, including its editors and change colors: it follows the system, or a theme button forces light or dark (remembered by the browser)
+* Webdiff's buttons are neutral except the main actions, Quit is red only on hover, and sync scroll is an on / off switch
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed

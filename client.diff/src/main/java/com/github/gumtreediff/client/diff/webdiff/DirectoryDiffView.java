@@ -85,7 +85,7 @@ public class DirectoryDiffView {
                             td(
                                 div(
                                     iff(TreeGenerators.getInstance().hasGeneratorForFile(file.first.getAbsolutePath()),
-                                            a("Tree diff").withHref("/tree-diff/" + id).withClass("btn")),
+                                            a("Tree diff").withHref("/tree-diff/" + id).withClasses("btn", "primary")),
                                     a("Text diff").withHref("/text-diff/" + id).withClass("btn"),
                                     a("Edit script").withHref("/edit-script/" + id).withClass("btn")
                                 ).withClass("btn-group"),
