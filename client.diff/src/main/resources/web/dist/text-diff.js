@@ -34,6 +34,10 @@ require(['vs/editor/editor.main'], function() {
             var modifiedModel = monaco.editor.createModel(right, undefined, monaco.Uri.file("/right/" + config.file));
 
             var diffEditor = monaco.editor.createDiffEditor(document.getElementById("container"), {
+                // By default the modified side of a diff editor can be edited.
+                readOnly: true,
+                // Follows the size of its container, for instance when the window is resized.
+                automaticLayout: true,
                 fontFamily: codeFontFamily(),
                 fontSize: codeFontSize(),
                 fontLigatures: false,

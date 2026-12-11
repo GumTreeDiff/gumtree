@@ -29,6 +29,9 @@ function getEditorOptions(text) {
         // Ligatures would hide which characters changed (!= drawn as one symbol).
         fontLigatures: false,
         scrollBeyondLastLine: false,
+        // Scroll synchronization assumes that every line has the same height: folding
+        // a block on one side would shift everything below it.
+        folding: false,
         lineDecorationsWidth: 0,
         glyphMargin: false,
         minimap: {

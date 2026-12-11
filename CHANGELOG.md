@@ -20,6 +20,7 @@
 * Webdiff's buttons are neutral except the main actions, Quit is red only on hover, and sync scroll is an on / off switch
 * Webdiff shows code in JetBrains Mono by default and its settings offer Fira Code, Roboto Mono, Inconsolata or the system monospace font, and the code font size; these fonts are bundled (about 230 KB, SIL Open Font License) so they work offline, and ligatures are disabled so changed characters stay visible
 * Webdiff's tree diff settings offer palettes for the change colors: classic, soft, ocean and colorblind-friendly (based on the Okabe-Ito palette), each in light and dark versions
+* Fix webdiff's text diff, which could be edited and did not follow window resizing, and disable code folding in the tree diff, which broke scroll synchronization
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed
