@@ -15,6 +15,7 @@ concurrency:
 jobs:
   version:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -36,6 +37,7 @@ jobs:
   benchmarks:
     if: ${{ github.event_name == 'schedule' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -60,6 +62,7 @@ jobs:
     needs: [ build, version ]
     if: ${{ github.event_name == 'schedule' && contains(needs.version.outputs.version, 'SNAPSHOT') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment: MavenCentral
     permissions:
       contents: read
@@ -80,6 +83,7 @@ jobs:
     needs: [ build, version, publish-snapshot ]
     if: ${{ always() && github.event_name == 'schedule' && needs.build.result == 'success' && needs.version.result == 'success' && (needs.publish-snapshot.result == 'success' || needs.publish-snapshot.result == 'skipped') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -113,6 +117,7 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
