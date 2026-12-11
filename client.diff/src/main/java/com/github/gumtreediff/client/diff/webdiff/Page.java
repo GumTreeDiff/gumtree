@@ -27,6 +27,7 @@ import j2html.tags.DomContent;
 import j2html.tags.specialized.HeadTag;
 import j2html.tags.specialized.HtmlTag;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -69,6 +70,30 @@ final class Page {
             script().withSrc("/dist/page.js"),
             join((Object[]) extras)
         );
+    }
+
+    /** Header bar of a code pane: the side ("Before" / "After") and the file path, the full path as tooltip. */
+    static DomContent paneHeader(String side, String path, File file) {
+        return div(span(side).withClass("side"), span(path).withClass("path"))
+                .withClass("pane-header").withTitle(file.getAbsolutePath());
+    }
+
+    /** Header bar of a pane showing both files: their path once if it is the same, both otherwise. */
+    static DomContent paneHeader(String srcPath, String dstPath, File srcFile, File dstFile) {
+        return paneHeader(null, srcPath, dstPath, srcFile, dstFile);
+    }
+
+    /** Same as {@link #paneHeader(String, String, File, File)}, led by the given label when not null. */
+    static DomContent paneHeader(String label, String srcPath, String dstPath, File srcFile, File dstFile) {
+        String title = srcFile.getAbsolutePath() + " → " + dstFile.getAbsolutePath();
+        DomContent paths = span(srcPath).withClass("path");
+        if (!srcPath.equals(dstPath))
+            paths = join(
+                span("Before").withClass("side"), paths,
+                span("→"),
+                span("After").withClass("side"), span(dstPath).withClass("path"));
+        return div(iff(label != null, span(label).withClass("side")), paths)
+                .withClass("pane-header").withTitle(title);
     }
 
     /** Bar of controls at the top of a page, right-aligned except for a leading .legend. */

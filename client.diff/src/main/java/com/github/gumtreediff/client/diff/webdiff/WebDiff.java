@@ -36,6 +36,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.regex.Pattern;
 
@@ -106,25 +107,33 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
         get("/tree-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
+            String srcPath = displayPath(comparator.getSrc(), pair.first);
+            String dstPath = displayPath(comparator.getDst(), pair.second);
             String matcherId = selectedMatcherId;
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return Page.render(TreeDiffView.build(pair.first, pair.second, diff, id, matcherId, generatorId));
+            return Page.render(TreeDiffView.build(pair.first, pair.second, srcPath, dstPath,
+                    diff, id, matcherId, generatorId));
         });
         get("/text-diff/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            return Page.render(TextDiffView.build(pair.first, pair.second, id));
+            String srcPath = displayPath(comparator.getSrc(), pair.first);
+            String dstPath = displayPath(comparator.getDst(), pair.second);
+            return Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id));
         });
         get("/edit-script/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
+            String srcPath = displayPath(comparator.getSrc(), pair.first);
+            String dstPath = displayPath(comparator.getDst(), pair.second);
             String matcherId = selectedMatcherId;
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return Page.render(EditScriptView.build(pair.first, pair.second, diff, matcherId, generatorId, id));
+            return Page.render(EditScriptView.build(pair.first, pair.second, srcPath, dstPath,
+                    diff, matcherId, generatorId, id));
         });
         get("/left/:id", (request, response) -> {
             int id = Integer.parseInt(request.params(":id"));
@@ -180,6 +189,12 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             System.exit(0);
             return "";
         });
+    }
+
+    /** Path of a compared file relative to its compared folder, or its name when files are compared directly. */
+    private static String displayPath(Path root, File file) {
+        String path = root.toAbsolutePath().relativize(file.toPath().toAbsolutePath()).toString();
+        return path.isEmpty() ? file.getName() : path;
     }
 
     private static String emptyToNull(String value) {

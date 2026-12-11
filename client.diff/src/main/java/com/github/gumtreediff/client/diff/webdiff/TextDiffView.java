@@ -27,7 +27,8 @@ import static j2html.TagCreator.*;
 
 public class TextDiffView {
 
-    public static HtmlTag build(File srcFile, File dstFile, int id) {
+    /** srcPath and dstPath are the paths of the files shown to the user. */
+    public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, int id) {
         return html(
             Page.head(),
             body(
@@ -35,7 +36,7 @@ public class TextDiffView {
                     Page.toolbar(Page.settings(), Page.theme(), Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.LIST, Page.QUIT), Page.navigation(true)),
                     div(
                         div(
-                            h2(srcFile.getName() + " → " + dstFile.getName()),
+                            Page.paneHeader(srcPath, dstPath, srcFile, dstFile),
                             div().withId("container").withClass("editor")
                         ).withClass("pane")
                     ).withClass("panes")

@@ -19,13 +19,13 @@
 
 /*
  * Style shared by the webdiff pages. Classes:
- *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane, .editor
+ *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane (.pane-header, .editor)
  *   controls   .btn (.primary, .danger, .warning, .note inside), .btn-group,
  *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
  *   file list  .cards, .card (.deleted, .added), .count, table.files, td.actions,
  *              tr.draggable-file, tr.drag-over
- *   raw view   pre.edit-script
+ *   edit script pre.edit-script inside a .pane, .scroll-area (element scrolled by t / b)
  * Colors and sizes are variables, with light and dark values: the theme follows
  * the system, unless the theme button forces it (data-theme on the root element).
  */
@@ -126,22 +126,46 @@ h1, h2 {
 	gap: 0.75rem;
 }
 
+/* A framed code pane: a header bar naming the file, then the editor. */
 .pane {
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
 	min-width: 0;
 	min-height: 0;
+	overflow: hidden;
+	border: 1px solid var(--gt-border-strong);
+	border-radius: var(--gt-radius);
 }
 
-.pane h2 {
-	font-size: 1.25rem;
+.pane-header {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	padding: 0.25rem 0.6rem;
+	font-size: 0.8rem;
+	white-space: nowrap;
+	background-color: var(--gt-surface);
+	border-bottom: 1px solid var(--gt-border);
+}
+
+/* "Before" / "After". */
+.pane-header .side {
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--gt-text-muted);
+}
+
+.pane-header .path {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-family: var(--gt-font-code);
 }
 
 .editor {
 	flex: 1;
 	min-height: 0;
-	border: 1px solid var(--gt-border-strong);
 }
 
 /*
@@ -494,24 +518,15 @@ tr.drag-over td {
 	background-color: var(--gt-warning) !important;
 }
 
-/* Raw view. */
-
-.page > h1 {
-	font-size: 1.75rem;
-}
-
-.page > h1 small {
-	font-size: 0.75em;
-	font-weight: 400;
-	color: var(--gt-text-muted);
-}
+/* Edit script view: the script in a pane, scrolling inside it. */
 
 pre.edit-script {
+	flex: 1;
+	min-height: 0;
 	margin: 0;
 	padding: 0.5rem;
 	overflow: auto;
 	font-family: var(--gt-font-code);
 	font-size: var(--gt-font-size-code);
 	font-variant-ligatures: none;
-	border: 1px solid var(--gt-border);
 }

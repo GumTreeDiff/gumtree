@@ -24,6 +24,7 @@
 * Webdiff's tree diff picks syntax highlighting from the file name, like the text diff, so it covers every language Monaco knows; both views drop the cursor and word highlights that competed with the change colors, and label their two sides for screen readers; the text diff shows whitespace-only changes and collapses long unchanged regions
 * Update the bundled Monaco editor from 0.52.2 to 0.58.0
 * Webdiff's tree and text diffs open Monaco's search on ⌘F / Ctrl+F from anywhere in the page, in the last clicked side, and list it in their keyboard help
+* Webdiff's code panes, including the edit script, are framed with a thin header naming the side (before / after) and the file path relative to the compared folder, replacing the large file name titles
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed

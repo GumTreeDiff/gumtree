@@ -31,7 +31,8 @@ import java.io.IOException;
 
 public class EditScriptView {
 
-    public static HtmlTag build(File srcFile, File dstFile, Diff diff,
+    /** srcPath and dstPath are the paths of the files shown to the user. */
+    public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, Diff diff,
                                 String selectedMatcherId, String selectedGeneratorId, int id) throws IOException {
         String returnTo = "/edit-script/" + id;
         return html(
@@ -44,10 +45,14 @@ public class EditScriptView {
                         Page.help(Page.TOP, Page.BOTTOM, Page.LIST, Page.QUIT),
                         Page.navigation(true)
                     ),
-                    h1(join("Edit script ", small(srcFile.getName() + " → " + dstFile.getName()))),
-                    pre(ActionsIoUtils.toText(diff.src, diff.editScript, diff.mappings).toString())
-                            .withClass("edit-script")
-                ).withClass("page")
+                    div(
+                        div(
+                            Page.paneHeader("Edit script", srcPath, dstPath, srcFile, dstFile),
+                            pre(ActionsIoUtils.toText(diff.src, diff.editScript, diff.mappings).toString())
+                                    .withClasses("edit-script", "scroll-area")
+                        ).withClass("pane")
+                    ).withClass("panes")
+                ).withClasses("page", "fill")
             )
         ).withLang("en");
     }

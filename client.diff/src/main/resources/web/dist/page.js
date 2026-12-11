@@ -254,6 +254,11 @@ document.addEventListener("click", event => {
     }
 });
 
+// Element scrolled by t / b: the page's .scroll-area if it has one, the window otherwise.
+function scrollArea() {
+    return document.querySelector(".scroll-area") ?? window;
+}
+
 // q quits, l goes back to the file list, t / b scroll the page to its top / bottom
 // (editor pages handle t / b themselves), ? shows the shortcuts.
 document.addEventListener("keydown", event => {
@@ -265,8 +270,10 @@ document.addEventListener("keydown", event => {
     const actions = {
         q: () => window.location = "/quit",
         l: () => window.location = "/list",
-        t: () => window.scrollTo({ top: 0, behavior: "smooth" }),
-        b: () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }),
+        // Instant: a smooth scroll would take seconds through a long edit script.
+        t: () => scrollArea().scrollTo({ top: 0 }),
+        b: () => scrollArea().scrollTo({ top: scrollArea() === window ? document.documentElement.scrollHeight
+            : scrollArea().scrollHeight }),
         "?": () => document.getElementById("help")?.showModal(),
     };
     const action = actions[event.key];

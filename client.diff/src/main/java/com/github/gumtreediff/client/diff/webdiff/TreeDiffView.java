@@ -31,7 +31,8 @@ import static j2html.TagCreator.*;
 
 public class TreeDiffView {
 
-    public static HtmlTag build(File srcFile, File dstFile, Diff diff, int id,
+    /** srcPath and dstPath are the paths of the files shown to the user. */
+    public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, Diff diff, int id,
                                 String selectedMatcherId, String selectedGeneratorId) {
         String returnTo = "/tree-diff/" + id;
         return html(
@@ -68,11 +69,11 @@ public class TreeDiffView {
                     ),
                     div(
                         div(
-                            h2(srcFile.getName()),
+                            Page.paneHeader("Before", srcPath, srcFile),
                             div().withId("left-container").withClass("editor")
                         ).withClass("pane"),
                         div(
-                            h2(dstFile.getName()),
+                            Page.paneHeader("After", dstPath, dstFile),
                             div().withId("right-container").withClass("editor")
                         ).withClass("pane")
                     ).withClass("panes")
