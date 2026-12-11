@@ -38,17 +38,6 @@ function getEditorOptions(side, text) {
     };
 }
 
-// Color of a tree-diff.css variable (--gt-inserted, --gt-moved, ...) in the current theme.
-// The variables hold light-dark() values, so they are resolved by the browser on an element.
-function cssColor(name) {
-    const probe = document.createElement("span");
-    probe.style.color = "var(--gt-" + name + ")";
-    document.body.appendChild(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-}
-
 // Flags the ranges that are not nested in another changed range. AST node
 // ranges are either nested or disjoint.
 function markOutermost(ranges) {

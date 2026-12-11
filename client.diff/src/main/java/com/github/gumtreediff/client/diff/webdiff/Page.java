@@ -138,7 +138,7 @@ final class Page {
         new String[] {"system", "System monospace font"}
     );
 
-    /** Palettes of the change colors offered in the settings, as page.js keys and labels (in tree-diff.css). */
+    /** Palettes of the change colors offered in the settings, as page.js keys and labels (in gumtree.css). */
     private static final List<String[]> DIFF_COLORS = List.of(
         new String[] {"classic", "Classic"},
         new String[] {"soft", "Soft"},
@@ -149,13 +149,16 @@ final class Page {
     /** Code font sizes offered in the settings, in pixels (as in page.js). */
     private static final List<Integer> CODE_FONT_SIZES = List.of(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24);
 
-    /** Settings button and dialog with only the display settings, for pages without a diff to configure. */
-    static DomContent settings() {
+    /**
+     * Settings button and dialog with only the display settings, for pages without a diff to configure,
+     * also choosing the change colors when diffColors is true.
+     */
+    static DomContent settings(boolean diffColors) {
         return join(
             settingsButton(List.of(), "Display settings"),
             dialog(
                 h2("Settings"),
-                displaySettings(false),
+                displaySettings(diffColors),
                 form(div(button("Close").withClass("btn")).withClass("actions")).withMethod("dialog")
             ).withId("settings")
         );

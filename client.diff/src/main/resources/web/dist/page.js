@@ -162,9 +162,9 @@ document.addEventListener("change", event => {
     applyFont();
 });
 
-// Palette of the change colors in the tree diff (tree-diff.css), chosen in the settings,
+// Palette of the change colors (gumtree.css), chosen in the settings,
 // remembered by the browser and applied as data-diff-colors on the root element. A change
-// is announced like a theme change, so that the editors redraw their scrollbar marks.
+// is announced like a theme change, so that the editors redraw their change colors.
 const DIFF_COLORS = ["classic", "soft", "ocean", "colorblind"];
 let currentDiffColors = stored("gumtree-diff-colors", colors => DIFF_COLORS.includes(colors), "classic");
 
@@ -231,9 +231,33 @@ function followCodeFontInMonaco(editors) {
     });
 }
 
-// Makes the Monaco editors follow the theme. Called by the editor pages once Monaco is loaded.
-function followColorSchemeInMonaco() {
-    const apply = () => monaco.editor.setTheme(isDark() ? "vs-dark" : "vs");
+// Color of a gumtree.css variable (--gt-inserted, --gt-moved, ...) in the current theme, as rgb().
+// The variables hold light-dark() values, so they are resolved by the browser on an element.
+function cssColor(name) {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--gt-" + name + ")";
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+}
+
+// Same as cssColor, as #rrggbb followed by the given alpha (two hex digits), the form Monaco's themes need.
+function cssHexColor(name, alpha = "") {
+    const [r, g, b] = cssColor(name).match(/\d+/g);
+    return "#" + [r, g, b].map(c => Number(c).toString(16).padStart(2, "0")).join("") + alpha;
+}
+
+// Makes the Monaco editors follow the theme, and the palette of the change colors, which change
+// together. Called by the editor pages once Monaco is loaded, with a function giving Monaco's
+// theme colors overridden by the page (see https://code.visualstudio.com/api/references/theme-color).
+function followColorSchemeInMonaco(themeColors = () => ({})) {
+    const apply = () => {
+        monaco.editor.defineTheme("gumtree", {
+            base: isDark() ? "vs-dark" : "vs", inherit: true, rules: [], colors: themeColors(),
+        });
+        monaco.editor.setTheme("gumtree");
+    };
     apply();
     onThemeChange(apply);
 }

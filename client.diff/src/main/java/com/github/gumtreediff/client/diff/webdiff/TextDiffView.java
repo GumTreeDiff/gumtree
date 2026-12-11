@@ -33,7 +33,7 @@ public class TextDiffView {
             Page.head(),
             body(
                 div(
-                    Page.toolbar(Page.settings(), Page.theme(), Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.LIST, Page.QUIT), Page.navigation(true)),
+                    Page.toolbar(Page.settings(true), Page.theme(), Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.LIST, Page.QUIT), Page.navigation(true)),
                     div(
                         div(
                             Page.paneHeader(srcPath, dstPath, srcFile, dstFile),

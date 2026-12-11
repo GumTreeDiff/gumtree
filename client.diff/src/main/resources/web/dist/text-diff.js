@@ -20,7 +20,18 @@
 
 require.config({ paths: { 'vs': '/monaco/min/vs' }});
 require(['vs/editor/editor.main'], function() {
-    followColorSchemeInMonaco();
+    // Changes in the colors of the palette chosen in the settings: solid on the changed
+    // characters, like the tree diff, and translucent on the rest of their lines.
+    followColorSchemeInMonaco(() => ({
+        "diffEditor.removedTextBackground": cssHexColor("deleted"),
+        "diffEditor.insertedTextBackground": cssHexColor("inserted"),
+        "diffEditor.removedLineBackground": cssHexColor("deleted", "40"),
+        "diffEditor.insertedLineBackground": cssHexColor("inserted", "40"),
+        "diffEditorGutter.removedLineBackground": cssHexColor("deleted", "40"),
+        "diffEditorGutter.insertedLineBackground": cssHexColor("inserted", "40"),
+        "diffEditorOverview.removedForeground": cssHexColor("deleted"),
+        "diffEditorOverview.insertedForeground": cssHexColor("inserted"),
+    }));
     Promise.all([
         fetch(config.left.url)
             .then(result => result.text()),

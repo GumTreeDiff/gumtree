@@ -53,7 +53,6 @@
 	--gt-danger-text: light-dark(#b02a37, #ea868f);
 	--gt-warning: #ffc107;
 	--gt-warning-hover: #ffca2c;
-	--gt-success: #198754;
 	--gt-on-color: #ffffff;
 	--gt-radius: 0.375rem;
 	--gt-shadow: 0 0.5rem 1rem light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.6));
@@ -90,6 +89,56 @@ h1, h2 {
 	margin: 0;
 	font-weight: 500;
 	line-height: 1.2;
+}
+
+/*
+ * Colors of the changes, used by the tree diff (tree-diff.css), the text diff and the file list.
+ * They are solid, not transparent, because changed nodes are nested and
+ * transparent colors would add up.
+ */
+
+:root {
+	--gt-deleted: light-dark(IndianRed, #8c3b3b);
+	--gt-inserted: light-dark(MediumSeaGreen, #2e6e49);
+	--gt-moved: light-dark(Plum, #74507f);
+	--gt-updated: light-dark(GoldenRod, #806014);
+	/* Selected node and its counterpart: distinct from the change colors. */
+	--gt-selected: light-dark(LightSkyBlue, #24618f);
+	/* Mark of the selection in the scrollbar, visible on the editor background. */
+	--gt-selected-mark: light-dark(#0d47a1, #4dabf7);
+}
+
+/* Other palettes, chosen in the settings (data-diff-colors on the root element, see page.js). */
+
+/* Pastel tints, keeping the code very readable. */
+:root[data-diff-colors="soft"] {
+	--gt-deleted: light-dark(#ffd7d5, #5c2b2e);
+	--gt-inserted: light-dark(#ccf2d4, #1f4a2d);
+	--gt-moved: light-dark(#e8dcff, #3f3366);
+	--gt-updated: light-dark(#fff1b8, #5a4a14);
+	--gt-selected: light-dark(#b6dcff, #1f4f7a);
+}
+
+/* Coral, aqua, periwinkle and sand. */
+:root[data-diff-colors="ocean"] {
+	--gt-deleted: light-dark(#f4b6a6, #7a3b30);
+	--gt-inserted: light-dark(#9fe0d0, #1f5c52);
+	--gt-moved: light-dark(#b8c4f5, #39457a);
+	--gt-updated: light-dark(#f5d98c, #6e5a20);
+	--gt-selected: light-dark(#7ec8e3, #1d5c74);
+}
+
+/*
+ * Based on the Okabe-Ito palette, distinguishable with the common color vision
+ * deficiencies: vermillion, blue, reddish purple, yellow, and bluish green for the selection.
+ */
+:root[data-diff-colors="colorblind"] {
+	--gt-deleted: light-dark(#eeae86, #8a3d00);
+	--gt-inserted: light-dark(#8cc4e6, #00507d);
+	--gt-moved: light-dark(#e2aecb, #7d3f63);
+	--gt-updated: light-dark(#f4ec8a, #6b6316);
+	--gt-selected: light-dark(#7fd3bb, #006b4f);
+	--gt-selected-mark: light-dark(#009e73, #3fd1a5);
 }
 
 /* Layout. */
@@ -468,13 +517,11 @@ dialog .actions .start {
 }
 
 .card.deleted > h2 {
-	color: var(--gt-on-color);
-	background-color: var(--gt-danger);
+	background-color: var(--gt-deleted);
 }
 
 .card.added > h2 {
-	color: var(--gt-on-color);
-	background-color: var(--gt-success);
+	background-color: var(--gt-inserted);
 }
 
 /* Number of files next to a card title. */
@@ -485,7 +532,7 @@ dialog .actions .start {
 	font-weight: 700;
 	line-height: 1;
 	vertical-align: 0.2em;
-	color: var(--gt-on-color);
+	color: var(--gt-background);
 	background-color: var(--gt-text-muted);
 	border-radius: var(--gt-radius);
 }
