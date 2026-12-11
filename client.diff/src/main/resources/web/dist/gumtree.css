@@ -25,30 +25,44 @@
  *   file list  .cards, .card (.deleted, .added), .count, table.files, td.actions,
  *              tr.draggable-file, tr.drag-over
  *   raw view   pre.edit-script
- * Colors and sizes are variables, so that themes only redefine them.
+ * Colors and sizes are variables, with light and dark values: the theme follows
+ * the system, unless the theme button forces it (data-theme on the root element).
  */
 
 :root {
+	color-scheme: light dark;
 	--gt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 	--gt-font-code: "Hack", "Inconsolata", "Consolas", "DejaVu Sans Mono", monospace;
-	--gt-text: #212529;
-	--gt-text-muted: #6c757d;
-	--gt-background: #ffffff;
-	--gt-surface: #f8f9fa;
-	--gt-stripe: rgba(0, 0, 0, 0.03);
-	--gt-border: #dee2e6;
-	--gt-border-strong: #adb5bd;
+	/* light-dark(light value, dark value), chosen by color-scheme. */
+	--gt-text: light-dark(#212529, #dee2e6);
+	--gt-text-muted: light-dark(#6c757d, #9ba3ab);
+	/* The dark background is the one of Monaco's dark theme. */
+	--gt-background: light-dark(#ffffff, #1e1e1e);
+	--gt-surface: light-dark(#f8f9fa, #2b3035);
+	--gt-stripe: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.04));
+	--gt-border: light-dark(#dee2e6, #3d4349);
+	--gt-border-strong: light-dark(#adb5bd, #5c636a);
 	--gt-primary: #0d6efd;
-	--gt-primary-hover: #0b5ed7;
-	--gt-primary-active: #0a58ca;
+	--gt-primary-hover: light-dark(#0b5ed7, #3d8bfd);
+	--gt-primary-active: light-dark(#0a58ca, #0b5ed7);
 	--gt-danger: #dc3545;
-	--gt-danger-hover: #bb2d3b;
+	--gt-danger-hover: light-dark(#bb2d3b, #e35d6a);
 	--gt-warning: #ffc107;
 	--gt-warning-hover: #ffca2c;
 	--gt-success: #198754;
 	--gt-on-color: #ffffff;
 	--gt-radius: 0.375rem;
-	--gt-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+	--gt-shadow: 0 0.5rem 1rem light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.6));
+	--gt-backdrop: light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55));
+}
+
+/* Theme forced by the theme button (page.js), instead of following the system. */
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
 }
 
 *, *::before, *::after {
@@ -240,7 +254,7 @@ dialog {
 }
 
 dialog::backdrop {
-	background-color: rgba(0, 0, 0, 0.3);
+	background-color: var(--gt-backdrop);
 }
 
 dialog h2 {

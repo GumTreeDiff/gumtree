@@ -20,6 +20,68 @@
 
 // Behavior shared by all webdiff pages: dialogs and keyboard shortcuts.
 
+// Theme: "auto" (follows the system), "light" or "dark", chosen with the theme button,
+// remembered by the browser and applied as data-theme on the root element. This script
+// runs in the head, so the theme is applied before the page is drawn.
+const THEMES = { auto: "◐ Auto", light: "☀ Light", dark: "☾ Dark" };
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function storedTheme() {
+    try {
+        const theme = localStorage.getItem("gumtree-theme");
+        return theme in THEMES ? theme : "auto";
+    } catch (e) {
+        return "auto"; // storage disabled
+    }
+}
+
+function applyTheme(theme) {
+    if (theme === "auto")
+        delete document.documentElement.dataset.theme;
+    else
+        document.documentElement.dataset.theme = theme;
+    const button = document.getElementById("theme");
+    if (button !== null) {
+        button.textContent = THEMES[theme];
+        button.title = "Theme: " + theme + (theme === "auto" ? " (follows the system)" : "") + ". Click to change.";
+    }
+    document.dispatchEvent(new Event("gumtree-theme-change"));
+}
+
+function isDark() {
+    const theme = document.documentElement.dataset.theme;
+    return theme === "dark" || (theme !== "light" && systemDark.matches);
+}
+
+// Calls back when the displayed theme may have changed, by the button or by the system.
+function onThemeChange(callback) {
+    document.addEventListener("gumtree-theme-change", callback);
+    systemDark.addEventListener("change", callback);
+}
+
+applyTheme(storedTheme());
+document.addEventListener("DOMContentLoaded", () => applyTheme(storedTheme()));
+
+document.addEventListener("click", event => {
+    if (event.target.closest("#theme") === null) return;
+    const names = Object.keys(THEMES);
+    const current = document.documentElement.dataset.theme ?? "auto";
+    const next = names[(names.indexOf(current) + 1) % names.length];
+    try {
+        localStorage.setItem("gumtree-theme", next);
+    } catch (e) {
+        // storage disabled: the choice lasts until the page is left
+    }
+    applyTheme(next);
+});
+
+// Makes the Monaco editors follow the theme. Called by the editor pages once Monaco is loaded.
+function followColorSchemeInMonaco() {
+    const apply = () => monaco.editor.setTheme(isDark() ? "vs-dark" : "vs");
+    apply();
+    onThemeChange(apply);
+}
+
 // Buttons with data-dialog="id" open the dialog with that id. A click on the
 // backdrop, outside the dialog box, closes it (Escape is handled by the browser).
 document.addEventListener("click", event => {

@@ -16,6 +16,7 @@
 * Webdiff no longer loads Bootstrap and jQuery from CDNs: its pages use a small bundled stylesheet, so they work offline, render in standards mode, and keyboard shortcuts work again on the file list and raw view
 * Webdiff's views are named after what they show: tree diff, text diff and edit script (formerly monaco, monaco-native and raw), with matching URLs
 * Webdiff's toolbar shows the color legend, previous / next change buttons, a settings dialog choosing the matcher and tree generator together (replacing the toolbar selectors), and a keyboard shortcuts help (`?`)
+* Webdiff has a dark mode, including its editors and change colors: it follows the system, or a theme button forces light or dark (remembered by the browser)
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed

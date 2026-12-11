@@ -56,6 +56,7 @@ public class TreeDiffView {
                                 .attr("aria-pressed", "true")
                                 .withTitle("Scroll both sides together, aligned on the unmoved code"),
                         Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
+                        Page.theme(),
                         Page.help(
                             new Page.Shortcut("n", "Next change"),
                             new Page.Shortcut("p", "Previous change"),

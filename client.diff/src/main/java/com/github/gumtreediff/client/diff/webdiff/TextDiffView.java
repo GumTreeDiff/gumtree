@@ -32,7 +32,7 @@ public class TextDiffView {
             Page.head(),
             body(
                 div(
-                    Page.toolbar(Page.help(Page.LIST, Page.QUIT), Page.navigation(true)),
+                    Page.toolbar(Page.theme(), Page.help(Page.LIST, Page.QUIT), Page.navigation(true)),
                     div(
                         div(
                             h2(srcFile.getName() + " → " + dstFile.getName()),

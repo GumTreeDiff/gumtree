@@ -80,6 +80,11 @@ final class Page {
         ).withClass("btn-group");
     }
 
+    /** Button cycling between the automatic, light and dark themes, labeled by page.js. */
+    static DomContent theme() {
+        return button("◐ Auto").withId("theme").withType("button").withClasses("btn", "secondary");
+    }
+
     /** Help button and dialog listing the given shortcuts, followed by the shared ones (also opened by ?). */
     static DomContent help(Shortcut... shortcuts) {
         List<Shortcut> all = new ArrayList<>(List.of(shortcuts));

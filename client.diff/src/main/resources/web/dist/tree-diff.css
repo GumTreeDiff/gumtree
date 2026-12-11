@@ -1,20 +1,36 @@
+/*
+ * Colors of the changes in the tree diff view (editor decorations and legend).
+ * They are solid, not transparent, because changed nodes are nested and
+ * transparent colors would add up.
+ */
+
+:root {
+	--gt-deleted: light-dark(IndianRed, #8c3b3b);
+	--gt-inserted: light-dark(MediumSeaGreen, #2e6e49);
+	--gt-moved: light-dark(Plum, #74507f);
+	--gt-updated: light-dark(GoldenRod, #806014);
+	/* Selected node and its counterpart: distinct from the change colors. */
+	--gt-selected: light-dark(LightSkyBlue, #24618f);
+	/* Mark of the selection in the scrollbar, visible on the editor background. */
+	--gt-selected-mark: light-dark(#0d47a1, #4dabf7);
+}
+
 .deleted {
-	background-color: IndianRed;
+	background-color: var(--gt-deleted);
 }
 
 .inserted {
-	background-color: MediumSeaGreen;
+	background-color: var(--gt-inserted);
 }
 
 .moved {
-	background-color: Plum;
+	background-color: var(--gt-moved);
 }
 
 .updated {
-	background-color: GoldenRod;
+	background-color: var(--gt-updated);
 }
 
-/* Selected node and its counterpart: distinct from the edit colors above. */
 .gumtree-selected {
-	background-color: LightSkyBlue;
+	background-color: var(--gt-selected);
 }

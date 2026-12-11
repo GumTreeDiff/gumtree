@@ -71,13 +71,15 @@ function getLanguage() {
         return undefined;
 }
 
-// Same colors as the edit classes in tree-diff.css.
-function getEditColor(edit) {
-    if (edit == "inserted") return 'MediumSeaGreen';
-    else if (edit == "deleted") return 'IndianRed';
-    else if (edit == "updated") return 'GoldenRod';
-    else if (edit == "moved") return 'Plum';
-    else return "black";
+// Color of a tree-diff.css variable (--gt-inserted, --gt-moved, ...) in the current theme.
+// The variables hold light-dark() values, so they are resolved by the browser on an element.
+function cssColor(name) {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--gt-" + name + ")";
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
 }
 
 // Flags the ranges that are not nested in another changed range. AST node
@@ -92,13 +94,14 @@ function markOutermost(ranges) {
 }
 
 // Only outermost changes are marked in the overview ruler, to keep it readable.
-function getDecoration(range, pos, endPos) {
+// colors maps each kind of change to its ruler color.
+function getDecoration(range, pos, endPos, colors) {
     const options = {
         className: range.kind,
         zIndex: range.index,
     };
     if (range.outermost)
-        options.overviewRuler = { color: getEditColor(range.kind) };
+        options.overviewRuler = { color: colors[range.kind] };
     return {
         range: new monaco.Range(pos.lineNumber, pos.column, endPos.lineNumber, endPos.column),
         options,
@@ -355,7 +358,7 @@ function setupMappingSelection(leftEditor, rightEditor) {
         options: {
             className: "gumtree-selected",
             zIndex: 100000,
-            overviewRuler: { color: "#0D47A1", position: monaco.editor.OverviewRulerLane.Full },
+            overviewRuler: { color: cssColor("selected-mark"), position: monaco.editor.OverviewRulerLane.Full },
         },
     });
     const clear = () => selections.forEach(selection => selection.clear());
@@ -379,6 +382,7 @@ function setupMappingSelection(leftEditor, rightEditor) {
 
 require.config({ paths: { 'vs': '/monaco/min/vs' }});
 require(['vs/editor/editor.main'], function() {
+    followColorSchemeInMonaco();
     Promise.all(
         [
             fetch(config.left.url)
@@ -398,19 +402,19 @@ require(['vs/editor/editor.main'], function() {
         markOutermost(config.left.ranges);
         markOutermost(config.right.ranges);
 
-        const leftDecorations = config.left.ranges.map(range => getDecoration(
-             range,
-             leftEditor.getModel().getPositionAt(range.from),
-             leftEditor.getModel().getPositionAt(range.to)
-        ));
-        leftEditor.deltaDecorations([], leftDecorations);
-
-        const rightDecorations = config.right.ranges.map(range => getDecoration(
-            range,
-            rightEditor.getModel().getPositionAt(range.from),
-            rightEditor.getModel().getPositionAt(range.to)
-        ));
-        rightEditor.deltaDecorations([], rightDecorations);
+        // Change decorations, recreated when the theme changes to update their ruler colors.
+        const decorate = (editor, ranges, ids) => {
+            const colors = Object.fromEntries(["deleted", "inserted", "moved", "updated"].map(kind => [kind, cssColor(kind)]));
+            const model = editor.getModel();
+            return editor.deltaDecorations(ids, ranges.map(range => getDecoration(
+                range, model.getPositionAt(range.from), model.getPositionAt(range.to), colors)));
+        };
+        let leftIds = decorate(leftEditor, config.left.ranges, []);
+        let rightIds = decorate(rightEditor, config.right.ranges, []);
+        onThemeChange(() => {
+            leftIds = decorate(leftEditor, config.left.ranges, leftIds);
+            rightIds = decorate(rightEditor, config.right.ranges, rightIds);
+        });
 
         setupMappingSelection(leftEditor, rightEditor);
 

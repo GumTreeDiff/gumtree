@@ -40,6 +40,7 @@ public class EditScriptView {
                 div(
                     Page.toolbar(
                         Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
+                        Page.theme(),
                         Page.help(Page.TOP, Page.BOTTOM, Page.LIST, Page.QUIT),
                         Page.navigation(true)
                     ),

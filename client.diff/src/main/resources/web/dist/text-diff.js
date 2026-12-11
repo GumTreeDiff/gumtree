@@ -20,6 +20,7 @@
 
 require.config({ paths: { 'vs': '/monaco/min/vs' }});
 require(['vs/editor/editor.main'], function() {
+    followColorSchemeInMonaco();
     Promise.all([
         fetch(config.left.url)
             .then(result => result.text()),
