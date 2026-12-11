@@ -9,5 +9,18 @@ dependencies {
     implementation project(':core')
     implementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0'
 
+    // kotlin-compiler-embeddable only exposes kotlin-stdlib at runtime, but its
+    // classes carry annotations referencing stdlib types (e.g. DeprecationLevel).
+    // Without the stdlib on the compile classpath javac warns about them. The
+    // version is taken from the runtime classpath (see consistentResolution).
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib'
+    testCompileOnly 'org.jetbrains.kotlin:kotlin-stdlib'
+
     testImplementation project(':gen.treesitter-ng')
+}
+
+java {
+    consistentResolution {
+        useRuntimeClasspathVersions()
+    }
 }
