@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>GumTree</title><style>
+.tree{stroke:#41707c}.node{fill:#41707c}.del{fill:#cd5c5c}.ins{fill:#3cb371}.map{stroke:#b87cc0}.name{fill:#41707c}
+@media (prefers-color-scheme:dark){.tree{stroke:#8ab8c3}.node,.name{fill:#8ab8c3}.del{fill:#e07a7a}.ins{fill:#5cc98e}.map{stroke:#cf9bd6}}
+</style><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path class="tree" stroke-width="6" d="M34 98L18 62M34 98L50 62M18 62L14 30M18 62L32 30M94 98L78 62M94 98L110 62M110 62L96 30M110 62L114 30"/>
+<path class="map" stroke-width="4" stroke-dasharray="4 6" d="M42 98Q64 112 86 98M58 62Q64 56 70 62"/>
+<g stroke="none"><circle class="node" cx="34" cy="98" r="9"/><circle class="node" cx="18" cy="62" r="9"/><circle class="node" cx="50" cy="62" r="9"/><circle class="del" cx="14" cy="28" r="8"/><circle class="node" cx="32" cy="28" r="8"/><circle class="node" cx="94" cy="98" r="9"/><circle class="node" cx="78" cy="62" r="9"/><circle class="node" cx="110" cy="62" r="9"/><circle class="node" cx="96" cy="28" r="8"/><circle class="ins" cx="114" cy="28" r="8"/></g>
+</g></svg>

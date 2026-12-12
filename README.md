@@ -1,4 +1,4 @@
-# GumTree
+<h1 align="center"><img src="doc/gumtree-logo-name.svg" alt="GumTree" width="400"></h1>
 
 An awesome code differencing tool that you can [integrate with Git](https://github.com/GumTreeDiff/gumtree/wiki/VCS-Integration)!
 

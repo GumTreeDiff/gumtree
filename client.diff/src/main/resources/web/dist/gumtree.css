@@ -20,6 +20,7 @@
 /*
  * Style shared by the webdiff pages. Classes:
  *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane (.pane-header, .editor)
+ *   toolbar    .brand (svg.logo, h1), .legend
  *   controls   .btn (.primary, .danger, .note inside), .btn-group,
  *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
@@ -49,6 +50,7 @@
 	--gt-border-strong: light-dark(#adb5bd, #5c636a);
 	--gt-button: light-dark(#f8f9fa, #2b3035);
 	--gt-button-hover: light-dark(#e9ecef, #3a4046);
+	--gt-brand: light-dark(#41707c, #8ab8c3);
 	--gt-primary: #0d6efd;
 	--gt-primary-hover: light-dark(#0b5ed7, #3d8bfd);
 	--gt-danger: #dc3545;
@@ -351,6 +353,48 @@ h1, h2 {
 .btn-group > .btn:has(~ .btn) {
 	border-top-right-radius: 0;
 	border-bottom-right-radius: 0;
+}
+
+/* Logo and name, on the left of the toolbar of the file list. Colors of the logo as in doc/gumtree-logo.svg. */
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-right: auto;
+}
+
+.brand .logo {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+.brand h1 {
+	margin: 0;
+	/* Monospace, like the name in doc/gumtree-logo-name.svg. */
+	font-family: var(--gt-font-code);
+	font-size: 1.5rem;
+	font-weight: 600;
+	color: var(--gt-brand);
+}
+
+.logo .tree {
+	stroke: var(--gt-brand);
+}
+
+.logo .node {
+	fill: var(--gt-brand);
+}
+
+.logo .map {
+	stroke: light-dark(#b87cc0, #cf9bd6);
+}
+
+.logo .del {
+	fill: light-dark(#cd5c5c, #e07a7a);
+}
+
+.logo .ins {
+	fill: light-dark(#3cb371, #5cc98e);
 }
 
 /* Color legend, on the left of the toolbar. */

@@ -30,6 +30,7 @@
 * Webdiff's deleted and added files headings use the change colors of the chosen palette, in light and dark
 * Webdiff's text diff uses the palette of change colors too, which its settings now offer
 * Webdiff's file list is sorted by path, dims the folders so that file names stand out, and explains how to pair a deleted file with an added one
+* New GumTree logo (`doc/gumtree-logo.svg`, and `doc/gumtree-logo-name.svg` with the name): two trees whose nodes are matched; webdiff uses it as favicon and in the title of its file list
 * Webdiff's file list opens a file's best view from its name, shows deleted and added files on their own (View), shows only the views that apply to each file, its main one highlighted (tree diff, or text diff when no tree generator handles it), mutes empty cards, and has a neutral Unpair button
 * Webdiff pairs moved and renamed files automatically, like git: identical files (binary ones included) in a new "Moved or renamed files" card, edited ones among the modified files with their similarity; paths show what changed (`src/{old → new}/Foo.java`); `--rename-threshold` sets the minimum similarity (50% by default) and `--no-renames` disables it
 * Webdiff marks binary files and disables their text views; images are shown as they are (before and after side by side when modified, with their dimensions and size), other binary files open in the browser

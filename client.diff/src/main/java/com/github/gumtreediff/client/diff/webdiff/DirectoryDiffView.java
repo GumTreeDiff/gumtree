@@ -51,7 +51,8 @@ public class DirectoryDiffView {
             Page.head(script().withSrc("/dist/dragdrop.js").attr("defer", "defer")),
             body(
                 div(
-                    Page.toolbar(Page.theme(), Page.help(Page.TOP, Page.BOTTOM, Page.QUIT), Page.navigation(false)),
+                    Page.toolbar(Page.brand(), Page.theme(), Page.help(Page.TOP, Page.BOTTOM, Page.QUIT),
+                            Page.navigation(false)),
                     div(
                         card("Modified files", comparator.getModifiedFiles().size(), null,
                             ModifiedFiles.build(comparator.getModifiedFiles(), comparator)),

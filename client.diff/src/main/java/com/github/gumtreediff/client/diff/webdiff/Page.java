@@ -65,6 +65,7 @@ final class Page {
             meta().withCharset("utf-8"),
             meta().withName("viewport").withContent("width=device-width, initial-scale=1.0"),
             title("GumTree"),
+            link().withRel("icon").withType("image/svg+xml").withHref("/dist/logo.svg"),
             link().withRel("stylesheet").withHref("/fonts/fonts.css"),
             link().withRel("stylesheet").withHref("/dist/gumtree.css"),
             script().withSrc("/dist/page.js"),
@@ -96,7 +97,31 @@ final class Page {
                 .withClass("pane-header").withTitle(title);
     }
 
-    /** Bar of controls at the top of a page, right-aligned except for a leading .legend. */
+    /**
+     * The GumTree logo and name, leading a toolbar: two trees whose nodes are matched, a deleted
+     * node on the left and an inserted one on the right. Inlined, unlike the favicon, so that its
+     * colors follow the page theme (.logo in gumtree.css).
+     */
+    static DomContent brand() {
+        return div(
+            rawHtml("<svg class=\"logo\" viewBox=\"0 0 128 128\" aria-hidden=\"true\" fill=\"none\" "
+                + "stroke-linecap=\"round\" stroke-linejoin=\"round\">"
+                + "<path class=\"tree\" stroke-width=\"8\" d=\"M34 98L18 62M34 98L50 62M18 62L14 30M18 62L32 30"
+                + "M94 98L78 62M94 98L110 62M110 62L96 30M110 62L114 30\"/>"
+                + "<path class=\"map\" stroke-width=\"5\" stroke-dasharray=\"4 7\" d=\"M42 98Q64 112 86 98"
+                + "M58 62Q64 56 70 62\"/>"
+                + "<g class=\"node\"><circle cx=\"34\" cy=\"98\" r=\"10\"/><circle cx=\"18\" cy=\"62\" r=\"10\"/>"
+                + "<circle cx=\"50\" cy=\"62\" r=\"10\"/><circle cx=\"32\" cy=\"28\" r=\"9\"/>"
+                + "<circle cx=\"94\" cy=\"98\" r=\"10\"/><circle cx=\"78\" cy=\"62\" r=\"10\"/>"
+                + "<circle cx=\"110\" cy=\"62\" r=\"10\"/><circle cx=\"96\" cy=\"28\" r=\"9\"/></g>"
+                + "<circle class=\"del\" cx=\"14\" cy=\"28\" r=\"9\"/>"
+                + "<circle class=\"ins\" cx=\"114\" cy=\"28\" r=\"9\"/>"
+                + "</svg>"),
+            h1("GumTree")
+        ).withClass("brand");
+    }
+
+    /** Bar of controls at the top of a page, right-aligned except for a leading .legend or .brand. */
     static DomContent toolbar(DomContent... items) {
         return nav(items).withClass("toolbar");
     }
