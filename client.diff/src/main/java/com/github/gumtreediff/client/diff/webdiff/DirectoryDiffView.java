@@ -47,6 +47,10 @@ public class DirectoryDiffView {
                         card("Modified files", comparator.getModifiedFiles().size(), null,
                             iff(comparator.getModifiedFiles().size() > 0,
                                 ModifiedFiles.build(comparator.getModifiedFiles(), comparator))),
+                        iff(!comparator.getDeletedFiles().isEmpty() && !comparator.getAddedFiles().isEmpty(),
+                            p(text("Renamed or moved files? Drag a deleted file onto an added one, "
+                                    + "or the other way around, to compare them."))
+                                    .withClass("pair-hint")),
                         card("Deleted files", comparator.getDeletedFiles().size(), "deleted",
                             iff(comparator.getDeletedFiles().size() > 0,
                                 draggableFiles(comparator.getDeletedFiles(), comparator.getSrc(), "deleted"))),
@@ -79,8 +83,8 @@ public class DirectoryDiffView {
                         return tr(
                             td(
                                 isRenamed
-                                    ? join(text(srcRelPath), rawHtml(" &rarr; "), text(dstRelPath))
-                                    : text(srcRelPath)
+                                    ? join(path(srcRelPath), span(" → ").withClass("arrow"), path(dstRelPath))
+                                    : path(srcRelPath)
                             ),
                             td(
                                 div(
@@ -100,6 +104,15 @@ public class DirectoryDiffView {
         }
     }
 
+    /** A relative path, its folder dimmed so that the file names stand out. */
+    private static DomContent path(String relPath) {
+        int slash = relPath.lastIndexOf(File.separatorChar);
+        return span(
+            iff(slash >= 0, span(relPath.substring(0, slash + 1)).withClass("dir")),
+            span(relPath.substring(slash + 1)).withClass("name")
+        ).withClass("file-path");
+    }
+
     /** Deleted or added files, which can be dragged onto each other to pair them. */
     private static Tag draggableFiles(Set<File> files, Path root, String side) {
         return table(
@@ -107,7 +120,7 @@ public class DirectoryDiffView {
                 each(files, file -> {
                     String relPath = root.relativize(file.toPath()).toString();
                     return tr(
-                        td(relPath)
+                        td(span("⠿").withClass("handle").attr("aria-hidden", "true"), path(relPath))
                     ).attr("draggable", "true")
                      .attr("data-path", relPath)
                      .attr("data-side", side)

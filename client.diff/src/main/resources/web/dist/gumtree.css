@@ -23,8 +23,8 @@
  *   controls   .btn (.primary, .danger, .warning, .note inside), .btn-group,
  *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
- *   file list  .cards, .card (.deleted, .added), .count, table.files, td.actions,
- *              tr.draggable-file, tr.drag-over
+ *   file list  .cards, .card (.deleted, .added), .count, .pair-hint, table.files, td.actions,
+ *              .file-path (.dir, .name), .arrow, tr.draggable-file (.handle), tr.drag-over
  *   edit script pre.edit-script inside a .pane, .scroll-area (element scrolled by t / b)
  * Colors and sizes are variables, with light and dark values: the theme follows
  * the system, unless the theme button forces it (data-theme on the root element).
@@ -562,6 +562,26 @@ table.files .btn.warning {
 
 tr.draggable-file {
 	cursor: grab;
+}
+
+/* Grip shown on the rows that can be dragged. */
+tr.draggable-file .handle {
+	margin-right: 0.5rem;
+	color: var(--gt-text-muted);
+}
+
+/* How to pair a deleted file with an added one, above their cards. */
+.pair-hint {
+	grid-column: 1 / -1;
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--gt-text-muted);
+}
+
+/* Relative paths: the folder dimmed, so that the file names stand out. */
+.file-path .dir,
+td .arrow {
+	color: var(--gt-text-muted);
 }
 
 tr.draggable-file td {
