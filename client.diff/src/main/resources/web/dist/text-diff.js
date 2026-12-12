@@ -71,7 +71,8 @@ function showDiff() {
         });
 }
 
-// A deleted or added file (single.kind), every line tinted with the change color (gumtree.css).
+// A single file (single.kind): deleted or added, every line tinted with its change color
+// (gumtree.css), or moved without changes.
 function showSingleFile(single) {
     Promise.all([fetch(single.url).then(result => result.text()), codeFontReady()])
         .then(([text]) => {
@@ -81,12 +82,13 @@ function showSingleFile(single) {
                 model: model,
                 // Like the diff views, without the overview of the code on the right.
                 minimap: { enabled: false },
-                ariaLabel: (single.kind === "deleted" ? "Deleted: " : "Added: ") + config.file,
+                ariaLabel: { deleted: "Deleted: ", added: "Added: ", moved: "Moved: " }[single.kind] + config.file,
             });
-            editor.createDecorationsCollection([{
-                range: model.getFullModelRange(),
-                options: { isWholeLine: true, className: "single-" + single.kind },
-            }]);
+            if (single.kind !== "moved")
+                editor.createDecorationsCollection([{
+                    range: model.getFullModelRange(),
+                    options: { isWholeLine: true, className: "single-" + single.kind },
+                }]);
             followCodeFontInMonaco([editor]);
             searchInMonacoFromAnywhere([editor]);
         });

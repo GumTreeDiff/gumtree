@@ -20,13 +20,14 @@
 /*
  * Style shared by the webdiff pages. Classes:
  *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane (.pane-header, .editor)
- *   controls   .btn (.primary, .danger, .disabled, .note inside), .btn-group,
+ *   controls   .btn (.primary, .danger, .note inside), .btn-group,
  *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
- *   file list  .cards, .card (.deleted, .added, .empty), .count, .empty-note, .pair-hint, table.files,
- *              td.actions, a.file-link, .file-path (.dir, .name), .arrow, tr.draggable-file (.handle),
- *              tr.drag-over
+ *   file list  .cards, .card (.deleted, .added, .moved, .empty), .count, .empty-note, .pair-hint,
+ *              table.files, td.actions, a.file-link, .file-path (.dir, .name, .change), .arrow, .badge,
+ *              tr.draggable-file (.handle), tr.drag-over
  *   edit script pre.edit-script inside a .pane, .scroll-area (element scrolled by t / b)
+ *   image      .image-area (img.image, .image-info with .dimensions) inside a .pane
  * Colors and sizes are variables, with light and dark values: the theme follows
  * the system, unless the theme button forces it (data-theme on the root element).
  */
@@ -465,9 +466,7 @@ dialog .actions .start {
 	margin-right: auto;
 }
 
-/* Disabled buttons, and links shown as a disabled button (span.btn.disabled). */
-.btn:disabled,
-.btn.disabled {
+.btn:disabled {
 	opacity: 0.5;
 	cursor: default;
 	pointer-events: none;
@@ -497,7 +496,8 @@ dialog .actions .start {
 	border-radius: var(--gt-radius);
 }
 
-.cards > .card:first-child {
+.cards > .card:first-child,
+.cards > .card.moved {
 	grid-column: 1 / -1;
 }
 
@@ -513,6 +513,10 @@ dialog .actions .start {
 
 .card.added > h2 {
 	background-color: var(--gt-inserted);
+}
+
+.card.moved > h2 {
+	background-color: var(--gt-moved);
 }
 
 /* Lines of a deleted or added file shown on its own in the text diff view. */
@@ -576,7 +580,8 @@ table.files td.actions {
 }
 
 /* Unpair, before the views of a renamed file. */
-table.files td.actions > .btn:not(:last-child) {
+table.files td.actions > .btn:not(:last-child),
+table.files td.actions > .btn-group:not(:last-child) {
 	margin-right: 0.5rem;
 }
 
@@ -608,6 +613,29 @@ tr.draggable-file .handle {
 	color: var(--gt-text-muted);
 }
 
+/* What changed in the path of a moved or renamed file, between braces. */
+.file-path .change {
+	font-weight: 600;
+}
+
+.file-path .change .arrow {
+	font-weight: normal;
+}
+
+/* Small label after a path: moved, renamed, similarity, binary. */
+.badge {
+	display: inline-block;
+	margin-left: 0.5rem;
+	padding: 0.1em 0.45em;
+	font-size: 0.75rem;
+	line-height: 1.4;
+	vertical-align: 0.1em;
+	color: var(--gt-text-muted);
+	border: 1px solid var(--gt-border);
+	border-radius: var(--gt-radius);
+	white-space: nowrap;
+}
+
 /* Relative paths: the folder dimmed, so that the file names stand out. */
 .file-path .dir,
 td .arrow {
@@ -620,6 +648,34 @@ tr.draggable-file td {
 
 tr.drag-over td {
 	background-color: var(--gt-warning) !important;
+}
+
+/* Image view: an image in a pane, centered on a checkerboard revealing its transparent parts. */
+.image-area {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 1rem;
+	overflow: auto;
+}
+
+.image-area .image {
+	max-width: 100%;
+	max-height: calc(100% - 2rem);
+	object-fit: contain;
+	background: repeating-conic-gradient(var(--gt-border) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+	box-shadow: 0 0 0 1px var(--gt-border);
+}
+
+/* Dimensions and size under an image. */
+.image-info {
+	margin: 0;
+	font-size: 0.8rem;
+	color: var(--gt-text-muted);
 }
 
 /* Edit script view: the script in a pane, scrolling inside it. */

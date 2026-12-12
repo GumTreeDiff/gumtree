@@ -34,11 +34,13 @@ public class TextDiffView {
                 "left: { url: \"/left/" + id + "\" }, right: { url: \"/right/" + id + "\" }");
     }
 
-    /** A deleted (side "deleted") or added (side "added") file, read from url, tinted with its change color. */
-    public static HtmlTag buildSingle(File file, String path, String side, String url) {
-        String label = side.equals("deleted") ? "Deleted" : "Added";
-        return build(Page.paneHeader(label, path, file), file.getName(),
-                "single: { kind: \"" + jsString(side) + "\", url: \"" + jsString(url) + "\" }");
+    /**
+     * A single file read from url, under the given header: a deleted (kind "deleted") or added
+     * (kind "added") file is tinted with its change color, a moved one (kind "moved") is not.
+     */
+    public static HtmlTag buildSingle(File file, DomContent header, String kind, String url) {
+        return build(header, file.getName(),
+                "single: { kind: \"" + jsString(kind) + "\", url: \"" + jsString(url) + "\" }");
     }
 
     /** sources is the rest of the page's config object: the urls of the files to show. */

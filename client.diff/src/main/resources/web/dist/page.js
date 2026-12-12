@@ -278,6 +278,16 @@ document.addEventListener("click", event => {
     }
 });
 
+// Images of the image view: their dimensions shown under them once loaded. The load event
+// does not bubble, hence the capture.
+document.addEventListener("load", event => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.classList.contains("image")) return;
+    const dimensions = image.parentElement.querySelector(".dimensions");
+    if (dimensions !== null)
+        dimensions.textContent = image.naturalWidth + " × " + image.naturalHeight + " px · ";
+}, true);
+
 // Element scrolled by t / b: the page's .scroll-area if it has one, the window otherwise.
 function scrollArea() {
     return document.querySelector(".scroll-area") ?? window;

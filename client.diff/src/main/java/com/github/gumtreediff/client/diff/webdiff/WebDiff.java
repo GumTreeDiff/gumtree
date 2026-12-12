@@ -30,6 +30,7 @@ import com.github.gumtreediff.io.DirectoryComparator;
 import com.github.gumtreediff.utils.Pair;
 import com.github.gumtreediff.matchers.Matchers;
 
+import j2html.tags.DomContent;
 import spark.Spark;
 
 import java.io.File;
@@ -60,7 +61,10 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
 
     public static class WebDiffOptions extends AbstractDiffClient.DiffOptions {
         public static final int DEFAULT_PORT = 4567;
+        public static final int DEFAULT_RENAME_THRESHOLD = 50;
         public int port = DEFAULT_PORT;
+        /** Minimum similarity, in percents, of the renamed files paired automatically; -1 disables it. */
+        public int renameThreshold = DEFAULT_RENAME_THRESHOLD;
 
         @Override
         public Option[] values() {
@@ -73,6 +77,24 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
                                 port = p;
                             else
                                 System.err.printf("Invalid port number (%s), using %d.\n", args[0], port);
+                        }
+                    },
+                    new Option("--no-renames", "Do not pair moved or renamed files automatically.", 0) {
+                        @Override
+                        protected void process(String name, String[] args) {
+                            renameThreshold = -1;
+                        }
+                    },
+                    new Option("--rename-threshold", String.format("Minimum similarity, in percents, of the "
+                            + "edited files paired as renamed (default to %d).", DEFAULT_RENAME_THRESHOLD), 1) {
+                        @Override
+                        protected void process(String name, String[] args) {
+                            int threshold = Integer.parseInt(args[0]);
+                            if (threshold >= 1 && threshold <= 100)
+                                renameThreshold = threshold;
+                            else
+                                System.err.printf("Invalid rename threshold (%s), using %d.\n", args[0],
+                                        renameThreshold);
                         }
                     }
             );
@@ -88,6 +110,14 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
     public void run() {
         DirectoryComparator comparator = new DirectoryComparator(opts.srcPath, opts.dstPath);
         comparator.compare();
+        if (opts.renameThreshold > 0) {
+            try {
+                comparator.detectRenames(opts.renameThreshold);
+            }
+            catch (IOException e) {
+                System.err.println("Could not detect renamed files: " + e.getMessage());
+            }
+        }
         configureSpark(comparator, opts.port);
         Spark.awaitInitialization();
         System.out.println(String.format("Starting server: %s:%d.", "http://127.0.0.1", opts.port));
@@ -154,10 +184,27 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
                 response.status(404);
                 return "Unknown file.";
             }
-            Path root = side.equals("deleted") ? comparator.getSrc() : comparator.getDst();
-            return Page.render(TextDiffView.buildSingle(file, displayPath(root, file), side,
-                    "/file/" + side + "?path=" + URLEncoder.encode(request.queryParams("path"),
-                            StandardCharsets.UTF_8)));
+            String query = "?path=" + URLEncoder.encode(request.queryParams("path"), StandardCharsets.UTF_8);
+            return Page.render(TextDiffView.buildSingle(file, singleHeader(comparator, side, file), side,
+                    "/file/" + side + query));
+        });
+        get("/image/:side", (request, response) -> {
+            String side = request.params(":side");
+            File file = deletedOrAddedFile(comparator, side, request.queryParams("path"));
+            if (file == null) {
+                response.status(404);
+                return "Unknown file.";
+            }
+            String query = "?path=" + URLEncoder.encode(request.queryParams("path"), StandardCharsets.UTF_8);
+            return Page.render(ImageView.buildSingle(file, singleHeader(comparator, side, file),
+                    "/raw/" + side + query));
+        });
+        get("/image-diff/:id", (request, response) -> {
+            int id = Integer.parseInt(request.params(":id"));
+            Pair<File, File> pair = comparator.getModifiedFiles().get(id);
+            return Page.render(ImageView.build(pair.first, pair.second,
+                    displayPath(comparator.getSrc(), pair.first), displayPath(comparator.getDst(), pair.second),
+                    "/raw/left/" + id, "/raw/right/" + id));
         });
         get("/file/:side", (request, response) -> {
             File file = deletedOrAddedFile(comparator, request.params(":side"), request.queryParams("path"));
@@ -166,6 +213,19 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
                 return "Unknown file.";
             }
             return readFile(file.getAbsolutePath(), Charset.defaultCharset());
+        });
+        // Files as they are, for images and other binary files, which the browser shows or downloads.
+        get("/raw/left/:id", (request, response) ->
+                rawFile(comparator.getModifiedFiles().get(Integer.parseInt(request.params(":id"))).first, response));
+        get("/raw/right/:id", (request, response) ->
+                rawFile(comparator.getModifiedFiles().get(Integer.parseInt(request.params(":id"))).second, response));
+        get("/raw/:side", (request, response) -> {
+            File file = deletedOrAddedFile(comparator, request.params(":side"), request.queryParams("path"));
+            if (file == null) {
+                response.status(404);
+                return "Unknown file.";
+            }
+            return rawFile(file, response);
         });
         post("/pair-files", (request, response) -> {
             String srcPath = request.queryParams("src");
@@ -215,8 +275,9 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
 
     /** Path of a compared file relative to its compared folder, or its name when files are compared directly. */
     /**
-     * The deleted (side "deleted") or added (side "added") file at the given path, relative to
-     * its folder, or null if there is none: only the files of these lists can be read.
+     * The deleted (side "deleted"), added (side "added") or moved (side "moved", its new path) file
+     * at the given path, relative to its folder, or null if there is none: only the files of these
+     * lists can be read.
      */
     private static File deletedOrAddedFile(DirectoryComparator comparator, String side, String relPath) {
         if (relPath == null)
@@ -229,7 +290,41 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             File file = new File(comparator.getDst().toFile(), relPath);
             return comparator.getAddedFiles().contains(file) ? file : null;
         }
+        if (side.equals("moved")) {
+            File file = new File(comparator.getDst().toFile(), relPath);
+            return movedFrom(comparator, file) != null ? file : null;
+        }
         return null;
+    }
+
+    /** Header of a page showing a single deleted, added or moved file. */
+    private static DomContent singleHeader(DirectoryComparator comparator, String side, File file) {
+        if (side.equals("moved")) {
+            File src = movedFrom(comparator, file);
+            return Page.paneHeader("Moved", displayPath(comparator.getSrc(), src),
+                    displayPath(comparator.getDst(), file), src, file);
+        }
+        Path root = side.equals("deleted") ? comparator.getSrc() : comparator.getDst();
+        return Page.paneHeader(side.equals("deleted") ? "Deleted" : "Added", displayPath(root, file), file);
+    }
+
+    /**
+     * A file as it is, with its media type, shown by the browser when it can (images, PDF)
+     * and downloaded otherwise.
+     */
+    private static byte[] rawFile(File file, spark.Response response) throws IOException {
+        String type = Files.probeContentType(file.toPath());
+        response.type(type != null ? type : "application/octet-stream");
+        response.header("Content-Disposition", "inline; filename=\"" + file.getName().replace("\"", "") + "\"");
+        // The browser must not guess another type, like HTML, from the content.
+        response.header("X-Content-Type-Options", "nosniff");
+        return Files.readAllBytes(file.toPath());
+    }
+
+    /** The former path of a moved file, given its new one, or null if it is not a moved file. */
+    private static File movedFrom(DirectoryComparator comparator, File file) {
+        return comparator.getMovedFiles().stream().filter(pair -> pair.second.equals(file))
+                .map(pair -> pair.first).findFirst().orElse(null);
     }
 
     private static String displayPath(Path root, File file) {
