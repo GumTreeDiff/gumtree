@@ -27,7 +27,6 @@ import com.github.gumtreediff.matchers.heuristic.IdMatcher;
 import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerLeavesMatcher;
-import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerParallelLeavesMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.*;
 import com.github.gumtreediff.matchers.optimizations.CrossMoveMatcherThetaF;
 import com.github.gumtreediff.matchers.optimizations.IdenticalSubtreeMatcherThetaA;
@@ -158,18 +157,6 @@ public class CompositeMatchers {
         }
     }
 
-    @Register(id = "change-distiller-theta")
-    public static class ChangeDistillerTheta extends CompositeMatcher {
-        /**
-         * Instantiates the parallel ChangeDistiller version with Theta A-F.
-         */
-        public ChangeDistillerTheta() {
-            super(new IdenticalSubtreeMatcherThetaA(), new ChangeDistillerParallelLeavesMatcher(),
-                    new ChangeDistillerBottomUpMatcher(), new LcsOptMatcherThetaB(), new UnmappedLeavesMatcherThetaC(),
-                    new InnerNodesMatcherThetaD(), new LeafMoveMatcherThetaE(), new CrossMoveMatcherThetaF());
-        }
-    }
-
     @Register(id = "gumtree-classic-theta")
     public static class ClassicGumtreeTheta extends CompositeMatcher {
         /**
@@ -177,18 +164,6 @@ public class CompositeMatchers {
          */
         public ClassicGumtreeTheta() {
             super(new GreedySubtreeMatcher(), new GreedyBottomUpMatcher(), new LcsOptMatcherThetaB(),
-                    new UnmappedLeavesMatcherThetaC(), new InnerNodesMatcherThetaD(), new LeafMoveMatcherThetaE(),
-                    new CrossMoveMatcherThetaF());
-        }
-    }
-
-    @Register(id = "gumtree-simple-id-theta")
-    public static class SimpleIdGumtreeTheta extends CompositeMatcher {
-        /**
-         * Instantiates GumTree with Theta B-F.
-         */
-        public SimpleIdGumtreeTheta() {
-            super(new IdMatcher(), new GreedySubtreeMatcher(), new SimpleBottomUpMatcher(), new LcsOptMatcherThetaB(),
                     new UnmappedLeavesMatcherThetaC(), new InnerNodesMatcherThetaD(), new LeafMoveMatcherThetaE(),
                     new CrossMoveMatcherThetaF());
         }

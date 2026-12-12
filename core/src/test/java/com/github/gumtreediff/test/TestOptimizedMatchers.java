@@ -33,11 +33,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestOptimizedMatchers {
 
     @Test
-    public void testChangeDistillerThetaParMatcher() {
+    public void testThetaMatcher() {
         Pair<TreeContext, TreeContext> trees = TreeLoader.getZsSlidePair();
         Tree src = trees.first.getRoot();
         Tree dst = trees.second.getRoot();
-        MappingStore mappings = new CompositeMatchers.ChangeDistillerTheta().match(src, dst);
+        MappingStore mappings = new CompositeMatchers.Theta().match(src, dst);
         assertEquals(5, mappings.size());
         assertTrue(mappings.has(src.getChild(0).getChild(0), dst.getChild(0)));
         assertTrue(mappings.has(src.getChild(0).getChild(0).getChild(0), dst.getChild(0).getChild(0)));
