@@ -20,6 +20,7 @@
 
 package com.github.gumtreediff.test;
 
+import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
 import com.github.gumtreediff.tree.DefaultTree;
@@ -27,6 +28,7 @@ import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TypeSet;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class TestXyMatcher {
@@ -35,6 +37,20 @@ public class TestXyMatcher {
         for (Tree child : children)
             tree.addChild(child);
         return tree;
+    }
+
+    @Test
+    public void testLastChanceMatchingKeepsMappingsOneToOne() {
+        // The destination a is already mapped from the source a inside b: when matching the
+        // children of the roots, it must not be mapped from the other source a too.
+        Tree src = node("r", node("a"), node("b", node("a")));
+        Tree dst = node("r", node("a"), node("b"));
+        MappingStore mappings = new MappingStore(src, dst);
+        mappings.addMapping(src.getChild("1.0"), dst.getChild(0));
+        new XyBottomUpMatcher().match(src, dst, mappings);
+        for (Mapping mapping : mappings)
+            assertSame(mapping.first, mappings.getSrcForDst(mapping.second), mapping.toString());
+        assertFalse(mappings.isSrcMapped(src.getChild(0)));
     }
 
     @Test

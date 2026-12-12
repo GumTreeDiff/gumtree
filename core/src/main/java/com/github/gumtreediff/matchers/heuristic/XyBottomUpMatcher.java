@@ -107,15 +107,23 @@ public class XyBottomUpMatcher implements Matcher {
         return dstCandidates;
     }
 
+    /**
+     * Matches the unmapped children of two matched nodes that are the only unmapped children of
+     * their type on each side. Mapped children are left out, so that a node is never mapped twice.
+     */
     private void lastChanceMatch(MappingStore mappings, Tree src, Tree dst) {
         Map<Type, List<Tree>> srcTypes = new HashMap<>();
         Map<Type, List<Tree>> dstTypes = new HashMap<>();
         for (var srcChild : src.getChildren()) {
+            if (mappings.isSrcMapped(srcChild))
+                continue;
             if (!srcTypes.containsKey(srcChild.getType()))
                 srcTypes.put(srcChild.getType(), new ArrayList<>());
             srcTypes.get(srcChild.getType()).add(srcChild);
         }
         for (var dstChild : dst.getChildren()) {
+            if (mappings.isDstMapped(dstChild))
+                continue;
             if (!dstTypes.containsKey(dstChild.getType()))
                 dstTypes.put(dstChild.getType(), new ArrayList<>());
             dstTypes.get(dstChild.getType()).add(dstChild);
