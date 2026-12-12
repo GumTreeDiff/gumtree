@@ -23,6 +23,7 @@
 * **Breaking:** Remove the `change-distiller` and `theta` matchers, the `ChangeDistillerLeavesMatcher`, `ChangeDistillerBottomUpMatcher` and `IdenticalSubtreeMatcherThetaA` classes, and the `cd_labsim`, `cd_maxleaves`, `cd_structsim1` and `cd_structsim2` properties. The `gumtree-classic-theta` matcher remains
 * Fix the `xy` matcher, whose mappings could change from one run to the next: it broke ties between candidates in hash order. It now takes the first candidate in the order of the source nodes
 * **Breaking:** Remove the ChangeDistiller-style Java generator (`java-cdjdt`, `CdJdtTreeGenerator`), along with the ChangeDistiller code it contained (`EntityType`, Apache-2.0)
+* **Breaking:** Remove the `gumtree-assignment` and `gumtree-contextual` matchers added in v4.1.0, along with the `AssignmentMatcher`, `ContextualMatcher` and `HungarianAlgorithm` classes: on Java and Python files, they were slower than `gumtree-simple-stable` and gave longer edit scripts
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code

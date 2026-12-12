@@ -19,7 +19,6 @@
 
 package com.github.gumtreediff.test;
 
-import com.github.gumtreediff.utils.HungarianAlgorithm;
 import com.github.gumtreediff.utils.SequenceAlgorithms;
 import org.junit.jupiter.api.Test;
 
@@ -46,19 +45,5 @@ public class TestAlgorithms {
     public void testLcs() {
         String lcs = SequenceAlgorithms.longestCommonSequence("FUTUR", "CHUTE");
         assertThat(lcs, is("UT"));
-    }
-
-    @Test
-    public void testHungarianAlgorithm() {
-        // Exemple coming from https://en.wikipedia.org/wiki/Hungarian_algorithm
-        double[][] costMatrix = new double[3][];
-        costMatrix[0] = new double[] {2F, 3F, 3F};
-        costMatrix[1] = new double[] {3F, 2F, 3F};
-        costMatrix[2] = new double[] {3F, 3F, 2F};
-        HungarianAlgorithm a = new HungarianAlgorithm(costMatrix);
-        int[] result = a.execute();
-        assertThat(result[0], is(0));
-        assertThat(result[1], is(1));
-        assertThat(result[2], is(2));
     }
 }
