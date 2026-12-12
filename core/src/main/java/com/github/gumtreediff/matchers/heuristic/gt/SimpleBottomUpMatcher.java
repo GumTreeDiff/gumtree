@@ -55,6 +55,11 @@ public class SimpleBottomUpMatcher implements Matcher {
         simThreshold = properties.tryConfigure(ConfigurationOptions.bu_minsim, simThreshold);
     }
 
+    /** The minimum similarity of a match ({@code bu_minsim}), NaN for a threshold adapted to the sizes. */
+    public double getSimThreshold() {
+        return simThreshold;
+    }
+
     @Override
     public MappingStore match(Tree src, Tree dst, MappingStore mappings) {
         Set<Tree> fullyMappedSrcs = new HashSet<>();

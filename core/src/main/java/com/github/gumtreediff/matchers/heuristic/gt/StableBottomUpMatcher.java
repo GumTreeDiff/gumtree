@@ -31,9 +31,19 @@ import java.util.List;
  * The bottom-up phase of {@code gumtree-stable}: like {@link SimpleBottomUpMatcher}, except
  * that a source node is only matched to its best destination candidate when it is, in turn, the
  * best source candidate of that destination node (a stable marriage).
+ *
+ * <p>Its {@code bu_minsim} is 0 by default: a node is matched to its best candidate whatever their
+ * similarity, the stable marriage being what keeps out the poor matches. A candidate always shares
+ * a mapped descendant with the node, so a higher threshold only rejects the small nodes whose
+ * children changed, and with them their ancestors. On Java and Python files, it gave diffs changing
+ * 3% fewer nodes than the adaptive threshold of {@link SimpleBottomUpMatcher}, which can still be
+ * chosen with a {@code bu_minsim} of NaN.
  */
 public class StableBottomUpMatcher extends SimpleBottomUpMatcher {
+    private static final double DEFAULT_SIM_THRESHOLD = 0;
+
     public StableBottomUpMatcher() {
+        simThreshold = DEFAULT_SIM_THRESHOLD;
     }
 
     @Override

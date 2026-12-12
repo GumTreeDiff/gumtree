@@ -66,6 +66,18 @@ class TestGumtreeProperties {
     }
 
     @Test
+    void testStableBottomUpMatcherThreshold() {
+        com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher matcher =
+                new com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher();
+        matcher.configure(new GumtreeProperties());
+        assertEquals(0, matcher.getSimThreshold());
+        GumtreeProperties properties = new GumtreeProperties();
+        properties.put(ConfigurationOptions.bu_minsim, Double.NaN);
+        matcher.configure(properties);
+        assertTrue(Double.isNaN(matcher.getSimThreshold()));
+    }
+
+    @Test
     void testGreedyBottomUpMatcher() {
         GreedyBottomUpMatcher matcher = new GreedyBottomUpMatcher();
         GumtreeProperties properties = new GumtreeProperties();
