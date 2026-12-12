@@ -28,12 +28,12 @@ import com.github.gumtreediff.tree.Tree;
 import java.util.List;
 
 /**
- * The bottom-up phase of {@code gumtree-simple-stable}: like {@link SimpleBottomUpMatcher}, except
+ * The bottom-up phase of {@code gumtree-stable}: like {@link SimpleBottomUpMatcher}, except
  * that a source node is only matched to its best destination candidate when it is, in turn, the
  * best source candidate of that destination node (a stable marriage).
  */
-public class SimpleMarriageBottomUpMatcher extends SimpleBottomUpMatcher {
-    public SimpleMarriageBottomUpMatcher() {
+public class StableBottomUpMatcher extends SimpleBottomUpMatcher {
+    public StableBottomUpMatcher() {
     }
 
     @Override

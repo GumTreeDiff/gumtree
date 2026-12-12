@@ -40,17 +40,18 @@ public class TestAutoMatcher {
         Tree dst = trees.second.getRoot();
         int shortest = Integer.MAX_VALUE;
         for (GumtreeProperties properties : AutoMatchers.propertiesForSimple()) {
-            Matcher matcher = new CompositeMatchers.SimpleGumtreeStable();
+            Matcher matcher = new CompositeMatchers.StableGumtree();
             matcher.configure(properties);
             shortest = Math.min(shortest, editScriptSize(matcher.match(src, dst)));
         }
-        MappingStore mappings = new AutoMatchers.SimpleGumtreeAuto().match(src, dst);
+        MappingStore mappings = new AutoMatchers.AutoGumtree().match(src, dst);
         assertEquals(shortest, editScriptSize(mappings));
     }
 
     @Test
-    public void testAutoMatcherIsRegistered() {
-        assertEquals(AutoMatchers.SimpleGumtreeAuto.class,
-                Matchers.getInstance().getMatcher("gumtree-simple-auto").getClass());
+    public void testAutoAndDefaultMatchersAreRegistered() {
+        assertEquals(AutoMatchers.AutoGumtree.class,
+                Matchers.getInstance().getMatcher("gumtree-auto").getClass());
+        assertEquals(CompositeMatchers.StableGumtree.class, Matchers.getInstance().getMatcher().getClass());
     }
 }

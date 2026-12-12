@@ -67,7 +67,7 @@ public class CompositeMatchers {
         }
     }
 
-    @Register(id = "gumtree-simple", priority = Registry.Priority.MAXIMUM)
+    @Register(id = "gumtree-simple", priority = Registry.Priority.HIGH)
     public static class SimpleGumtree extends CompositeMatcher {
         public SimpleGumtree() {
             super(new GreedySubtreeMatcher(), new SimpleBottomUpMatcher());
@@ -88,10 +88,14 @@ public class CompositeMatchers {
         }
     }
 
-    @Register(id = "gumtree-simple-stable", priority = Registry.Priority.HIGH)
-    public static class SimpleGumtreeStable extends CompositeMatcher {
-        public SimpleGumtreeStable() {
-            super(new GreedySubtreeMatcher(), new SimpleMarriageBottomUpMatcher());
+    /**
+     * The default matcher: the greedy top-down phase, then a bottom-up phase matching a node with
+     * its best candidate only when it is, in turn, that candidate's best one.
+     */
+    @Register(id = "gumtree-stable", priority = Registry.Priority.MAXIMUM)
+    public static class StableGumtree extends CompositeMatcher {
+        public StableGumtree() {
+            super(new GreedySubtreeMatcher(), new StableBottomUpMatcher());
         }
     }
 

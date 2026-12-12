@@ -162,7 +162,7 @@ public class RunOnDataset {
         presets.put("simple", () -> new MatcherConfig("simple",
                 CompositeMatchers.SimpleGumtree::new, mediumMinSim()));
         presets.put("auto", () -> new MatcherConfig("auto",
-                AutoMatchers.SimpleGumtreeAuto::new, new GumtreeProperties()));
+                AutoMatchers.AutoGumtree::new, new GumtreeProperties()));
         presets.put("hybrid", () -> new MatcherConfig("hybrid",
                 CompositeMatchers.HybridGumtree::new, mediumBuMinsize()));
         presets.put("hybrid-100", () -> new MatcherConfig("hybrid-100",
@@ -174,7 +174,7 @@ public class RunOnDataset {
         presets.put("opt-1000", () -> new MatcherConfig("opt-1000",
                 CompositeMatchers.ClassicGumtree::new, largeBuMinsize()));
         presets.put("stable", () -> new MatcherConfig("stable",
-                CompositeMatchers.SimpleGumtreeStable::new, mediumMinSim()));
+                CompositeMatchers.StableGumtree::new, mediumMinSim()));
         presets.put("pq", () -> new MatcherConfig("pq",
                 CompositeMatchers.PqGumtree::new, mediumMinSim()));
         presets.put("xy", () -> new MatcherConfig("xy",

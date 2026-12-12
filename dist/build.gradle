@@ -176,7 +176,8 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
         // Representative matchers, including the ones added in recent releases.
         def matcherIndex = service('com.github.gumtreediff.matchers.Matcher')
         ['com.github.gumtreediff.matchers.CompositeMatchers$SimpleGumtree',
-         'com.github.gumtreediff.matchers.AutoMatchers$SimpleGumtreeAuto',
+         'com.github.gumtreediff.matchers.AutoMatchers$AutoGumtree',
+         'com.github.gumtreediff.matchers.CompositeMatchers$StableGumtree',
          'com.github.gumtreediff.matchers.optimal.zs.ZsMatcher'].each { clazz ->
             if (!matcherIndex.contains(clazz))
                 throw new GradleException("Matcher index is missing '${clazz}'.")

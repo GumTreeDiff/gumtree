@@ -22,7 +22,7 @@ package com.github.gumtreediff.matchers;
 
 import com.github.gumtreediff.actions.SimplifiedChawatheScriptGenerator;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
-import com.github.gumtreediff.matchers.heuristic.gt.SimpleMarriageBottomUpMatcher;
+import com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Registry;
 
@@ -43,7 +43,7 @@ public class AutoMatchers {
     private static final double[] MIN_SIMILARITIES = {0.1, 0.3, 0.5, 0.7, 0.9};
 
     /**
-     * Runs {@code gumtree-simple-stable} with several values of {@code st_minprio} and
+     * Runs {@code gumtree-stable} with several values of {@code st_minprio} and
      * {@code bu_minsim}, in parallel, and keeps the mappings giving the shortest edit script.
      * On a tie, the first configuration of {@link #propertiesForSimple()} wins, so the result
      * does not depend on the thread scheduling.
@@ -53,8 +53,8 @@ public class AutoMatchers {
      * {@code bu_minsim}. And the configurations often end up with the same mappings: the edit
      * script, the costly part, is computed once for each distinct set of mappings.
      */
-    @Register(id = "gumtree-simple-auto", priority = Registry.Priority.HIGH)
-    public static class SimpleGumtreeAuto implements Matcher {
+    @Register(id = "gumtree-auto", priority = Registry.Priority.HIGH)
+    public static class AutoGumtree implements Matcher {
         /** The mappings of a configuration, and its rank in {@link #propertiesForSimple()}. */
         private record Candidate(MappingStore mappings, Set<Mapping> mappingSet, int rank) {}
 
@@ -77,7 +77,7 @@ public class AutoMatchers {
             List<Candidate> candidates = IntStream.range(0, configurations).parallel().mapToObj(rank -> {
                 GumtreeProperties properties = new GumtreeProperties();
                 properties.put(ConfigurationOptions.bu_minsim, MIN_SIMILARITIES[rank / MIN_PRIORITIES.length]);
-                Matcher bottomUp = new SimpleMarriageBottomUpMatcher();
+                Matcher bottomUp = new StableBottomUpMatcher();
                 bottomUp.configure(properties);
                 MappingStore candidate = bottomUp.match(src, dst,
                         new MappingStore(topDownMappings.get(rank % MIN_PRIORITIES.length)));
@@ -99,7 +99,7 @@ public class AutoMatchers {
     }
 
     /**
-     * The configurations tried by {@link SimpleGumtreeAuto}, in the order used to break ties.
+     * The configurations tried by {@link AutoGumtree}, in the order used to break ties.
      */
     static List<GumtreeProperties> propertiesForSimple() {
         List<GumtreeProperties> properties = new ArrayList<>();
