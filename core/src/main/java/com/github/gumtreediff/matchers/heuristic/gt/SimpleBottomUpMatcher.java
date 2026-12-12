@@ -32,6 +32,7 @@ import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeUtils;
 import com.github.gumtreediff.tree.Type;
 import com.github.gumtreediff.utils.SequenceAlgorithms;
+import java.util.function.Predicate;
 
 public class SimpleBottomUpMatcher implements Matcher {
     private static final double DEFAULT_SIM_THRESHOLD = Double.NaN;
@@ -48,6 +49,8 @@ public class SimpleBottomUpMatcher implements Matcher {
 
     @Override
     public MappingStore match(Tree src, Tree dst, MappingStore mappings) {
+        Set<Tree> fullyMappedSrcs = new HashSet<>();
+        Set<Tree> fullyMappedDsts = new HashSet<>();
         for (Tree t : src.postOrder()) {
             if (t.isRoot()) {
                 mappings.addMapping(t, dst);
@@ -58,12 +61,17 @@ public class SimpleBottomUpMatcher implements Matcher {
                 List<Tree> candidates = getDstCandidates(mappings, t);
                 Tree best = null;
                 var max = -1D;
-                var tSize = t.getDescendants().size();
+                var tSize = t.getMetrics().size - 1;
 
                 for (var candidate : candidates) {
                     var threshold = Double.isNaN(simThreshold)
-                            ? 1D / (1D + Math.log(candidate.getDescendants().size() + tSize))
+                            ? 1D / (1D + Math.log(candidate.getMetrics().size - 1 + tSize))
                             : simThreshold;
+                    // The similarity is at most the ratio of the descendant counts: skip a candidate that cannot win.
+                    var bound = (double) Math.min(candidate.getMetrics().size - 1, tSize)
+                            / Math.max(candidate.getMetrics().size - 1, tSize);
+                    if (bound <= max || bound < threshold)
+                        continue;
                     var sim = SimilarityMetrics.chawatheSimilarity(t, candidate, mappings);
                     if (sim > max && sim >= threshold) {
                         max = sim;
@@ -76,8 +84,9 @@ public class SimpleBottomUpMatcher implements Matcher {
                     mappings.addMapping(t, best);
                 }
             }
-            else if (mappings.isSrcMapped(t) && mappings.hasUnmappedSrcChildren(t)
-                       && mappings.hasUnmappedDstChildren(mappings.getDstForSrc(t)))
+            else if (mappings.isSrcMapped(t)
+                    && hasUnmappedDescendants(t, mappings::isSrcMapped, fullyMappedSrcs)
+                    && hasUnmappedDescendants(mappings.getDstForSrc(t), mappings::isDstMapped, fullyMappedDsts))
                 lastChanceMatch(mappings, t, mappings.getDstForSrc(t));
         }
         return mappings;
@@ -85,7 +94,9 @@ public class SimpleBottomUpMatcher implements Matcher {
 
     protected List<Tree> getDstCandidates(MappingStore mappings, Tree src) {
         List<Tree> seeds = new ArrayList<>();
-        for (Tree c : src.getDescendants()) {
+        for (Tree c : src.preOrder()) {
+            if (c == src)
+                continue;
             Tree m = mappings.getDstForSrc(c);
             if (m != null)
                 seeds.add(m);
@@ -182,5 +193,20 @@ public class SimpleBottomUpMatcher implements Matcher {
                 lastChanceMatch(mappings, srcChild, dstChild);
             }
         }
+    }
+
+    /**
+     * Tells whether a descendant of a tree is unmapped. Mappings are only added, so a subtree whose
+     * descendants are all mapped stays so: it is remembered, and not visited again.
+     */
+    private static boolean hasUnmappedDescendants(Tree tree, Predicate<Tree> isMapped, Set<Tree> fullyMapped) {
+        for (Tree child : tree.getChildren()) {
+            if (!isMapped.test(child))
+                return true;
+            if (!fullyMapped.contains(child) && hasUnmappedDescendants(child, isMapped, fullyMapped))
+                return true;
+        }
+        fullyMapped.add(tree);
+        return false;
     }
 }

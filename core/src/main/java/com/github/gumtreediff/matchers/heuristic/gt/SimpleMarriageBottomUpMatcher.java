@@ -27,6 +27,7 @@ import com.github.gumtreediff.tree.Type;
 import com.github.gumtreediff.utils.SequenceAlgorithms;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public class SimpleMarriageBottomUpMatcher implements Matcher {
     private static final double DEFAULT_SIM_THRESHOLD = Double.NaN;
@@ -43,6 +44,8 @@ public class SimpleMarriageBottomUpMatcher implements Matcher {
 
     @Override
     public MappingStore match(Tree src, Tree dst, MappingStore mappings) {
+        Set<Tree> fullyMappedSrcs = new HashSet<>();
+        Set<Tree> fullyMappedDsts = new HashSet<>();
         for (Tree t : src.postOrder()) {
             if (t.isRoot()) {
                 mappings.addMapping(t, dst);
@@ -56,8 +59,9 @@ public class SimpleMarriageBottomUpMatcher implements Matcher {
                     mappings.addMapping(t, bestDst);
                 }
             }
-            else if (mappings.isSrcMapped(t) && mappings.hasUnmappedSrcChildren(t)
-                       && mappings.hasUnmappedDstChildren(mappings.getDstForSrc(t)))
+            else if (mappings.isSrcMapped(t)
+                    && hasUnmappedDescendants(t, mappings::isSrcMapped, fullyMappedSrcs)
+                    && hasUnmappedDescendants(mappings.getDstForSrc(t), mappings::isDstMapped, fullyMappedDsts))
                 lastChanceMatch(mappings, t, mappings.getDstForSrc(t));
         }
         return mappings;
@@ -67,12 +71,17 @@ public class SimpleMarriageBottomUpMatcher implements Matcher {
         List<Tree> candidates = getDstCandidates(mappings, src);
         Tree dst = null;
         var maxSim = -1D;
-        var tSize = src.getDescendants().size();
+        var tSize = src.getMetrics().size - 1;
 
         for (var candidate : candidates) {
             var threshold = Double.isNaN(simThreshold)
-                    ? 1D / (1D + Math.log(candidate.getDescendants().size() + tSize))
+                    ? 1D / (1D + Math.log(candidate.getMetrics().size - 1 + tSize))
                     : simThreshold;
+            // The similarity is at most the ratio of the descendant counts: skip a candidate that cannot win.
+            var bound = (double) Math.min(candidate.getMetrics().size - 1, tSize)
+                    / Math.max(candidate.getMetrics().size - 1, tSize);
+            if (bound <= maxSim || bound < threshold)
+                continue;
             var sim = SimilarityMetrics.chawatheSimilarity(src, candidate, mappings);
             if (sim > maxSim && sim >= threshold) {
                 maxSim = sim;
@@ -87,12 +96,17 @@ public class SimpleMarriageBottomUpMatcher implements Matcher {
         List<Tree> candidates = getSrcCandidates(mappings, dst);
         Tree src = null;
         var maxSim = -1D;
-        var tSize = dst.getDescendants().size();
+        var tSize = dst.getMetrics().size - 1;
 
         for (var candidate : candidates) {
             var threshold = Double.isNaN(simThreshold)
-                    ? 1D / (1D + Math.log(candidate.getDescendants().size() + tSize))
+                    ? 1D / (1D + Math.log(candidate.getMetrics().size - 1 + tSize))
                     : simThreshold;
+            // The similarity is at most the ratio of the descendant counts: skip a candidate that cannot win.
+            var bound = (double) Math.min(candidate.getMetrics().size - 1, tSize)
+                    / Math.max(candidate.getMetrics().size - 1, tSize);
+            if (bound <= maxSim || bound < threshold)
+                continue;
             // swap candidate and dst as chawatheSimilarity is not symmetric
             var sim = SimilarityMetrics.chawatheSimilarity(candidate, dst, mappings);
             if (sim > maxSim && sim >= threshold) {
@@ -106,7 +120,9 @@ public class SimpleMarriageBottomUpMatcher implements Matcher {
 
     protected List<Tree> getDstCandidates(MappingStore mappings, Tree src) {
         List<Tree> seeds = new ArrayList<>();
-        for (Tree c : src.getDescendants()) {
+        for (Tree c : src.preOrder()) {
+            if (c == src)
+                continue;
             Tree m = mappings.getDstForSrc(c);
             if (m != null)
                 seeds.add(m);
@@ -130,7 +146,9 @@ public class SimpleMarriageBottomUpMatcher implements Matcher {
 
     protected List<Tree> getSrcCandidates(MappingStore mappings, Tree dst) {
         List<Tree> seeds = new ArrayList<>();
-        for (Tree c : dst.getDescendants()) {
+        for (Tree c : dst.preOrder()) {
+            if (c == dst)
+                continue;
             Tree m = mappings.getSrcForDst(c);
             if (m != null)
                 seeds.add(m);
@@ -227,5 +245,20 @@ public class SimpleMarriageBottomUpMatcher implements Matcher {
                 lastChanceMatch(mappings, srcChild, dstChild);
             }
         }
+    }
+
+    /**
+     * Tells whether a descendant of a tree is unmapped. Mappings are only added, so a subtree whose
+     * descendants are all mapped stays so: it is remembered, and not visited again.
+     */
+    private static boolean hasUnmappedDescendants(Tree tree, Predicate<Tree> isMapped, Set<Tree> fullyMapped) {
+        for (Tree child : tree.getChildren()) {
+            if (!isMapped.test(child))
+                return true;
+            if (!fullyMapped.contains(child) && hasUnmappedDescendants(child, isMapped, fullyMapped))
+                return true;
+        }
+        fullyMapped.add(tree);
+        return false;
     }
 }

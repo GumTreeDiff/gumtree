@@ -20,31 +20,32 @@
 package com.github.gumtreediff.matchers;
 
 import com.github.gumtreediff.tree.Tree;
+import com.github.gumtreediff.tree.TreeMetrics;
+import com.github.gumtreediff.tree.TreeUtils;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Iterator;
 
 public class SimilarityMetrics {
     private SimilarityMetrics() {}
 
     public static double chawatheSimilarity(Tree src, Tree dst, MappingStore mappings) {
-        int max = Math.max(src.getDescendants().size(), dst.getDescendants().size());
+        int max = Math.max(descendantCount(src), descendantCount(dst));
         return (double) numberOfMappedDescendants(src, dst, mappings) / (double) max;
     }
 
     public static double overlapSimilarity(Tree src, Tree dst, MappingStore mappings) {
-        int min = Math.min(src.getDescendants().size(), dst.getDescendants().size());
+        int min = Math.min(descendantCount(src), descendantCount(dst));
         return (double) numberOfMappedDescendants(src, dst, mappings) / (double) min;
     }
 
     public static double diceSimilarity(Tree src, Tree dst, MappingStore mappings) {
         return diceCoefficient(numberOfMappedDescendants(src, dst, mappings),
-                src.getDescendants().size(), dst.getDescendants().size());
+                descendantCount(src), descendantCount(dst));
     }
 
     public static double jaccardSimilarity(Tree src, Tree dst, MappingStore mappings) {
         return jaccardIndex(numberOfMappedDescendants(src, dst, mappings),
-                src.getDescendants().size(), dst.getDescendants().size());
+                descendantCount(src), descendantCount(dst));
     }
 
     public static double diceCoefficient(int commonElementsNb, int leftElementsNb, int rightElementsNb) {
@@ -57,16 +58,29 @@ public class SimilarityMetrics {
         return res;
     }
 
-    private static int numberOfMappedDescendants(Tree src, Tree dst, MappingStore mappings) {
-        Set<Tree> dstDescendants = new HashSet<>(dst.getDescendants());
-        int mappedDescendants = 0;
+    /** The number of descendants of the given tree, from its metrics. */
+    private static int descendantCount(Tree tree) {
+        return tree.getMetrics().size - 1;
+    }
 
-        for (var srcDescendant : src.getDescendants()) {
-            if (mappings.isSrcMapped(srcDescendant)) {
-                var dstForSrcDescendant = mappings.getDstForSrc(srcDescendant);
-                if (dstDescendants.contains(dstForSrcDescendant))
-                    mappedDescendants++;
-            }
+    /**
+     * Tells whether a tree is a descendant of another one of the same tree. A subtree takes the
+     * positions just before its root's in the post-order of the metrics.
+     */
+    private static boolean isDescendant(Tree tree, Tree ancestor) {
+        TreeMetrics ancestorMetrics = ancestor.getMetrics();
+        int position = tree.getMetrics().position;
+        return position < ancestorMetrics.position && position > ancestorMetrics.position - ancestorMetrics.size;
+    }
+
+    private static int numberOfMappedDescendants(Tree src, Tree dst, MappingStore mappings) {
+        int mappedDescendants = 0;
+        Iterator<Tree> srcDescendants = TreeUtils.preOrderIterator(src);
+        srcDescendants.next();
+        while (srcDescendants.hasNext()) {
+            Tree dstForSrcDescendant = mappings.getDstForSrc(srcDescendants.next());
+            if (dstForSrcDescendant != null && isDescendant(dstForSrcDescendant, dst))
+                mappedDescendants++;
         }
 
         return mappedDescendants;
