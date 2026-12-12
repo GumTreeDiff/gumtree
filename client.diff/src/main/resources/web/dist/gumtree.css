@@ -373,7 +373,7 @@ h1, h2 {
 	/* Monospace, like the name in doc/gumtree-logo-name.svg. */
 	font-family: var(--gt-font-code);
 	font-size: 1.5rem;
-	font-weight: 600;
+	font-weight: 700;
 	color: var(--gt-brand);
 }
 
@@ -395,6 +395,10 @@ h1, h2 {
 
 .logo .ins {
 	fill: light-dark(#3cb371, #5cc98e);
+}
+
+.logo .mv {
+	fill: light-dark(#dda0dd, #e6b8e6);
 }
 
 /* Color legend, on the left of the toolbar. */

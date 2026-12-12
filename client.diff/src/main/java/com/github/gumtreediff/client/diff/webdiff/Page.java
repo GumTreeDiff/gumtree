@@ -98,26 +98,26 @@ final class Page {
     }
 
     /**
-     * The GumTree logo and name, leading a toolbar: two trees whose nodes are matched, a deleted
-     * node on the left and an inserted one on the right. Inlined, unlike the favicon, so that its
-     * colors follow the page theme (.logo in gumtree.css).
+     * The GumTree logo and name, leading a toolbar: two trees whose roots and inner nodes are
+     * matched, the outer subtree of the left one deleted and that of the right one inserted, and
+     * a leaf moved from one to the other. Inlined, unlike the favicon, so that its colors follow
+     * the page theme (.logo in gumtree.css).
      */
     static DomContent brand() {
         return div(
             rawHtml("<svg class=\"logo\" viewBox=\"0 0 128 128\" aria-hidden=\"true\" fill=\"none\" "
                 + "stroke-linecap=\"round\" stroke-linejoin=\"round\">"
-                + "<path class=\"tree\" stroke-width=\"8\" d=\"M34 98L18 62M34 98L50 62M18 62L14 30M18 62L32 30"
-                + "M94 98L78 62M94 98L110 62M110 62L96 30M110 62L114 30\"/>"
-                + "<path class=\"map\" stroke-width=\"5\" stroke-dasharray=\"4 7\" d=\"M42 98Q64 112 86 98"
-                + "M58 62Q64 56 70 62\"/>"
-                + "<g class=\"node\"><circle cx=\"34\" cy=\"98\" r=\"10\"/><circle cx=\"18\" cy=\"62\" r=\"10\"/>"
-                + "<circle cx=\"50\" cy=\"62\" r=\"10\"/><circle cx=\"32\" cy=\"28\" r=\"9\"/>"
-                + "<circle cx=\"94\" cy=\"98\" r=\"10\"/><circle cx=\"78\" cy=\"62\" r=\"10\"/>"
-                + "<circle cx=\"110\" cy=\"62\" r=\"10\"/><circle cx=\"96\" cy=\"28\" r=\"9\"/></g>"
-                + "<circle class=\"del\" cx=\"14\" cy=\"28\" r=\"9\"/>"
-                + "<circle class=\"ins\" cx=\"114\" cy=\"28\" r=\"9\"/>"
+                + "<path class=\"tree\" stroke-width=\"8\" d=\"M34 30L18 66M34 30L50 66M18 66L14 98M18 66L32 98"
+                + "M94 30L78 66M94 30L110 66M110 66L96 98M110 66L114 98\"/>"
+                + "<path class=\"map\" stroke-width=\"5\" stroke-dasharray=\"4 7\" d=\"M42 30Q64 16 86 30"
+                + "M58 66Q64 72 70 66M40 100Q64 116 88 100\"/>"
+                + "<g class=\"node\"><circle cx=\"34\" cy=\"30\" r=\"10\"/><circle cx=\"50\" cy=\"66\" r=\"10\"/>"
+                + "<circle cx=\"94\" cy=\"30\" r=\"10\"/><circle cx=\"78\" cy=\"66\" r=\"10\"/></g>"
+                + "<g class=\"del\"><circle cx=\"18\" cy=\"66\" r=\"10\"/><circle cx=\"14\" cy=\"100\" r=\"9\"/></g>"
+                + "<g class=\"ins\"><circle cx=\"110\" cy=\"66\" r=\"10\"/><circle cx=\"114\" cy=\"100\" r=\"9\"/></g>"
+                + "<g class=\"mv\"><circle cx=\"32\" cy=\"100\" r=\"9\"/><circle cx=\"96\" cy=\"100\" r=\"9\"/></g>"
                 + "</svg>"),
-            h1("GumTree")
+            h1("gumtree")
         ).withClass("brand");
     }
 
