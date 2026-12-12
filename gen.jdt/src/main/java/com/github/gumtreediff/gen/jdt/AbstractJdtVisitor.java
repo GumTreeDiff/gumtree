@@ -24,7 +24,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 
-import com.github.gumtreediff.gen.jdt.cd.EntityType;
 import com.github.gumtreediff.tree.Type;
 import org.eclipse.jdt.core.dom.*;
 
@@ -53,11 +52,6 @@ public abstract class AbstractJdtVisitor extends ASTVisitor {
 
     protected void pushNode(ASTNode n, Type type, int pos, int length) {
         push(n, type, "", pos, length);
-    }
-
-    protected void pushFakeNode(EntityType n, int startPosition, int length) {
-        Type type = type(n.name()); // FIXME is that consistent with AbstractJDTVisitor.type
-        push(null, type,"", startPosition, length);
     }
 
     protected void push(ASTNode n, Type type, String label, int startPosition, int length) {
