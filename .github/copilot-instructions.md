@@ -49,7 +49,7 @@ The benchmark datasets are external inputs and may not be present in every check
 GumTree is a Gradle multi-project Java application. A normal diff flows through the core API: a language-specific generator parses each input into a `TreeContext`; a matcher creates a `MappingStore` between the trees; and the Chawathe edit-script generator turns those mappings into insert, delete, update, and move actions. The `Diff` class coordinates this pipeline.
 
 - `core` is the reusable differencing engine. It owns the tree model and I/O, generator/matcher registries, mapping stores, edit-action generation, and core algorithms.
-- `gen.*` projects provide language-specific tree generators. Most depend on `core`; JavaParser, JDT, Rhino, CSS, JSON, XML, YAML, and Tree-sitter-NG are in-process generators. `gen.srcml` adapts the external `srcml` process, while `gen.antlr3` and `gen.antlr4` provide shared grammar/build support.
+- `gen.*` projects provide language-specific tree generators. Most depend on `core`; JavaParser, JDT, Rhino, CSS, JSON, XML, YAML, and Tree-sitter-NG are in-process generators. `gen.srcml` adapts the external `srcml` process, while `gen.antlr4` provides shared grammar/build support.
 - `client` defines the command-line client framework and `client.diff` supplies diff clients and views (text, HTML/web, Swing, DOT, and directory comparison).
 - `dist` assembles the runnable CLI using `com.github.gumtreediff.client.Run` as its application entry point. Its Shadow distribution packages the selected generators and clients into the GumTree command-line archive.
 - `benchmark` is a separate runner over Defects4J, GitHub Java/Python, and BugsInPy datasets and can generate a standalone HTML analysis report.

@@ -11,6 +11,7 @@
 * Webdiff rejects an invalid port or rename threshold instead of ignoring it
 * **Breaking:** Webdiff runs on the JDK's built-in HTTP server instead of SparkJava, which is no longer maintained and depended on an end-of-life Jetty. This drops the `spark-core` and `slf4j-nop` dependencies. `WebDiff.configureSpark` is replaced by `createServer`, which returns a `WebServer` to start
 * Fix the C# tree-sitter generator, which never handled `.cs` files and competed with the C generator for `.c` files
+* **Breaking:** Remove the `gen.antlr3` module and its `antlr3-conv` build convention: ANTLR 3 is no longer maintained and no generator used it
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code

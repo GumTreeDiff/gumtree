@@ -1,6 +1,0 @@
-plugins {
-    id 'antlr3-conv'
-    id 'maven-conv'
-}
-
-description = 'GumTree abstract AntLR module.'
