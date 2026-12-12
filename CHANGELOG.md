@@ -29,6 +29,7 @@
 * Webdiff's file list and edit script are centered and capped in width on wide screens, while the tree and text diffs keep the whole window
 * Webdiff's deleted and added files headings use the change colors of the chosen palette, in light and dark
 * Webdiff's text diff uses the palette of change colors too, which its settings now offer
+* The directory comparator sorts its files by path and skips hidden files as intended (only hidden folders were skipped)
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed

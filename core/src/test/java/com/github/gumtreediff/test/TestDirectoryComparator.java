@@ -21,8 +21,13 @@ package com.github.gumtreediff.test;
 
 import com.github.gumtreediff.io.DirectoryComparator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -117,5 +122,35 @@ public class TestDirectoryComparator {
                 cmp.unpairFiles(-1));
         assertThrows(IllegalArgumentException.class, () ->
                 cmp.unpairFiles(999));
+    }
+
+    @Test
+    public void testFilesAreSortedAndHiddenFilesSkipped(@TempDir Path dir) throws IOException {
+        Path left = dir.resolve("left");
+        Path right = dir.resolve("right");
+        for (String file : List.of("c", "a", "b/z", "b/y", ".hidden", ".git/config"))
+            write(left.resolve(file), "left");
+        for (String file : List.of("c", "a", "b/z", "b/y", "f", "e", "d/x", ".hidden"))
+            write(right.resolve(file), "right");
+        write(left.resolve("deleted2"), "same");
+        write(left.resolve("deleted1"), "same");
+
+        DirectoryComparator cmp = new DirectoryComparator(left.toString(), right.toString());
+        cmp.compare();
+        assertEquals(List.of("a", "b/y", "b/z", "c"),
+                cmp.getModifiedFiles().stream().map(pair -> relative(left, pair.first)).toList());
+        assertEquals(List.of("deleted1", "deleted2"),
+                cmp.getDeletedFiles().stream().map(file -> relative(left, file)).toList());
+        assertEquals(List.of("d/x", "e", "f"),
+                cmp.getAddedFiles().stream().map(file -> relative(right, file)).toList());
+    }
+
+    private static void write(Path file, String content) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, content);
+    }
+
+    private static String relative(Path root, File file) {
+        return root.relativize(file.toPath()).toString().replace(File.separatorChar, '/');
     }
 }

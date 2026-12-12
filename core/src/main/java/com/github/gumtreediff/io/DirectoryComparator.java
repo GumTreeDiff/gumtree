@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 public class DirectoryComparator {
 
@@ -58,8 +59,9 @@ public class DirectoryComparator {
                 + "are not of the same type (file and folder).");
 
         modifiedFiles = new ArrayList<>();
-        addedFiles = new HashSet<>();
-        deletedFiles =  new HashSet<>();
+        // Sorted by path, like the modified files.
+        addedFiles = new TreeSet<>();
+        deletedFiles = new TreeSet<>();
 
         if (!(Files.isDirectory(this.src) || Files.isDirectory(this.dst))) {
             this.modifiedFiles.add(new Pair<>(this.src.toFile(), this.dst.toFile()));
@@ -92,7 +94,7 @@ public class DirectoryComparator {
             for (String file : deletedFiles)
                 this.deletedFiles.add(toSrcFile(file));
 
-            Set<String> commonFiles = new HashSet<>();
+            Set<String> commonFiles = new TreeSet<>();
             commonFiles.addAll(vSrc.files);
             commonFiles.retainAll(vDst.files);
 
@@ -185,7 +187,7 @@ public class DirectoryComparator {
 
         @Override
         public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-            if (!file.getFileName().startsWith("."))
+            if (!file.getFileName().toString().startsWith("."))
                 files.add(root.relativize(file).toString());
             return FileVisitResult.CONTINUE;
         }
