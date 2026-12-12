@@ -38,6 +38,12 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
 
     private Tree origDst;
 
+    /**
+     * The parent of the destination root during the generation. Unlike the source, which is
+     * copied, the destination is not attached to it: it may be shared with other threads.
+     */
+    private Tree dstFakeRoot;
+
     private MappingStore origMappings;
 
     private MappingStore cpyMappings;
@@ -81,9 +87,8 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
 
     public EditScript generate() {
         Tree srcFakeRoot = new FakeTree(cpySrc);
-        Tree dstFakeRoot = new FakeTree(origDst);
+        dstFakeRoot = new FakeTree(origDst);
         cpySrc.setParent(srcFakeRoot);
-        origDst.setParent(dstFakeRoot);
 
         actions = new EditScript();
         dstInOrder = new HashSet<>();
@@ -94,7 +99,7 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
         List<Tree> bfsDst = TreeUtils.breadthFirst(origDst);
         for (Tree x: bfsDst) {
             Tree w;
-            Tree y = x.getParent();
+            Tree y = dstParent(x);
             Tree z = cpyMappings.getSrcForDst(y);
 
             if (!cpyMappings.isDstMapped(x)) {
@@ -180,8 +185,13 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
         }
     }
 
+    /** The parent of a destination node, the fake root for the destination root. */
+    private Tree dstParent(Tree x) {
+        return x == origDst ? dstFakeRoot : x.getParent();
+    }
+
     private int findPos(Tree x) {
-        Tree y = x.getParent();
+        Tree y = dstParent(x);
         List<Tree> siblings = y.getChildren();
 
         for (Tree c : siblings) {
@@ -191,7 +201,7 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
             }
         }
 
-        int xpos = x.positionInParent();
+        int xpos = siblings.indexOf(x);
         Tree v = null;
         for (int i = 0; i < xpos; i++) {
             Tree c = siblings.get(i);

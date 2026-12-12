@@ -38,6 +38,24 @@ import static org.hamcrest.Matchers.*;
 
 public class TestActionGenerator {
     @Test
+    public void testLeavesTheTreesUnchanged() {
+        Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
+        Tree src = trees.first.getRoot();
+        Tree dst = trees.second.getRoot();
+        MappingStore ms = new MappingStore(src, dst);
+        ms.addMapping(src.getChild(1), dst.getChild(0));
+        final String srcBefore = src.toTreeString();
+        final String dstBefore = dst.toTreeString();
+        new ChawatheScriptGenerator().computeActions(ms);
+        new SimplifiedChawatheScriptGenerator().computeActions(ms);
+        // Matchers and later scripts rely on the roots being roots.
+        assertTrue(src.isRoot());
+        assertTrue(dst.isRoot());
+        assertEquals(srcBefore, src.toTreeString());
+        assertEquals(dstBefore, dst.toTreeString());
+    }
+
+    @Test
     public void testWithActionExample() {
         Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
         Tree src = trees.first.getRoot();
