@@ -21,6 +21,7 @@
 * `gumtree-simple-auto` is about 45% cheaper in CPU time (20% faster on a multi-core machine) for the same mappings: it runs the top-down phase once per `st_minprio` value and computes one edit script per distinct set of mappings
 * The bottom-up phases of `gumtree-simple` and `gumtree-simple-stable` are about 30% faster for the same mappings: similarities use the cached subtree sizes and post-order positions instead of listing descendants, candidates that cannot reach the best similarity are skipped, and fully mapped subtrees are not visited again
 * **Breaking:** Remove the `change-distiller` and `theta` matchers, the `ChangeDistillerLeavesMatcher`, `ChangeDistillerBottomUpMatcher` and `IdenticalSubtreeMatcherThetaA` classes, and the `cd_labsim`, `cd_maxleaves`, `cd_structsim1` and `cd_structsim2` properties. The ChangeDistiller-style Java generator (`java-cdjdt`) and the `gumtree-classic-theta` matcher remain
+* Fix the `xy` matcher, whose mappings could change from one run to the next: it broke ties between candidates in hash order. It now takes the first candidate in the order of the source nodes
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code

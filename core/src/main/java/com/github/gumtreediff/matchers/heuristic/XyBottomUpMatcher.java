@@ -23,6 +23,7 @@ package com.github.gumtreediff.matchers.heuristic;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -78,14 +79,18 @@ public class XyBottomUpMatcher implements Matcher {
         return mappings;
     }
 
+    /**
+     * The candidates, in the order of the source descendants whose mapped node leads to them: a
+     * hash order would depend on the identity of the nodes, and break ties differently on each run.
+     */
     private Set<Tree> getDstCandidates(MappingStore mappings, Tree src) {
-        Set<Tree> mappedSrcDescendantsInDst = new HashSet<>();
+        Set<Tree> mappedSrcDescendantsInDst = new LinkedHashSet<>();
         for (var srcDescendant : src.getDescendants()) {
             var dstMappedToSrcDescendant = mappings.getDstForSrc(srcDescendant);
             if (dstMappedToSrcDescendant != null)
                 mappedSrcDescendantsInDst.add(dstMappedToSrcDescendant);
         }
-        Set<Tree> dstCandidates = new HashSet<>();
+        Set<Tree> dstCandidates = new LinkedHashSet<>();
         Set<Tree> visitedDsts = new HashSet<>();
         for (var mappedDescendant : mappedSrcDescendantsInDst) {
             while (mappedDescendant.getParent() != null) {
