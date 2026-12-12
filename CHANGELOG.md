@@ -18,6 +18,7 @@
 * **Breaking:** Remove the `longestCommonSequence`, `change-distiller-theta` and `gumtree-simple-id-theta` matchers, along with the `LcsMatcher` and `ChangeDistillerParallelLeavesMatcher` classes. The MTDiff baselines `theta` and `gumtree-classic-theta` remain
 * **Breaking:** Remove the `gumtree-simple-auto-st` matcher, the single-threaded copy of `gumtree-simple-auto`, which gives the same mappings. `AutoMatchers.SimpleGumtreeAuto` is now the `gumtree-simple-auto` matcher and `SimpleGumtreeAutoMt` is removed
 * Fix the edit script generators, which left the destination tree's root attached to a fake parent: the root was no longer a root for the matchers and scripts run afterwards on the same trees, and threads sharing the trees could see it change
+* `gumtree-simple-auto` is about 45% cheaper in CPU time (20% faster on a multi-core machine) for the same mappings: it runs the top-down phase once per `st_minprio` value and computes one edit script per distinct set of mappings
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code
