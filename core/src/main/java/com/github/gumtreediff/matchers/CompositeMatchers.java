@@ -23,7 +23,6 @@ package com.github.gumtreediff.matchers;
 import java.util.*;
 
 import com.github.gumtreediff.utils.Registry;
-import com.github.gumtreediff.matchers.heuristic.IdMatcher;
 import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.*;
 import com.github.gumtreediff.matchers.optimizations.CrossMoveMatcherThetaF;
@@ -101,26 +100,10 @@ public class CompositeMatchers {
         }
     }
 
-    @Register(id = "gumtree-simple-id", priority = Registry.Priority.HIGH)
-    public static class SimpleIdGumtree extends CompositeMatcher {
-        public SimpleIdGumtree() {
-            super(new IdMatcher(), new GreedySubtreeMatcher(),
-                    new SimpleBottomUpMatcher());
-        }
-    }
-
     @Register(id = "gumtree-hybrid")
     public static class HybridGumtree extends CompositeMatcher {
         public HybridGumtree() {
             super(new GreedySubtreeMatcher(),
-                    new HybridBottomUpMatcher());
-        }
-    }
-
-    @Register(id = "gumtree-hybrid-id")
-    public static class HybridIdGumtree extends CompositeMatcher {
-        public HybridIdGumtree() {
-            super(new IdMatcher(), new GreedySubtreeMatcher(),
                     new HybridBottomUpMatcher());
         }
     }

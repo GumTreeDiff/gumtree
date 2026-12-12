@@ -175,10 +175,6 @@ public class RunOnDataset {
                 CompositeMatchers.ClassicGumtree::new, largeBuMinsize()));
         presets.put("stable", () -> new MatcherConfig("stable",
                 CompositeMatchers.SimpleGumtreeStable::new, mediumMinSim()));
-        presets.put("simple-id", () -> new MatcherConfig("simple-id",
-                CompositeMatchers.SimpleIdGumtree::new, mediumMinSim()));
-        presets.put("hybrid-id", () -> new MatcherConfig("hybrid-id",
-                CompositeMatchers.HybridIdGumtree::new, mediumBuMinsize()));
         presets.put("pq", () -> new MatcherConfig("pq",
                 CompositeMatchers.PqGumtree::new, mediumMinSim()));
         presets.put("xy", () -> new MatcherConfig("xy",

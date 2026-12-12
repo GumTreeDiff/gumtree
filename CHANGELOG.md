@@ -25,6 +25,7 @@
 * Fix the `xy` matcher, which could map several source nodes to the same destination node: its last chance matching paired children already mapped. It now only considers the unmapped children, so it matches more of them and its edit scripts are 6% shorter on Java files
 * **Breaking:** Remove the ChangeDistiller-style Java generator (`java-cdjdt`, `CdJdtTreeGenerator`), along with the ChangeDistiller code it contained (`EntityType`, Apache-2.0)
 * **Breaking:** Remove the `gumtree-assignment` and `gumtree-contextual` matchers added in v4.1.0, along with the `AssignmentMatcher`, `ContextualMatcher` and `HungarianAlgorithm` classes: on Java and Python files, they were slower than `gumtree-simple-stable` and gave longer edit scripts
+* **Breaking:** Remove the `gumtree-simple-id` and `gumtree-hybrid-id` matchers and the `IdMatcher` class. The ids of the JDT generators, which they used, only shortened the edit scripts of `gumtree-simple-stable` by 1% on Java files. The JDT generators still set the `id` metadata
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code
