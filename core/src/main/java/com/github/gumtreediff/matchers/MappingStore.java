@@ -45,6 +45,9 @@ public class MappingStore implements Iterable<Mapping> {
     private Map<Tree, Tree> srcToDst;
     private Map<Tree, Tree> dstToSrc;
 
+    /** Tells whether the maps have been given their capacity, on the first mapping added. */
+    private boolean sized;
+
     /**
      * Instantiate a mapping store using the mappings of the provided
      * mapping store.
@@ -106,9 +109,25 @@ public class MappingStore implements Iterable<Mapping> {
     }
 
     /**
+     * Gives the maps the capacity of the mappings between the two trees, so that they do not
+     * grow while the trees are matched. The sizes are read when the first mapping is added, and
+     * not when the store is created: the trees may still change before they are matched.
+     */
+    private void allocateMaps() {
+        sized = true;
+        if (src == null || dst == null || !srcToDst.isEmpty())
+            return;
+        int expected = Math.min(src.getMetrics().size, dst.getMetrics().size);
+        srcToDst = HashMap.newHashMap(expected);
+        dstToSrc = HashMap.newHashMap(expected);
+    }
+
+    /**
      * Add a mapping between the two provided nodes inside the mapping store.
      */
     public void addMapping(Tree src, Tree dst) {
+        if (!sized)
+            allocateMaps();
         srcToDst.put(src, dst);
         dstToSrc.put(dst, src);
     }
