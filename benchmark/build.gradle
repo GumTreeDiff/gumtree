@@ -69,7 +69,7 @@ tasks.register('runBenchmark', JavaExec) {
             taskArgs.addAll(project.property('matchers').toString().split(',')
                     .collect { it.trim() }.findAll { !it.isEmpty() })
         } else {
-            taskArgs.add('simple')
+            taskArgs.add('stable')
         }
         setArgs(taskArgs)
         if (project.hasProperty('limit')) {

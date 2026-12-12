@@ -84,12 +84,16 @@ public final class AnalyzeBenchmarks {
                 for (int sample = 0; sample < RUNTIME_SAMPLES; sample++) {
                     runtimes[sample] = Long.parseLong(fields[offset + 2 + sample]);
                 }
+                // The edit costs, absent from reports written before they were measured.
+                boolean hasCosts = fields.length >= offset + 14;
                 result.add(new Measurement(
                         hasDataset ? fields[0] : file.getFileName().toString().replace(".csv", ""),
                         fields[offset], fields[offset + 1], median(runtimes),
                         Long.parseLong(fields[offset + 7]), Long.parseLong(fields[offset + 8]),
                         Long.parseLong(fields[offset + 9]), Long.parseLong(fields[offset + 10]),
-                        Long.parseLong(fields[offset + 11])));
+                        Long.parseLong(fields[offset + 11]),
+                        hasCosts ? Double.parseDouble(fields[offset + 12]) : Double.NaN,
+                        hasCosts ? Double.parseDouble(fields[offset + 13]) : Double.NaN));
             }
             return result;
         } catch (IOException e) {
@@ -129,9 +133,41 @@ public final class AnalyzeBenchmarks {
         html.append("<h2>Run: ").append(escape(run.name())).append("</h2><p>")
                 .append(measurements.size()).append(" measurements across ")
                 .append(algorithms.size()).append(" algorithms.</p>");
+        appendQualitySummary(html, algorithms, measurements);
         appendGlobalSummary(html, algorithms, byAlgorithm);
         appendPairwiseSummary(html, algorithms, measurements);
         appendCaseDetails(html, measurements);
+    }
+
+    /**
+     * Totals of the edit costs per algorithm, on the cases all the algorithms completed, so that they
+     * compare. The perceived cost is the one to trust: the script size counts an inserted or deleted
+     * subtree as one action whatever its size, so it rewards coarse diffs.
+     */
+    private static void appendQualitySummary(StringBuilder html, List<String> algorithms,
+            List<Measurement> measurements) {
+        if (measurements.stream().anyMatch(value -> Double.isNaN(value.perceivedCost())))
+            return;
+        Map<String, Long> completions = measurements.stream().collect(Collectors.groupingBy(
+                value -> value.dataset + "\u0000" + value.caseName, Collectors.counting()));
+        List<Measurement> common = measurements.stream()
+                .filter(value -> completions.get(value.dataset + "\u0000" + value.caseName) == algorithms.size())
+                .toList();
+        long cases = common.size() / Math.max(1, algorithms.size());
+        html.append("<h2>Edit cost</h2><p>Totals on the ").append(cases)
+                .append(" cases all the algorithms completed. Lower is better. The perceived cost weighs the changes ")
+                .append("as a reader perceives them (blocks, moves and their context, plausible updates); the node ")
+                .append("cost counts the changed nodes; the script size counts the actions of the simplified edit ")
+                .append("script, which rewards coarse diffs.</p><table><tr><th>Algorithm</th><th>Perceived cost</th>")
+                .append("<th>Node cost</th><th>Script size</th></tr>");
+        for (String algorithm : algorithms) {
+            List<Measurement> values = common.stream().filter(value -> value.algorithm.equals(algorithm)).toList();
+            html.append("<tr><td>").append(escape(algorithm)).append("</td><td>")
+                    .append(format(values.stream().mapToDouble(Measurement::perceivedCost).sum())).append("</td><td>")
+                    .append(format(values.stream().mapToDouble(Measurement::nodeCost).sum())).append("</td><td>")
+                    .append(values.stream().mapToLong(Measurement::scriptSize).sum()).append("</td></tr>");
+        }
+        html.append("</table>");
     }
 
     private static void appendGlobalSummary(StringBuilder html, List<String> algorithms,
@@ -163,7 +199,8 @@ public final class AnalyzeBenchmarks {
                 value -> value, (first, second) -> first, LinkedHashMap::new));
         html.append("<h2>Pairwise comparison</h2><table><tr><th>Algorithm A</th><th>Algorithm B</th>")
                 .append("<th>Cases</th><th>Runtime A wins</th><th>Ties</th><th>Runtime B wins</th>")
-                .append("<th>Size A wins</th><th>Size ties</th><th>Size B wins</th></tr>");
+                .append("<th>Size A wins</th><th>Size ties</th><th>Size B wins</th>")
+                .append("<th>Perceived A wins</th><th>Perceived ties</th><th>Perceived B wins</th></tr>");
         for (int i = 0; i < algorithms.size(); i++) {
             for (int j = i + 1; j < algorithms.size(); j++) {
                 String first = algorithms.get(i);
@@ -180,12 +217,24 @@ public final class AnalyzeBenchmarks {
                         .filter(pair -> pair[0].scriptSize() < pair[1].scriptSize()).count();
                 long sizeLosses = pairs.stream()
                         .filter(pair -> pair[0].scriptSize() > pair[1].scriptSize()).count();
+                long costWins = pairs.stream()
+                        .filter(pair -> pair[0].perceivedCost() < pair[1].perceivedCost()).count();
+                long costLosses = pairs.stream()
+                        .filter(pair -> pair[0].perceivedCost() > pair[1].perceivedCost()).count();
+                boolean hasCosts = pairs.stream().noneMatch(pair -> Double.isNaN(pair[0].perceivedCost())
+                        || Double.isNaN(pair[1].perceivedCost()));
                 html.append("<tr><td>").append(escape(first)).append("</td><td>").append(escape(second))
                         .append("</td><td>").append(pairs.size()).append("</td><td>").append(wins)
                         .append("</td><td>").append(pairs.size() - wins - losses).append("</td><td>")
                         .append(losses).append("</td><td>").append(sizeWins).append("</td><td>")
                         .append(pairs.size() - sizeWins - sizeLosses).append("</td><td>")
-                        .append(sizeLosses).append("</td></tr>");
+                        .append(sizeLosses).append("</td>");
+                if (hasCosts)
+                    html.append("<td>").append(costWins).append("</td><td>")
+                            .append(pairs.size() - costWins - costLosses).append("</td><td>").append(costLosses)
+                            .append("</td></tr>");
+                else
+                    html.append("<td></td><td></td><td></td></tr>");
             }
         }
         html.append("</table>");
@@ -194,7 +243,8 @@ public final class AnalyzeBenchmarks {
     private static void appendCaseDetails(StringBuilder html, List<Measurement> measurements) {
         html.append("<h2>Per-case details</h2><table><tr><th>Dataset</th><th>Case</th>")
                 .append("<th>Algorithm</th><th>Runtime (ms)</th><th>Script size</th>")
-                .append("<th>Insert</th><th>Delete</th><th>Update</th><th>Move</th></tr>");
+                .append("<th>Insert</th><th>Delete</th><th>Update</th><th>Move</th>")
+                .append("<th>Node cost</th><th>Perceived cost</th></tr>");
         measurements.stream().sorted(Comparator.comparing(Measurement::dataset)
                 .thenComparing(Measurement::caseName).thenComparing(Measurement::algorithm)).forEach(value ->
                 html.append("<tr><td>").append(escape(value.dataset)).append("</td><td>")
@@ -202,7 +252,8 @@ public final class AnalyzeBenchmarks {
                         .append("</td><td>").append(format(value.runtimeNanos / 1_000_000.0)).append("</td><td>")
                         .append(value.scriptSize()).append("</td><td>").append(value.insertions).append("</td><td>")
                         .append(value.deletions).append("</td><td>").append(value.updates).append("</td><td>")
-                        .append(value.moves).append("</td></tr>"));
+                        .append(value.moves).append("</td><td>").append(formatCost(value.nodeCost))
+                        .append("</td><td>").append(formatCost(value.perceivedCost)).append("</td></tr>"));
         html.append("</table>");
     }
 
@@ -233,6 +284,10 @@ public final class AnalyzeBenchmarks {
         html.append("<th>Min</th><th>Q1</th><th>Median</th><th>Q3</th><th>Max</th>");
     }
 
+    private static String formatCost(double value) {
+        return Double.isNaN(value) ? "" : format(value);
+    }
+
     private static String format(double value) {
         return String.format(Locale.ROOT, "%.3f", value);
     }
@@ -243,7 +298,8 @@ public final class AnalyzeBenchmarks {
     }
 
     record Measurement(String dataset, String caseName, String algorithm, long runtimeNanos,
-                       long scriptSize, long insertions, long deletions, long updates, long moves) {
+                       long scriptSize, long insertions, long deletions, long updates, long moves,
+                       double nodeCost, double perceivedCost) {
     }
 
     record Run(String name, List<Measurement> measurements) {

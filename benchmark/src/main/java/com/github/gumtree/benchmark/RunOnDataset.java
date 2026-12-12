@@ -28,12 +28,16 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
 import org.atteo.classindex.ClassIndex;
 
+import com.github.gumtreediff.actions.cost.EditCost;
+import com.github.gumtreediff.actions.cost.NodeEditCost;
+import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.actions.EditScript;
 import com.github.gumtreediff.actions.EditScriptGenerator;
 import com.github.gumtreediff.actions.SimplifiedChawatheScriptGenerator;
@@ -62,6 +66,10 @@ import com.github.gumtreediff.utils.Pair;
 
 public class RunOnDataset {
     private static final int TIME_MEASURES = 5;
+    /** The number of changed nodes, reported as the nc column. */
+    private static final EditCost NODE_COST = new NodeEditCost();
+    /** The cost of the changes as a reader perceives them, reported as the pc column: lower is better. */
+    private static final EditCost PERCEIVED_COST = new PerceivedEditCost();
     private static String ROOT_FOLDER;
     private static FileWriter OUTPUT;
     private static final List<MatcherConfig> configurations = new ArrayList<>();
@@ -103,7 +111,7 @@ public class RunOnDataset {
             for (int i = 1; i <= TIME_MEASURES; i++) {
                 header.append("t").append(i).append(";");
             }
-            header.append("s;ni;nd;nu;nm");
+            header.append("s;ni;nd;nu;nm;nc;pc");
             OUTPUT.append(header + "\n");
         }
 
@@ -121,7 +129,7 @@ public class RunOnDataset {
         }
 
         if (configurations.isEmpty()) {
-            configurations.add(resolveMatcher("simple"));
+            configurations.add(resolveMatcher("stable"));
         }
 
         int limit = Integer.getInteger("gumtree.benchmark.limit", -1);
@@ -159,26 +167,22 @@ public class RunOnDataset {
 
     private static Map<String, Supplier<MatcherConfig>> getPresets() {
         Map<String, Supplier<MatcherConfig>> presets = new LinkedHashMap<>();
-        presets.put("simple", () -> new MatcherConfig("simple",
-                CompositeMatchers.SimpleGumtree::new, mediumMinSim()));
+        // The matchers with their registered defaults.
+        presets.put("stable", () -> new MatcherConfig("stable", CompositeMatchers.StableGumtree::new));
+        presets.put("simple", () -> new MatcherConfig("simple", CompositeMatchers.SimpleGumtree::new));
+        presets.put("pq", () -> new MatcherConfig("pq", CompositeMatchers.PqGumtree::new));
         presets.put("auto", () -> new MatcherConfig("auto",
                 AutoMatchers.AutoGumtree::new, new GumtreeProperties()));
-        presets.put("hybrid", () -> new MatcherConfig("hybrid",
-                CompositeMatchers.HybridGumtree::new, mediumBuMinsize()));
+        presets.put("hybrid", () -> new MatcherConfig("hybrid", CompositeMatchers.HybridGumtree::new));
+        presets.put("classic", () -> new MatcherConfig("classic", CompositeMatchers.ClassicGumtree::new));
+        presets.put("xy", () -> new MatcherConfig("xy", CompositeMatchers.XyMatcher::new));
+        // Historical configurations, with the bottom-up size thresholds used in earlier experiments.
         presets.put("hybrid-100", () -> new MatcherConfig("hybrid-100",
                 CompositeMatchers.HybridGumtree::new, mediumBuMinsize()));
-        presets.put("classic", () -> new MatcherConfig("classic",
-                CompositeMatchers.ClassicGumtree::new, mediumBuMinsize()));
         presets.put("opt-100", () -> new MatcherConfig("opt-100",
                 CompositeMatchers.ClassicGumtree::new, mediumBuMinsize()));
         presets.put("opt-1000", () -> new MatcherConfig("opt-1000",
                 CompositeMatchers.ClassicGumtree::new, largeBuMinsize()));
-        presets.put("stable", () -> new MatcherConfig("stable",
-                CompositeMatchers.StableGumtree::new, mediumMinSim()));
-        presets.put("pq", () -> new MatcherConfig("pq",
-                CompositeMatchers.PqGumtree::new, mediumMinSim()));
-        presets.put("xy", () -> new MatcherConfig("xy",
-                CompositeMatchers.XyMatcher::new));
         return presets;
     }
 
@@ -307,7 +311,8 @@ public class RunOnDataset {
         OUTPUT.append(nbIns + ";");
         OUTPUT.append(nbDel + ";");
         OUTPUT.append(nbUpd + ";");
-        OUTPUT.append(nbMov + "\n");
+        OUTPUT.append(nbMov + ";");
+        OUTPUT.append(String.format(Locale.ROOT, "%.0f;%.2f%n", NODE_COST.of(mappings), PERCEIVED_COST.of(mappings)));
     }
 
     private static class MatcherConfig {
@@ -332,12 +337,6 @@ public class RunOnDataset {
             m.configure(props);
             return m;
         }
-    }
-
-    private static GumtreeProperties mediumMinSim() {
-        GumtreeProperties props = new GumtreeProperties();
-        props.put(ConfigurationOptions.bu_minsim, 0.5);
-        return props;
     }
 
     private static GumtreeProperties mediumBuMinsize() {
