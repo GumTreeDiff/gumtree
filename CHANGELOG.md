@@ -9,6 +9,8 @@
 * `list properties` shows the matcher properties accepted by `-M` and the `gt.srcml.path` system property, instead of a stale list
 * **Breaking:** Remove the `cluster` client and the `ActionClusterFinder` it used, along with the jgrapht dependency
 * Webdiff rejects an invalid port or rename threshold instead of ignoring it
+* **Breaking:** Webdiff runs on the JDK's built-in HTTP server instead of SparkJava, which is no longer maintained and depended on an end-of-life Jetty. This drops the `spark-core` and `slf4j-nop` dependencies. `WebDiff.configureSpark` is replaced by `createServer`, which returns a `WebServer` to start
+* Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code
 * Webdiff matcher and tree generator selection is available only on GumTree diff views

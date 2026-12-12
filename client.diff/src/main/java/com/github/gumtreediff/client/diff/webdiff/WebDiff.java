@@ -28,10 +28,10 @@ import com.github.gumtreediff.utils.Registry;
 import com.github.gumtreediff.io.DirectoryComparator;
 import com.github.gumtreediff.utils.Pair;
 import com.github.gumtreediff.matchers.Matchers;
+import com.github.gumtreediff.client.diff.webdiff.WebServer.Response;
 
 import j2html.tags.DomContent;
 import picocli.CommandLine.Option;
-import spark.Spark;
 
 import java.io.File;
 import java.io.IOException;
@@ -40,10 +40,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.regex.Pattern;
-
-import static spark.Spark.*;
 
 @Register(description = "Web diff client", priority = Registry.Priority.HIGH)
 public class WebDiff extends AbstractDiffClient {
@@ -76,7 +73,7 @@ public class WebDiff extends AbstractDiffClient {
     }
 
     @Override
-    public void run() {
+    public void run() throws IOException {
         selectedMatcherId = matcherId;
         selectedGeneratorId = command == null ? treeGeneratorId : null;
         DirectoryComparator comparator = new DirectoryComparator(srcPath, dstPath);
@@ -89,26 +86,23 @@ public class WebDiff extends AbstractDiffClient {
                 System.err.println("Could not detect renamed files: " + e.getMessage());
             }
         }
-        configureSpark(comparator, port);
-        Spark.awaitInitialization();
+        createServer(comparator).start(port);
         System.out.println(String.format("Starting server: %s:%d.", "http://127.0.0.1", port));
     }
 
-    public void configureSpark(final DirectoryComparator comparator, int port) {
-        port(port);
-        staticFiles.location("/web/");
-        get("/", (request, response) -> {
-            if (comparator.isDirMode())
-                response.redirect("/list");
-            else
-                response.redirect("/tree-diff/0");
-            return "";
-        });
-        get("/list", (request, response) -> {
-            return Page.render(DirectoryDiffView.build(comparator));
-        });
-        get("/tree-diff/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
+    /**
+     * Creates the server of the webdiff pages, not started yet.
+     *
+     * @param comparator the compared files or folders
+     * @return the server
+     */
+    public WebServer createServer(final DirectoryComparator comparator) {
+        WebServer server = new WebServer("/web");
+        server.get("/", request ->
+                Response.redirect(comparator.isDirMode() ? "/list" : "/tree-diff/0"));
+        server.get("/list", request -> Response.html(Page.render(DirectoryDiffView.build(comparator))));
+        server.get("/tree-diff/:id", request -> {
+            int id = Integer.parseInt(request.pathParam("id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             String srcPath = displayPath(comparator.getSrc(), pair.first);
             String dstPath = displayPath(comparator.getDst(), pair.second);
@@ -116,18 +110,18 @@ public class WebDiff extends AbstractDiffClient {
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return Page.render(TreeDiffView.build(pair.first, pair.second, srcPath, dstPath,
-                    diff, id, matcherId, generatorId));
+            return Response.html(Page.render(TreeDiffView.build(pair.first, pair.second, srcPath, dstPath,
+                    diff, id, matcherId, generatorId)));
         });
-        get("/text-diff/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
+        server.get("/text-diff/:id", request -> {
+            int id = Integer.parseInt(request.pathParam("id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             String srcPath = displayPath(comparator.getSrc(), pair.first);
             String dstPath = displayPath(comparator.getDst(), pair.second);
-            return Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id));
+            return Response.html(Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id)));
         });
-        get("/edit-script/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
+        server.get("/edit-script/:id", request -> {
+            int id = Integer.parseInt(request.pathParam("id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             String srcPath = displayPath(comparator.getSrc(), pair.first);
             String dstPath = displayPath(comparator.getDst(), pair.second);
@@ -135,113 +129,92 @@ public class WebDiff extends AbstractDiffClient {
             String generatorId = selectedGeneratorId;
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
-            return Page.render(EditScriptView.build(pair.first, pair.second, srcPath, dstPath,
-                    diff, matcherId, generatorId, id));
+            return Response.html(Page.render(EditScriptView.build(pair.first, pair.second, srcPath, dstPath,
+                    diff, matcherId, generatorId, id)));
         });
-        get("/left/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
+        server.get("/left/:id", request -> {
+            int id = Integer.parseInt(request.pathParam("id"));
+            return Response.text(readFile(comparator.getModifiedFiles().get(id).first));
+        });
+        server.get("/right/:id", request -> {
+            int id = Integer.parseInt(request.pathParam("id"));
+            return Response.text(readFile(comparator.getModifiedFiles().get(id).second));
+        });
+        server.get("/view/:side", request -> {
+            String side = request.pathParam("side");
+            File file = deletedOrAddedFile(comparator, side, request.param("path"));
+            if (file == null)
+                return Response.error(404, "Unknown file.");
+            String query = "?path=" + URLEncoder.encode(request.param("path"), StandardCharsets.UTF_8);
+            return Response.html(Page.render(TextDiffView.buildSingle(file, singleHeader(comparator, side, file),
+                    side, "/file/" + side + query)));
+        });
+        server.get("/image/:side", request -> {
+            String side = request.pathParam("side");
+            File file = deletedOrAddedFile(comparator, side, request.param("path"));
+            if (file == null)
+                return Response.error(404, "Unknown file.");
+            String query = "?path=" + URLEncoder.encode(request.param("path"), StandardCharsets.UTF_8);
+            return Response.html(Page.render(ImageView.buildSingle(file, singleHeader(comparator, side, file),
+                    "/raw/" + side + query)));
+        });
+        server.get("/image-diff/:id", request -> {
+            int id = Integer.parseInt(request.pathParam("id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            return readFile(pair.first.getAbsolutePath(), Charset.defaultCharset());
-        });
-        get("/right/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
-            Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            return readFile(pair.second.getAbsolutePath(), Charset.defaultCharset());
-        });
-        get("/view/:side", (request, response) -> {
-            String side = request.params(":side");
-            File file = deletedOrAddedFile(comparator, side, request.queryParams("path"));
-            if (file == null) {
-                response.status(404);
-                return "Unknown file.";
-            }
-            String query = "?path=" + URLEncoder.encode(request.queryParams("path"), StandardCharsets.UTF_8);
-            return Page.render(TextDiffView.buildSingle(file, singleHeader(comparator, side, file), side,
-                    "/file/" + side + query));
-        });
-        get("/image/:side", (request, response) -> {
-            String side = request.params(":side");
-            File file = deletedOrAddedFile(comparator, side, request.queryParams("path"));
-            if (file == null) {
-                response.status(404);
-                return "Unknown file.";
-            }
-            String query = "?path=" + URLEncoder.encode(request.queryParams("path"), StandardCharsets.UTF_8);
-            return Page.render(ImageView.buildSingle(file, singleHeader(comparator, side, file),
-                    "/raw/" + side + query));
-        });
-        get("/image-diff/:id", (request, response) -> {
-            int id = Integer.parseInt(request.params(":id"));
-            Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            return Page.render(ImageView.build(pair.first, pair.second,
+            return Response.html(Page.render(ImageView.build(pair.first, pair.second,
                     displayPath(comparator.getSrc(), pair.first), displayPath(comparator.getDst(), pair.second),
-                    "/raw/left/" + id, "/raw/right/" + id));
+                    "/raw/left/" + id, "/raw/right/" + id)));
         });
-        get("/file/:side", (request, response) -> {
-            File file = deletedOrAddedFile(comparator, request.params(":side"), request.queryParams("path"));
-            if (file == null) {
-                response.status(404);
-                return "Unknown file.";
-            }
-            return readFile(file.getAbsolutePath(), Charset.defaultCharset());
+        server.get("/file/:side", request -> {
+            File file = deletedOrAddedFile(comparator, request.pathParam("side"), request.param("path"));
+            if (file == null)
+                return Response.error(404, "Unknown file.");
+            return Response.text(readFile(file));
         });
         // Files as they are, for images and other binary files, which the browser shows or downloads.
-        get("/raw/left/:id", (request, response) ->
-                rawFile(comparator.getModifiedFiles().get(Integer.parseInt(request.params(":id"))).first, response));
-        get("/raw/right/:id", (request, response) ->
-                rawFile(comparator.getModifiedFiles().get(Integer.parseInt(request.params(":id"))).second, response));
-        get("/raw/:side", (request, response) -> {
-            File file = deletedOrAddedFile(comparator, request.params(":side"), request.queryParams("path"));
-            if (file == null) {
-                response.status(404);
-                return "Unknown file.";
-            }
-            return rawFile(file, response);
+        server.get("/raw/left/:id", request ->
+                rawFile(comparator.getModifiedFiles().get(Integer.parseInt(request.pathParam("id"))).first));
+        server.get("/raw/right/:id", request ->
+                rawFile(comparator.getModifiedFiles().get(Integer.parseInt(request.pathParam("id"))).second));
+        server.get("/raw/:side", request -> {
+            File file = deletedOrAddedFile(comparator, request.pathParam("side"), request.param("path"));
+            if (file == null)
+                return Response.error(404, "Unknown file.");
+            return rawFile(file);
         });
-        post("/pair-files", (request, response) -> {
-            String srcPath = request.queryParams("src");
-            String dstPath = request.queryParams("dst");
-            File srcFile = new File(comparator.getSrc().toFile(), srcPath);
-            File dstFile = new File(comparator.getDst().toFile(), dstPath);
+        server.post("/pair-files", request -> {
+            File srcFile = new File(comparator.getSrc().toFile(), request.param("src"));
+            File dstFile = new File(comparator.getDst().toFile(), request.param("dst"));
             comparator.pairFiles(srcFile, dstFile);
-            response.redirect("/list");
-            return "";
+            return Response.redirect("/list");
         });
-        post("/unpair-files", (request, response) -> {
-            int id = Integer.parseInt(request.queryParams("id"));
-            comparator.unpairFiles(id);
-            response.redirect("/list");
-            return "";
+        server.post("/unpair-files", request -> {
+            comparator.unpairFiles(Integer.parseInt(request.param("id")));
+            return Response.redirect("/list");
         });
-        post("/settings", (request, response) -> {
-            String returnTo = request.queryParams("returnTo");
-            if (returnTo == null || !SETTINGS_RETURN_PATH.matcher(returnTo).matches()) {
-                response.status(400);
-                return "Invalid return path.";
-            }
+        server.post("/settings", request -> {
+            String returnTo = request.param("returnTo");
+            if (returnTo == null || !SETTINGS_RETURN_PATH.matcher(returnTo).matches())
+                return Response.error(400, "Invalid return path.");
 
-            boolean reset = request.queryParams("reset") != null;
-            String matcherId = reset ? null : emptyToNull(request.queryParams("matcher"));
-            if (matcherId != null && Matchers.getInstance().findById(matcherId) == null) {
-                response.status(400);
-                return "Unknown matcher: " + matcherId;
-            }
+            boolean reset = request.param("reset") != null;
+            String matcherId = reset ? null : emptyToNull(request.param("matcher"));
+            if (matcherId != null && Matchers.getInstance().findById(matcherId) == null)
+                return Response.error(400, "Unknown matcher: " + matcherId);
 
-            String generatorId = reset ? null : emptyToNull(request.queryParams("generator"));
-            if (generatorId != null && TreeGenerators.getInstance().findById(generatorId) == null) {
-                response.status(400);
-                return "Unknown tree generator: " + generatorId;
-            }
+            String generatorId = reset ? null : emptyToNull(request.param("generator"));
+            if (generatorId != null && TreeGenerators.getInstance().findById(generatorId) == null)
+                return Response.error(400, "Unknown tree generator: " + generatorId);
 
             selectedMatcherId = matcherId;
             selectedGeneratorId = generatorId;
-            response.redirect(returnTo);
-            return "";
+            return Response.redirect(returnTo);
         });
-        get("/quit", (request, response) -> {
+        server.get("/quit", request -> {
             System.exit(0);
-            return "";
+            return Response.text("");
         });
+        return server;
     }
 
     /** Path of a compared file relative to its compared folder, or its name when files are compared directly. */
@@ -283,13 +256,12 @@ public class WebDiff extends AbstractDiffClient {
      * A file as it is, with its media type, shown by the browser when it can (images, PDF)
      * and downloaded otherwise.
      */
-    private static byte[] rawFile(File file, spark.Response response) throws IOException {
+    private static Response rawFile(File file) throws IOException {
         String type = Files.probeContentType(file.toPath());
-        response.type(type != null ? type : "application/octet-stream");
-        response.header("Content-Disposition", "inline; filename=\"" + file.getName().replace("\"", "") + "\"");
-        // The browser must not guess another type, like HTML, from the content.
-        response.header("X-Content-Type-Options", "nosniff");
-        return Files.readAllBytes(file.toPath());
+        return Response.bytes(type != null ? type : "application/octet-stream", Files.readAllBytes(file.toPath()))
+                .header("Content-Disposition", "inline; filename=\"" + file.getName().replace("\"", "") + "\"")
+                // The browser must not guess another type, like HTML, from the content.
+                .header("X-Content-Type-Options", "nosniff");
     }
 
     /** The former path of a moved file, given its new one, or null if it is not a moved file. */
@@ -315,8 +287,7 @@ public class WebDiff extends AbstractDiffClient {
         return Diff.compute(src, dst, null, matcherId, properties);
     }
 
-    private static String readFile(String path, Charset encoding)  throws IOException {
-        byte[] encoded = Files.readAllBytes(Paths.get(path));
-        return new String(encoded, encoding);
+    private static String readFile(File file) throws IOException {
+        return new String(Files.readAllBytes(file.toPath()), Charset.defaultCharset());
     }
 }
