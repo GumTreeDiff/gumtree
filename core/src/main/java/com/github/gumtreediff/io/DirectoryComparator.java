@@ -155,24 +155,7 @@ public class DirectoryComparator {
     }
 
     public boolean hasChanged(String s1, String s2) throws IOException {
-        File f1 = toSrcFile(s1);
-        File f2 = toDstFile(s2);
-        long l1 = Files.size(f1.toPath());
-        long l2 = Files.size(f2.toPath());
-        if (l1 != l2)
-            return true;
-        else {
-            try (InputStream dis1 = new BufferedInputStream(new FileInputStream(f1));
-                    InputStream dis2 = new BufferedInputStream(new FileInputStream(f2))) {
-                int c1, c2;
-                while ((c1 = dis1.read()) != -1) {
-                    c2 = dis2.read();
-                    if (c1 != c2)
-                        return true;
-                }
-                return false;
-            }
-        }
+        return Files.mismatch(toSrcFile(s1).toPath(), toDstFile(s2).toPath()) != -1;
     }
 
     public static class AllFilesVisitor extends SimpleFileVisitor<Path> {

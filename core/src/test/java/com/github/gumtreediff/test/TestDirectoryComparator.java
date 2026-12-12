@@ -134,10 +134,15 @@ public class TestDirectoryComparator {
             write(right.resolve(file), "right");
         write(left.resolve("deleted2"), "same");
         write(left.resolve("deleted1"), "same");
+        // Same size, different content: modified. Same content: not listed.
+        write(left.resolve("b/w"), "abcd");
+        write(right.resolve("b/w"), "abce");
+        write(left.resolve("unchanged"), "same");
+        write(right.resolve("unchanged"), "same");
 
         DirectoryComparator cmp = new DirectoryComparator(left.toString(), right.toString());
         cmp.compare();
-        assertEquals(List.of("a", "b/y", "b/z", "c"),
+        assertEquals(List.of("a", "b/w", "b/y", "b/z", "c"),
                 cmp.getModifiedFiles().stream().map(pair -> relative(left, pair.first)).toList());
         assertEquals(List.of("deleted1", "deleted2"),
                 cmp.getDeletedFiles().stream().map(file -> relative(left, file)).toList());
