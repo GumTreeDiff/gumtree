@@ -76,8 +76,6 @@ public class MappingComparators {
     public static class SiblingsSimilarityMappingComparator implements Comparator<Mapping> {
         private final MappingStore ms;
 
-        private final Map<Tree, Set<Tree>> srcDescendants = new HashMap<>();
-        private final Map<Tree, Set<Tree>> dstDescendants = new HashMap<>();
         private final Map<Mapping, Double> cachedSimilarities = new HashMap<>();
 
         public SiblingsSimilarityMappingComparator(MappingStore ms) {
@@ -90,34 +88,13 @@ public class MappingComparators {
                     && m1.second.getParent() == m2.second.getParent())
                 return 0;
 
-            if (!cachedSimilarities.containsKey(m1))
-                cachedSimilarities.put(m1, SimilarityMetrics.diceCoefficient(commonDescendantsNb(m1.first.getParent(),
-                        m1.second.getParent()),
-                        srcDescendants.get(m1.first.getParent()).size(),
-                        dstDescendants.get(m1.second.getParent()).size()));
-
-            if (!cachedSimilarities.containsKey(m2))
-                cachedSimilarities.put(m2, SimilarityMetrics.diceCoefficient(commonDescendantsNb(m2.first.getParent(),
-                        m2.second.getParent()),
-                        srcDescendants.get(m2.first.getParent()).size(),
-                        dstDescendants.get(m2.second.getParent()).size()));
-
-            return Double.compare(cachedSimilarities.get(m2), cachedSimilarities.get(m1));
+            return Double.compare(similarity(m2), similarity(m1));
         }
 
-        private int commonDescendantsNb(Tree src, Tree dst) {
-            srcDescendants.putIfAbsent(src, new HashSet<>(src.getDescendants()));
-            dstDescendants.putIfAbsent(dst, new HashSet<>(dst.getDescendants()));
-
-            int common = 0;
-
-            for (Tree t: srcDescendants.get(src)) {
-                Tree m = ms.getDstForSrc(t);
-                if (m != null && dstDescendants.get(dst).contains(m))
-                    common++;
-            }
-
-            return common;
+        /** The similarity of the parents of a mapping, computed once. */
+        private double similarity(Mapping m) {
+            return cachedSimilarities.computeIfAbsent(m,
+                k -> SimilarityMetrics.diceSimilarity(k.first.getParent(), k.second.getParent(), ms));
         }
     }
 
@@ -164,11 +141,13 @@ public class MappingComparators {
     }
 
     public static class PositionInParentsSimilarityMappingComparator implements Comparator<Mapping> {
+        /** The distances already computed: the trees do not change while candidates are sorted. */
+        private final Map<Mapping, Double> cachedDistances = new HashMap<>();
+
         @Override
         public int compare(Mapping m1, Mapping m2) {
-            double m1Distance = distance(m1);
-            double m2Distance = distance(m2);
-            return Double.compare(m1Distance, m2Distance);
+            return Double.compare(cachedDistances.computeIfAbsent(m1, this::distance),
+                    cachedDistances.computeIfAbsent(m2, this::distance));
         }
 
         private double distance(Mapping m) {
