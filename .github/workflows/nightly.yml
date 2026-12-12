@@ -45,7 +45,8 @@ jobs:
   build:
     uses: ./.github/workflows/reusable-build.yml
     with:
-      upload_distribution: ${{ github.event_name == 'schedule' }}
+      # For the nightly release, when it runs.
+      upload_distribution: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release) }}
     permissions:
       contents: read
 
