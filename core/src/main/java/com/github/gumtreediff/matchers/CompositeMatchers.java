@@ -25,11 +25,6 @@ import java.util.*;
 import com.github.gumtreediff.utils.Registry;
 import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.*;
-import com.github.gumtreediff.matchers.optimizations.CrossMoveMatcherThetaF;
-import com.github.gumtreediff.matchers.optimizations.InnerNodesMatcherThetaD;
-import com.github.gumtreediff.matchers.optimizations.LcsOptMatcherThetaB;
-import com.github.gumtreediff.matchers.optimizations.LeafMoveMatcherThetaE;
-import com.github.gumtreediff.matchers.optimizations.UnmappedLeavesMatcherThetaC;
 import com.github.gumtreediff.tree.Tree;
 
 /**
@@ -113,18 +108,6 @@ public class CompositeMatchers {
         public XyMatcher() {
             super(new GreedySubtreeMatcher(),
                     new XyBottomUpMatcher());
-        }
-    }
-
-    @Register(id = "gumtree-classic-theta")
-    public static class ClassicGumtreeTheta extends CompositeMatcher {
-        /**
-         * Instantiates GumTree with Theta B-F.
-         */
-        public ClassicGumtreeTheta() {
-            super(new GreedySubtreeMatcher(), new GreedyBottomUpMatcher(), new LcsOptMatcherThetaB(),
-                    new UnmappedLeavesMatcherThetaC(), new InnerNodesMatcherThetaD(), new LeafMoveMatcherThetaE(),
-                    new CrossMoveMatcherThetaF());
         }
     }
 }
