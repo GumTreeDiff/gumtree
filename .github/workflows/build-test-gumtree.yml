@@ -1,10 +1,15 @@
 name: Build and Test GumTree
 
+# Skipped when only documentation changes, and, as GitHub does for any workflow,
+# when the last commit of a push says [skip ci] or [no ci].
 on:
   push:
     branches: [ main ]
+    paths-ignore: [ 'doc/**', '**/*.md' ]
   pull_request:
     branches: [ main ]
+    paths-ignore: [ 'doc/**', '**/*.md' ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,7 +20,6 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ !contains(github.event.head_commit.message || '', '[no ci]') && !startsWith(github.event.head_commit.message || '', 'doc') }}
     uses: ./.github/workflows/reusable-build.yml
     with:
       upload_distribution: false
