@@ -19,7 +19,7 @@
 
 package com.github.gumtreediff.matchers;
 
-import com.github.gumtreediff.actions.SimplifiedChawatheScriptGenerator;
+import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
@@ -29,23 +29,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestAutoMatcher {
-    private static int editScriptSize(MappingStore mappings) {
-        return new SimplifiedChawatheScriptGenerator().computeActions(mappings).size();
-    }
 
     @Test
-    public void testAutoMatcherKeepsTheShortestEditScript() {
+    public void testAutoMatcherKeepsTheLowestCost() {
         Pair<TreeContext, TreeContext> trees = TreeLoader.getGumtreePair();
         Tree src = trees.first.getRoot();
         Tree dst = trees.second.getRoot();
-        int shortest = Integer.MAX_VALUE;
+        double lowest = Double.MAX_VALUE;
         for (GumtreeProperties properties : AutoMatchers.propertiesForSimple()) {
             Matcher matcher = new CompositeMatchers.StableGumtree();
             matcher.configure(properties);
-            shortest = Math.min(shortest, editScriptSize(matcher.match(src, dst)));
+            lowest = Math.min(lowest, new PerceivedEditCost().of(matcher.match(src, dst)));
         }
         MappingStore mappings = new AutoMatchers.AutoGumtree().match(src, dst);
-        assertEquals(shortest, editScriptSize(mappings));
+        assertEquals(lowest, new PerceivedEditCost().of(mappings));
     }
 
     @Test

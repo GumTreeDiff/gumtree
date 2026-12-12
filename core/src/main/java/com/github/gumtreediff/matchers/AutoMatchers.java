@@ -20,7 +20,8 @@
 
 package com.github.gumtreediff.matchers;
 
-import com.github.gumtreediff.actions.SimplifiedChawatheScriptGenerator;
+import com.github.gumtreediff.actions.cost.EditCost;
+import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher;
 import com.github.gumtreediff.tree.Tree;
@@ -39,12 +40,17 @@ public class AutoMatchers {
     /** The values of {@code st_minprio} tried, in the order used to break ties. */
     private static final int[] MIN_PRIORITIES = {5, 4, 3, 2, 1};
 
-    /** The values of {@code bu_minsim} tried, in the order used to break ties. */
-    private static final double[] MIN_SIMILARITIES = {0.1, 0.3, 0.5, 0.7, 0.9};
+    /**
+     * The values of {@code bu_minsim} tried, in the order used to break ties. A threshold of 0 (match
+     * a node with its best candidate whatever their similarity) comes last: it only wins when it
+     * gives a strictly lower cost.
+     */
+    private static final double[] MIN_SIMILARITIES = {0.1, 0.2, 0.4, 0.6, 0.0};
 
     /**
      * Runs {@code gumtree-stable} with several values of {@code st_minprio} and
-     * {@code bu_minsim}, in parallel, and keeps the mappings giving the shortest edit script.
+     * {@code bu_minsim}, in parallel, and keeps the mappings of lowest
+     * {@link PerceivedEditCost perceived edit cost}.
      * On a tie, the first configuration of {@link #propertiesForSimple()} wins, so the result
      * does not depend on the thread scheduling.
      *
@@ -55,6 +61,9 @@ public class AutoMatchers {
      */
     @Register(id = "gumtree-auto", priority = Registry.Priority.HIGH)
     public static class AutoGumtree implements Matcher {
+            /** The cost the configurations are compared with. */
+        private static final EditCost COST = new PerceivedEditCost();
+
         /** The mappings of a configuration, and its rank in {@link #propertiesForSimple()}. */
         private record Candidate(MappingStore mappings, Set<Mapping> mappingSet, int rank) {}
 
@@ -91,8 +100,8 @@ public class AutoMatchers {
 
             return distinct.values().parallelStream()
                     .map(candidate -> Map.entry(candidate,
-                            new SimplifiedChawatheScriptGenerator().computeActions(candidate.mappings()).size()))
-                    .min(Comparator.<Map.Entry<Candidate, Integer>>comparingInt(Map.Entry::getValue)
+                            COST.of(candidate.mappings())))
+                    .min(Comparator.<Map.Entry<Candidate, Double>>comparingDouble(Map.Entry::getValue)
                             .thenComparingInt(entry -> entry.getKey().rank()))
                     .orElseThrow().getKey().mappings();
         }
