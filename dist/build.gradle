@@ -163,7 +163,7 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
          'com.github.gumtreediff.gen.javaparser.JavaParserGenerator',
          'com.github.gumtreediff.gen.jdt.JdtTreeGenerator',
          'com.github.gumtreediff.gen.json.JsonTreeGenerator',
-         'com.github.gumtreediff.gen.json.XmlTreeGenerator',
+         'com.github.gumtreediff.gen.xml.XmlTreeGenerator',
          'com.github.gumtreediff.gen.js.RhinoTreeGenerator',
          'com.github.gumtreediff.gen.srcml.SrcmlJavaTreeGenerator',
          'com.github.gumtreediff.gen.kotlin.KotlinPsiTreeGenerator',

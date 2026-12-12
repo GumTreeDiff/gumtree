@@ -17,7 +17,7 @@
  * Copyright 2023 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.gen.json;
+package com.github.gumtreediff.gen.xml;
 
 import com.github.gumtreediff.gen.Register;
 import com.github.gumtreediff.utils.Registry;
