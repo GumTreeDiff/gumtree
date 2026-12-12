@@ -60,9 +60,9 @@ public class GtCssVisitor implements ICSSVisitor {
         CSSSourceLocation l = a.getSourceLocation();
         int pos = lr.positionFor(l.getFirstTokenBeginLineNumber(), l.getFirstTokenBeginColumnNumber());
         int end = lr.positionFor(l.getLastTokenEndLineNumber(), l.getLastTokenEndColumnNumber());
-        int length = end - pos + 1;
-        t.setPos(pos + 1);
-        t.setLength(length);
+        // Line reader offsets are 0-based and the end column points to the last character.
+        t.setPos(pos);
+        t.setLength(end - pos + 1);
     }
 
     private Type symbol(ICSSSourceLocationAware a) {

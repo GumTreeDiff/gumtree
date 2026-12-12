@@ -44,6 +44,33 @@ public class TestCssTreeGenerator {
     }
 
     @Test
+    public void testPositions() throws Exception {
+        String input = "body {\n"
+                + "\tfont-family: Helvetica, sans-serif;\n"
+                + "}\n"
+                + "\n"
+                + "ul li {\n"
+                + "  color: black;\n"
+                + "}\n";
+        TreeContext ctx = new CssTreeGenerator().generateFrom().string(input);
+        Tree root = ctx.getRoot();
+        assertEquals(0, root.getPos());
+        Tree body = root.getChild(0);
+        assertEquals("body {\n\tfont-family: Helvetica, sans-serif;\n}", text(input, body));
+        assertEquals("body", text(input, body.getChild(0)));
+        assertEquals("font-family: Helvetica, sans-serif", text(input, body.getChild(1)));
+        assertEquals("Helvetica, sans-serif", text(input, body.getChild(1).getChild(0)));
+        Tree ul = root.getChild(1);
+        assertEquals("ul li", text(input, ul.getChild(0)));
+        assertEquals("color", text(input, ul.getChild(1)).substring(0, 5));
+        assertEquals("black", text(input, ul.getChild(1).getChild(0)));
+    }
+
+    private static String text(String input, Tree tree) {
+        return input.substring(tree.getPos(), tree.getEndPos());
+    }
+
+    @Test
     public void badSyntax() {
         String input = ".foo \"toto {\nfont-size: 11pt;\n}";
         assertThrows(SyntaxException.class, () -> new CssTreeGenerator().generateFrom().string(input));

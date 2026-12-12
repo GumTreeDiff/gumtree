@@ -8,6 +8,7 @@
 * Webdiff matcher and tree generator selection is available only on GumTree diff views
 * Add a Kotlin PSI-based tree generator alongside the Kotlin tree-sitter generator
 * Fix plugin discovery and restore the JSON generator in the CLI distribution
+* Fix the CSS generator's node positions, which were one character too far
 * Make DOT diff labels configurable and preserve their original content
 * Tree-sitter generators are 2–10× faster, label multi-line nodes with their source text, and compute correct offsets after non-ASCII characters and byte order marks
 * Webdiff's tree diff view (formerly the Monaco view) scrolls both sides together, aligned on unmoved code, highlights a selected moved or updated node with its counterpart, navigates changes with `n` / `p` (and `t` / `b` for top and bottom), marks only outermost changes in the scrollbar using the legend colors, and no longer shows node types on hover
