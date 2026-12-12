@@ -26,13 +26,16 @@ import com.github.gumtreediff.tree.Tree;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Matches bottom-up candidates using PQ-gram context and resolves competing
- * destination candidates globally at each matching round.
+ * destination candidates globally at each matching round. Once no round matches
+ * anything new, the children of the matched nodes get a last chance matching.
  */
 public class PqGramBottomUpMatcher extends SimpleBottomUpMatcher {
     private static final int ANCESTOR_CONTEXT = 2;
@@ -49,6 +52,7 @@ public class PqGramBottomUpMatcher extends SimpleBottomUpMatcher {
         while (matchRound(src, mappings)) {
             // Each round makes newly matched descendants available as anchors.
         }
+        lastChanceMatchMappedNodes(src, mappings);
         mappings.addMapping(src, dst);
         lastChanceMatch(mappings, src, dst);
         return mappings;
@@ -78,6 +82,25 @@ public class PqGramBottomUpMatcher extends SimpleBottomUpMatcher {
             }
         }
         return matched;
+    }
+
+    /**
+     * Gives the children of the nodes matched so far a last chance matching, in post-order,
+     * like the simple bottom-up matcher does. A node matched in an early round only had it then,
+     * before the later rounds matched other nodes around it.
+     */
+    private void lastChanceMatchMappedNodes(Tree src, MappingStore mappings) {
+        Set<Tree> fullyMappedSrcs = new HashSet<>();
+        Set<Tree> fullyMappedDsts = new HashSet<>();
+        for (Tree source : src.postOrder()) {
+            if (source.isRoot())
+                break;
+            Tree destination = mappings.getDstForSrc(source);
+            if (destination != null
+                    && hasUnmappedDescendants(source, mappings::isSrcMapped, fullyMappedSrcs)
+                    && hasUnmappedDescendants(destination, mappings::isDstMapped, fullyMappedDsts))
+                lastChanceMatch(mappings, source, destination);
+        }
     }
 
     private Candidate bestCandidate(Tree source, MappingStore mappings) {

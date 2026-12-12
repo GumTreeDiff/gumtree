@@ -242,7 +242,7 @@ public class SimpleBottomUpMatcher implements Matcher {
      * Tells whether a descendant of a tree is unmapped. Mappings are only added, so a subtree whose
      * descendants are all mapped stays so: it is remembered, and not visited again.
      */
-    private static boolean hasUnmappedDescendants(Tree tree, Predicate<Tree> isMapped, Set<Tree> fullyMapped) {
+    protected static boolean hasUnmappedDescendants(Tree tree, Predicate<Tree> isMapped, Set<Tree> fullyMapped) {
         for (Tree child : tree.getChildren()) {
             if (!isMapped.test(child))
                 return true;
