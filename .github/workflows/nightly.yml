@@ -3,7 +3,22 @@ name: Nightly GumTree
 on:
   schedule:
     - cron: '59 23 * * SUN'
+  # A manual run builds and pushes the Docker image; from main, it can also do the
+  # rest of the weekly run, as chosen in the run form (or with gh workflow run -f).
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Update the nightly release (nightly tag and GitHub release)'
+        type: boolean
+        default: true
+      snapshot:
+        description: 'Publish the Maven snapshot'
+        type: boolean
+        default: true
+      benchmarks:
+        description: 'Run the benchmarks (up to 15 minutes)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,7 +50,7 @@ jobs:
       contents: read
 
   benchmarks:
-    if: ${{ github.event_name == 'schedule' }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.benchmarks) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -60,7 +75,7 @@ jobs:
 
   publish-snapshot:
     needs: [ build, version ]
-    if: ${{ github.event_name == 'schedule' && contains(needs.version.outputs.version, 'SNAPSHOT') }}
+    if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.snapshot)) && contains(needs.version.outputs.version, 'SNAPSHOT') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: MavenCentral
@@ -81,7 +96,7 @@ jobs:
 
   nightly-release:
     needs: [ build, version, publish-snapshot ]
-    if: ${{ always() && github.event_name == 'schedule' && needs.build.result == 'success' && needs.version.result == 'success' && (needs.publish-snapshot.result == 'success' || needs.publish-snapshot.result == 'skipped') }}
+    if: ${{ always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release)) && needs.build.result == 'success' && needs.version.result == 'success' && (needs.publish-snapshot.result == 'success' || needs.publish-snapshot.result == 'skipped') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
