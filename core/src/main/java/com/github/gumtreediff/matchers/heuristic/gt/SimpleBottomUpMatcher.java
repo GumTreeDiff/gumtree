@@ -32,8 +32,16 @@ import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeUtils;
 import com.github.gumtreediff.tree.Type;
 import com.github.gumtreediff.utils.SequenceAlgorithms;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
+/**
+ * The bottom-up phase of {@code gumtree-simple}. In post-order, each unmapped inner source node is
+ * matched to its most similar destination candidate, and the children of matched nodes go through
+ * a last chance matching. Subclasses can change how the destination of a node is chosen with
+ * {@link #matchingDst(MappingStore, Tree)}.
+ */
 public class SimpleBottomUpMatcher implements Matcher {
     private static final double DEFAULT_SIM_THRESHOLD = Double.NaN;
 
@@ -58,27 +66,7 @@ public class SimpleBottomUpMatcher implements Matcher {
                 break;
             }
             else if (!(mappings.isSrcMapped(t) || t.isLeaf())) {
-                List<Tree> candidates = getDstCandidates(mappings, t);
-                Tree best = null;
-                var max = -1D;
-                var tSize = t.getMetrics().size - 1;
-
-                for (var candidate : candidates) {
-                    var threshold = Double.isNaN(simThreshold)
-                            ? 1D / (1D + Math.log(candidate.getMetrics().size - 1 + tSize))
-                            : simThreshold;
-                    // The similarity is at most the ratio of the descendant counts: skip a candidate that cannot win.
-                    var bound = (double) Math.min(candidate.getMetrics().size - 1, tSize)
-                            / Math.max(candidate.getMetrics().size - 1, tSize);
-                    if (bound <= max || bound < threshold)
-                        continue;
-                    var sim = SimilarityMetrics.chawatheSimilarity(t, candidate, mappings);
-                    if (sim > max && sim >= threshold) {
-                        max = sim;
-                        best = candidate;
-                    }
-                }
-
+                Tree best = matchingDst(mappings, t);
                 if (best != null) {
                     lastChanceMatch(mappings, t, best);
                     mappings.addMapping(t, best);
@@ -92,12 +80,67 @@ public class SimpleBottomUpMatcher implements Matcher {
         return mappings;
     }
 
-    protected List<Tree> getDstCandidates(MappingStore mappings, Tree src) {
-        List<Tree> seeds = new ArrayList<>();
-        for (Tree c : src.preOrder()) {
-            if (c == src)
+    /**
+     * The destination node to match an unmapped inner source node with, or null to leave it
+     * unmapped: here, its best destination candidate.
+     */
+    protected Tree matchingDst(MappingStore mappings, Tree src) {
+        return bestDstCandidate(mappings, src);
+    }
+
+    /** The destination candidate most similar to a source node, or null if none reaches the threshold. */
+    protected Tree bestDstCandidate(MappingStore mappings, Tree src) {
+        return bestCandidate(src, getDstCandidates(mappings, src),
+            candidate -> SimilarityMetrics.chawatheSimilarity(src, candidate, mappings));
+    }
+
+    /**
+     * The candidate of highest similarity with a node, at least the threshold, the first one on a
+     * tie, or null if there is none.
+     */
+    protected Tree bestCandidate(Tree tree, List<Tree> candidates, ToDoubleFunction<Tree> similarity) {
+        Tree best = null;
+        var max = -1D;
+        var treeSize = tree.getMetrics().size - 1;
+
+        for (var candidate : candidates) {
+            var candidateSize = candidate.getMetrics().size - 1;
+            var threshold = Double.isNaN(simThreshold)
+                    ? 1D / (1D + Math.log(candidateSize + treeSize))
+                    : simThreshold;
+            // The similarity is at most the ratio of the descendant counts: skip a candidate that cannot win.
+            var bound = (double) Math.min(candidateSize, treeSize) / Math.max(candidateSize, treeSize);
+            if (bound <= max || bound < threshold)
                 continue;
-            Tree m = mappings.getDstForSrc(c);
+            var sim = similarity.applyAsDouble(candidate);
+            if (sim > max && sim >= threshold) {
+                max = sim;
+                best = candidate;
+            }
+        }
+
+        return best;
+    }
+
+    protected List<Tree> getDstCandidates(MappingStore mappings, Tree src) {
+        return candidates(src, mappings::getDstForSrc, mappings::isDstMapped);
+    }
+
+    /**
+     * The candidates of a node in the other tree: the unmapped ancestors, of the node's type, of the
+     * nodes its descendants are mapped to, except the root.
+     *
+     * @param tree the node
+     * @param mapped the node of the other tree a node is mapped to, or null
+     * @param isMappedInOtherTree tells whether a node of the other tree is mapped
+     */
+    protected static List<Tree> candidates(Tree tree, Function<Tree, Tree> mapped,
+                                           Predicate<Tree> isMappedInOtherTree) {
+        List<Tree> seeds = new ArrayList<>();
+        for (Tree c : tree.preOrder()) {
+            if (c == tree)
+                continue;
+            Tree m = mapped.apply(c);
             if (m != null)
                 seeds.add(m);
         }
@@ -109,7 +152,7 @@ public class SimpleBottomUpMatcher implements Matcher {
                 if (visited.contains(parent))
                     break;
                 visited.add(parent);
-                if (parent.getType() == src.getType() && !mappings.isDstMapped(parent) && !parent.isRoot())
+                if (parent.getType() == tree.getType() && !isMappedInOtherTree.test(parent) && !parent.isRoot())
                     candidates.add(parent);
                 seed = parent;
             }
