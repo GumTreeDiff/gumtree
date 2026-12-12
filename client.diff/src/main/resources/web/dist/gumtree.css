@@ -20,11 +20,12 @@
 /*
  * Style shared by the webdiff pages. Classes:
  *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane (.pane-header, .editor)
- *   controls   .btn (.primary, .danger, .warning, .note inside), .btn-group,
+ *   controls   .btn (.primary, .danger, .disabled, .note inside), .btn-group,
  *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
- *   file list  .cards, .card (.deleted, .added), .count, .pair-hint, table.files, td.actions,
- *              .file-path (.dir, .name), .arrow, tr.draggable-file (.handle), tr.drag-over
+ *   file list  .cards, .card (.deleted, .added, .empty), .count, .empty-note, .pair-hint, table.files,
+ *              td.actions, a.file-link, .file-path (.dir, .name), .arrow, tr.draggable-file (.handle),
+ *              tr.drag-over
  *   edit script pre.edit-script inside a .pane, .scroll-area (element scrolled by t / b)
  * Colors and sizes are variables, with light and dark values: the theme follows
  * the system, unless the theme button forces it (data-theme on the root element).
@@ -52,7 +53,6 @@
 	--gt-danger: #dc3545;
 	--gt-danger-text: light-dark(#b02a37, #ea868f);
 	--gt-warning: #ffc107;
-	--gt-warning-hover: #ffca2c;
 	--gt-on-color: #ffffff;
 	--gt-radius: 0.375rem;
 	--gt-shadow: 0 0.5rem 1rem light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.6));
@@ -270,17 +270,6 @@ h1, h2 {
 	border-color: var(--gt-danger);
 }
 
-.btn.warning {
-	color: #000000;
-	background-color: var(--gt-warning);
-	border-color: var(--gt-warning);
-}
-
-.btn.warning:hover {
-	background-color: var(--gt-warning-hover);
-	border-color: var(--gt-warning-hover);
-}
-
 /* On / off switch: a button with role="switch", aria-checked and a .track drawing the knob. */
 .switch {
 	display: inline-flex;
@@ -476,7 +465,9 @@ dialog .actions .start {
 	margin-right: auto;
 }
 
-.btn:disabled {
+/* Disabled buttons, and links shown as a disabled button (span.btn.disabled). */
+.btn:disabled,
+.btn.disabled {
 	opacity: 0.5;
 	cursor: default;
 	pointer-events: none;
@@ -524,6 +515,27 @@ dialog .actions .start {
 	background-color: var(--gt-inserted);
 }
 
+/* Lines of a deleted or added file shown on its own in the text diff view. */
+.single-deleted {
+	background-color: color-mix(in srgb, var(--gt-deleted) 30%, transparent);
+}
+
+.single-added {
+	background-color: color-mix(in srgb, var(--gt-inserted) 30%, transparent);
+}
+
+/* Card without files: a muted heading and a note. */
+.card.empty > h2 {
+	color: var(--gt-text-muted);
+	background-color: var(--gt-surface);
+}
+
+.empty-note {
+	margin: 0;
+	padding: 0.5rem 1rem;
+	color: var(--gt-text-muted);
+}
+
 /* Number of files next to a card title. */
 .count {
 	display: inline-block;
@@ -552,12 +564,30 @@ table.files tr:nth-child(odd) td {
 	background-color: var(--gt-stripe);
 }
 
-table.files td.actions {
-	text-align: right;
+/* Long paths wrap after a folder (or anywhere if needed), so that the actions keep their place on the right. */
+table.files td {
+	overflow-wrap: break-word;
 }
 
-table.files .btn.warning {
-	margin-left: 0.5rem;
+table.files td.actions {
+	width: 1%;
+	text-align: right;
+	white-space: nowrap;
+}
+
+/* Unpair, before the views of a renamed file. */
+table.files td.actions > .btn:not(:last-child) {
+	margin-right: 0.5rem;
+}
+
+/* A file name opening its best view. */
+a.file-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+a.file-link:hover .name {
+	text-decoration: underline;
 }
 
 tr.draggable-file {

@@ -32,11 +32,17 @@ require(['vs/editor/editor.main'], function() {
         "diffEditorOverview.removedForeground": cssHexColor("deleted"),
         "diffEditorOverview.insertedForeground": cssHexColor("inserted"),
     }));
+    if (config.single)
+        showSingleFile(config.single);
+    else
+        showDiff();
+});
+
+// Text diff of the two files, side by side.
+function showDiff() {
     Promise.all([
-        fetch(config.left.url)
-            .then(result => result.text()),
-        fetch(config.right.url)
-            .then(result => result.text()),
+        fetch(config.left.url).then(result => result.text()),
+        fetch(config.right.url).then(result => result.text()),
         codeFontReady()
     ])
         .then(([left, right]) => {
@@ -63,4 +69,25 @@ require(['vs/editor/editor.main'], function() {
             	modified: modifiedModel
             });
         });
-});
+}
+
+// A deleted or added file (single.kind), every line tinted with the change color (gumtree.css).
+function showSingleFile(single) {
+    Promise.all([fetch(single.url).then(result => result.text()), codeFontReady()])
+        .then(([text]) => {
+            var model = monaco.editor.createModel(text, undefined, monaco.Uri.file("/" + single.kind + "/" + config.file));
+            var editor = monaco.editor.create(document.getElementById("container"), {
+                ...readOnlyCodeOptions(),
+                model: model,
+                // Like the diff views, without the overview of the code on the right.
+                minimap: { enabled: false },
+                ariaLabel: (single.kind === "deleted" ? "Deleted: " : "Added: ") + config.file,
+            });
+            editor.createDecorationsCollection([{
+                range: model.getFullModelRange(),
+                options: { isWholeLine: true, className: "single-" + single.kind },
+            }]);
+            followCodeFontInMonaco([editor]);
+            searchInMonacoFromAnywhere([editor]);
+        });
+}

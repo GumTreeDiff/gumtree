@@ -34,7 +34,9 @@ import spark.Spark;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -145,6 +147,26 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             return readFile(pair.second.getAbsolutePath(), Charset.defaultCharset());
         });
+        get("/view/:side", (request, response) -> {
+            String side = request.params(":side");
+            File file = deletedOrAddedFile(comparator, side, request.queryParams("path"));
+            if (file == null) {
+                response.status(404);
+                return "Unknown file.";
+            }
+            Path root = side.equals("deleted") ? comparator.getSrc() : comparator.getDst();
+            return Page.render(TextDiffView.buildSingle(file, displayPath(root, file), side,
+                    "/file/" + side + "?path=" + URLEncoder.encode(request.queryParams("path"),
+                            StandardCharsets.UTF_8)));
+        });
+        get("/file/:side", (request, response) -> {
+            File file = deletedOrAddedFile(comparator, request.params(":side"), request.queryParams("path"));
+            if (file == null) {
+                response.status(404);
+                return "Unknown file.";
+            }
+            return readFile(file.getAbsolutePath(), Charset.defaultCharset());
+        });
         post("/pair-files", (request, response) -> {
             String srcPath = request.queryParams("src");
             String dstPath = request.queryParams("dst");
@@ -192,6 +214,24 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
     }
 
     /** Path of a compared file relative to its compared folder, or its name when files are compared directly. */
+    /**
+     * The deleted (side "deleted") or added (side "added") file at the given path, relative to
+     * its folder, or null if there is none: only the files of these lists can be read.
+     */
+    private static File deletedOrAddedFile(DirectoryComparator comparator, String side, String relPath) {
+        if (relPath == null)
+            return null;
+        if (side.equals("deleted")) {
+            File file = new File(comparator.getSrc().toFile(), relPath);
+            return comparator.getDeletedFiles().contains(file) ? file : null;
+        }
+        if (side.equals("added")) {
+            File file = new File(comparator.getDst().toFile(), relPath);
+            return comparator.getAddedFiles().contains(file) ? file : null;
+        }
+        return null;
+    }
+
     private static String displayPath(Path root, File file) {
         String path = root.toAbsolutePath().relativize(file.toPath().toAbsolutePath()).toString();
         return path.isEmpty() ? file.getName() : path;

@@ -19,6 +19,7 @@
 
 package com.github.gumtreediff.client.diff.webdiff;
 
+import j2html.tags.DomContent;
 import j2html.tags.specialized.HtmlTag;
 
 import java.io.File;
@@ -29,21 +30,33 @@ public class TextDiffView {
 
     /** srcPath and dstPath are the paths of the files shown to the user. */
     public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, int id) {
+        return build(Page.paneHeader(srcPath, dstPath, srcFile, dstFile), srcFile.getName(),
+                "left: { url: \"/left/" + id + "\" }, right: { url: \"/right/" + id + "\" }");
+    }
+
+    /** A deleted (side "deleted") or added (side "added") file, read from url, tinted with its change color. */
+    public static HtmlTag buildSingle(File file, String path, String side, String url) {
+        String label = side.equals("deleted") ? "Deleted" : "Added";
+        return build(Page.paneHeader(label, path, file), file.getName(),
+                "single: { kind: \"" + jsString(side) + "\", url: \"" + jsString(url) + "\" }");
+    }
+
+    /** sources is the rest of the page's config object: the urls of the files to show. */
+    private static HtmlTag build(DomContent header, String fileName, String sources) {
         return html(
             Page.head(),
             body(
                 div(
-                    Page.toolbar(Page.settings(true), Page.theme(), Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.LIST, Page.QUIT), Page.navigation(true)),
+                    Page.toolbar(Page.settings(true), Page.theme(),
+                            Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.LIST, Page.QUIT), Page.navigation(true)),
                     div(
                         div(
-                            Page.paneHeader(srcPath, dstPath, srcFile, dstFile),
+                            header,
                             div().withId("container").withClass("editor")
                         ).withClass("pane")
                     ).withClass("panes")
                 ).withClasses("page", "fill"),
-                script("config = { file: \"" + jsString(srcFile.getName()) + "\", left: " + getLeftJsConfig(id)
-                        + ", right: " + getRightJsConfig(id)
-                        + "};"),
+                script("config = { file: \"" + jsString(fileName) + "\", " + sources + " };"),
                 script().withSrc("/monaco/min/vs/loader.js"),
                 script().withSrc("/dist/text-diff.js")
             )
@@ -52,21 +65,5 @@ public class TextDiffView {
 
     private static String jsString(String s) {
         return s.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
-
-    private static String getLeftJsConfig(int id) {
-        StringBuilder b = new StringBuilder();
-        b.append("{");
-        b.append("url:").append("\"/left/" + id + "\"").append(",");
-        b.append("}");
-        return b.toString();
-    }
-
-    private static String getRightJsConfig(int id) {
-        StringBuilder b = new StringBuilder();
-        b.append("{");
-        b.append("url:").append("\"/right/" + id + "\"").append(",");
-        b.append("}");
-        return b.toString();
     }
 }

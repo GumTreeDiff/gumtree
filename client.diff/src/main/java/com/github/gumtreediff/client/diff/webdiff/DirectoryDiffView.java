@@ -27,11 +27,15 @@ import com.github.gumtreediff.io.DirectoryComparator;
 import j2html.tags.DomContent;
 import j2html.tags.Tag;
 import j2html.tags.specialized.HtmlTag;
+import j2html.utils.EscapeUtil;
 
 import java.io.File;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static j2html.TagCreator.*;
 
@@ -45,28 +49,26 @@ public class DirectoryDiffView {
                     Page.toolbar(Page.theme(), Page.help(Page.TOP, Page.BOTTOM, Page.QUIT), Page.navigation(false)),
                     div(
                         card("Modified files", comparator.getModifiedFiles().size(), null,
-                            iff(comparator.getModifiedFiles().size() > 0,
-                                ModifiedFiles.build(comparator.getModifiedFiles(), comparator))),
+                            ModifiedFiles.build(comparator.getModifiedFiles(), comparator)),
                         iff(!comparator.getDeletedFiles().isEmpty() && !comparator.getAddedFiles().isEmpty(),
                             p(text("Renamed or moved files? Drag a deleted file onto an added one, "
                                     + "or the other way around, to compare them."))
                                     .withClass("pair-hint")),
                         card("Deleted files", comparator.getDeletedFiles().size(), "deleted",
-                            iff(comparator.getDeletedFiles().size() > 0,
-                                draggableFiles(comparator.getDeletedFiles(), comparator.getSrc(), "deleted"))),
+                            draggableFiles(comparator.getDeletedFiles(), comparator.getSrc(), "deleted")),
                         card("Added files", comparator.getAddedFiles().size(), "added",
-                            iff(comparator.getAddedFiles().size() > 0,
-                                draggableFiles(comparator.getAddedFiles(), comparator.getDst(), "added")))
+                            draggableFiles(comparator.getAddedFiles(), comparator.getDst(), "added"))
                     ).withClass("cards")
                 ).withClasses("page", "narrow")
             )).withLang("en");
     }
 
-    private static Tag card(String title, int count, String kind, DomContent content) {
+    /** A card listing files, with a muted heading and a short note instead of the list when there are none. */
+    private static Tag card(String title, int count, String kind, DomContent files) {
         return section(
             h2(text(title + " "), span(String.valueOf(count)).withClass("count")),
-            content
-        ).withClass(kind == null ? "card" : "card " + kind);
+            count > 0 ? files : p("No " + title.toLowerCase()).withClass("empty-note")
+        ).withClasses("card", kind, iff(count == 0, "empty"));
     }
 
     private static class ModifiedFiles {
@@ -80,35 +82,56 @@ public class DirectoryDiffView {
                         String dstRelPath = comparator.getDst().toAbsolutePath()
                                 .relativize(file.second.toPath().toAbsolutePath()).toString();
                         boolean isRenamed = !srcRelPath.equals(dstRelPath);
+                        boolean hasTree = TreeGenerators.getInstance().hasGeneratorForFile(file.first.getAbsolutePath());
+                        // The file name opens the best view available.
+                        String best = (hasTree ? "/tree-diff/" : "/text-diff/") + id;
                         return tr(
                             td(
-                                isRenamed
+                                a(isRenamed
                                     ? join(path(srcRelPath), span(" → ").withClass("arrow"), path(dstRelPath))
                                     : path(srcRelPath)
+                                ).withHref(best).withClass("file-link")
                             ),
                             td(
-                                div(
-                                    iff(TreeGenerators.getInstance().hasGeneratorForFile(file.first.getAbsolutePath()),
-                                            a("Tree diff").withHref("/tree-diff/" + id).withClasses("btn", "primary")),
-                                    a("Text diff").withHref("/text-diff/" + id).withClass("btn"),
-                                    a("Edit script").withHref("/edit-script/" + id).withClass("btn")
-                                ).withClass("btn-group"),
                                 iff(isRenamed,
-                                    button("unpair").withType("button").withClasses("btn", "warning")
-                                            .attr("onclick", "unpairFiles(" + id + ")"))
+                                    button("Unpair").withType("button").withClass("btn")
+                                            .withTitle("Show them as a deleted and an added file again")
+                                            .attr("onclick", "unpairFiles(" + id + ")")),
+                                div(
+                                    treeView("Tree diff", "/tree-diff/" + id, hasTree, true),
+                                    a("Text diff").withHref("/text-diff/" + id).withClass("btn"),
+                                    treeView("Edit script", "/edit-script/" + id, hasTree, false)
+                                ).withClass("btn-group")
                             ).withClass("actions")
                         );
                     })
                 )
             ).withClass("files");
         }
+
+        /**
+         * Link to a view computed from the trees of the files, or the same button disabled
+         * when no tree generator handles them, so that the button groups stay aligned.
+         */
+        private static DomContent treeView(String label, String href, boolean hasTree, boolean primary) {
+            if (hasTree)
+                return a(label).withHref(href).withClasses("btn", iff(primary, "primary"));
+            return span(label).withClasses("btn", "disabled").attr("aria-disabled", "true")
+                    .withTitle("No tree generator handles this type of file");
+        }
     }
 
-    /** A relative path, its folder dimmed so that the file names stand out. */
+    /**
+     * A relative path, its folder dimmed so that the file names stand out. Long paths
+     * may wrap after each separator.
+     */
     private static DomContent path(String relPath) {
         int slash = relPath.lastIndexOf(File.separatorChar);
+        String[] folders = relPath.substring(0, slash + 1).split("(?<=" + Pattern.quote(File.separator) + ")");
         return span(
-            iff(slash >= 0, span(relPath.substring(0, slash + 1)).withClass("dir")),
+            // Each folder followed by a line break opportunity (join would add spaces between them).
+            iff(slash >= 0, span(each(List.of(folders), folder -> rawHtml(EscapeUtil.escape(folder) + "<wbr>")))
+                    .withClass("dir")),
             span(relPath.substring(slash + 1)).withClass("name")
         ).withClass("file-path");
     }
@@ -120,7 +143,11 @@ public class DirectoryDiffView {
                 each(files, file -> {
                     String relPath = root.relativize(file.toPath()).toString();
                     return tr(
-                        td(span("⠿").withClass("handle").attr("aria-hidden", "true"), path(relPath))
+                        td(span("⠿").withClass("handle").attr("aria-hidden", "true"), path(relPath)),
+                        td(
+                            a("View").withHref("/view/" + side + "?path=" + URLEncoder.encode(relPath,
+                                    StandardCharsets.UTF_8)).withClass("btn").attr("draggable", "false")
+                        ).withClass("actions")
                     ).attr("draggable", "true")
                      .attr("data-path", relPath)
                      .attr("data-side", side)
