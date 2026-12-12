@@ -14,6 +14,7 @@
 * **Breaking:** Remove the `gen.antlr3` module and its `antlr3-conv` build convention: ANTLR 3 is no longer maintained and no generator used it
 * **Breaking:** `XmlTreeGenerator` moves from the `com.github.gumtreediff.gen.json` package to `com.github.gumtreediff.gen.xml`, so that the `gen.xml` and `gen.json` jars no longer share a package
 * The JSON generator (`gen.json`) is published to Maven Central like the other generators
+* The Kotlin PSI generator (`kotlin-psi`) is the default for `.kt` files by priority: the tree-sitter one (`kotlin-treesitter-ng`) drops to high priority instead of tying with it
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code
