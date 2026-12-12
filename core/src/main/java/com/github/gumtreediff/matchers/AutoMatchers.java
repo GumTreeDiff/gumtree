@@ -32,29 +32,14 @@ import java.util.List;
 
 public class AutoMatchers {
 
-    @Register(id = "gumtree-simple-auto-st", priority = Registry.Priority.HIGH)
-    public static class SimpleGumtreeAuto implements Matcher {
-        @Override
-        public MappingStore match(Tree src, Tree dst, MappingStore mappings) {
-            MappingStore bestMappings = null;
-            int bestSize = Integer.MAX_VALUE;
-            for (GumtreeProperties prop: propertiesForSimple()) {
-                Matcher matcher = new CompositeMatchers.SimpleGumtreeStable();
-                matcher.configure(prop);
-                mappings = matcher.match(src, dst);
-                EditScriptGenerator editScriptGenerator = new SimplifiedChawatheScriptGenerator();
-                EditScript s = editScriptGenerator.computeActions(mappings);
-                if (s.size() < bestSize) {
-                    bestSize = s.size();
-                    bestMappings = mappings;
-                }
-            }
-            return bestMappings;
-        }
-    }
-
+    /**
+     * Runs {@code gumtree-simple-stable} with several values of {@code st_minprio} and
+     * {@code bu_minsim}, in parallel, and keeps the mappings giving the shortest edit script.
+     * On a tie, the first configuration of {@link #propertiesForSimple()} wins, so the result
+     * does not depend on the thread scheduling.
+     */
     @Register(id = "gumtree-simple-auto", priority = Registry.Priority.HIGH)
-    public static class SimpleGumtreeAutoMt implements Matcher {
+    public static class SimpleGumtreeAuto implements Matcher {
         @Override
         public MappingStore match(Tree src, Tree dst, MappingStore mappings) {
             return propertiesForSimple().parallelStream().map(props -> {
@@ -68,7 +53,7 @@ public class AutoMatchers {
         }
     }
 
-    private static List<GumtreeProperties> propertiesForSimple() {
+    static List<GumtreeProperties> propertiesForSimple() {
         ArrayList<GumtreeProperties> properties = new ArrayList<>();
         for (double minSim = 0.1; minSim <= 0.9; minSim += 0.2) {
             for (int minPrio = 5; minPrio >= 1; minPrio -= 1) {

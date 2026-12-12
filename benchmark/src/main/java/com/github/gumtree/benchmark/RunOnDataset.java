@@ -162,8 +162,6 @@ public class RunOnDataset {
         presets.put("simple", () -> new MatcherConfig("simple",
                 CompositeMatchers.SimpleGumtree::new, mediumMinSim()));
         presets.put("auto", () -> new MatcherConfig("auto",
-                AutoMatchers.SimpleGumtreeAutoMt::new, new GumtreeProperties()));
-        presets.put("auto-st", () -> new MatcherConfig("auto-st",
                 AutoMatchers.SimpleGumtreeAuto::new, new GumtreeProperties()));
         presets.put("hybrid", () -> new MatcherConfig("hybrid",
                 CompositeMatchers.HybridGumtree::new, mediumBuMinsize()));

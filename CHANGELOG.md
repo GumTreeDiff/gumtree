@@ -16,6 +16,7 @@
 * The JSON generator (`gen.json`) is published to Maven Central like the other generators
 * The Kotlin PSI generator (`kotlin-psi`) is the default for `.kt` files by priority: the tree-sitter one (`kotlin-treesitter-ng`) drops to high priority instead of tying with it
 * **Breaking:** Remove the `longestCommonSequence`, `change-distiller-theta` and `gumtree-simple-id-theta` matchers, along with the `LcsMatcher` and `ChangeDistillerParallelLeavesMatcher` classes. The MTDiff baselines `theta` and `gumtree-classic-theta` remain
+* **Breaking:** Remove the `gumtree-simple-auto-st` matcher, the single-threaded copy of `gumtree-simple-auto`, which gives the same mappings. `AutoMatchers.SimpleGumtreeAuto` is now the `gumtree-simple-auto` matcher and `SimpleGumtreeAutoMt` is removed
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code
