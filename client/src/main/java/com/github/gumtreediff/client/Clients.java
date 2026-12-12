@@ -22,6 +22,9 @@ package com.github.gumtreediff.client;
 
 import com.github.gumtreediff.utils.Registry;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Clients extends Registry<String, Client, Register> {
     private static Clients registry;
 
@@ -40,32 +43,62 @@ public class Clients extends Registry<String, Client, Register> {
         installAnnotatedSubclasses(Client.class, Register.class);
     }
 
-    protected String getName(Register annotation, Class<? extends Client> clazz) {
-        String name = annotation.name();
-        if (Register.no_value.equals(name))
-            name = clazz.getSimpleName().toLowerCase();
-        return name;
+    /**
+     * Returns the clients, in the order of their priority.
+     *
+     * @return the client entries
+     */
+    public List<ClientEntry> getClientEntries() {
+        List<ClientEntry> clients = new ArrayList<>();
+        for (Entry entry : getEntries())
+            clients.add((ClientEntry) entry);
+        return clients;
     }
 
     @Override
     protected Entry newEntry(Class<? extends Client> clazz, Register annotation) {
         String name = annotation.name().equals(Register.no_value)
                 ? clazz.getSimpleName() : annotation.name();
-        return new Entry(name.toLowerCase(), clazz, defaultFactory(clazz, String[].class),  annotation.priority()) {
-            @Override
-            protected boolean handle(String key) {
-                return id.equalsIgnoreCase(key);
-            }
+        return new ClientEntry(name.toLowerCase(), clazz, annotation);
+    }
 
-            final String description;
-            {
-                description = annotation.description();
-            }
+    /**
+     * A registered client: its command name, description and how to create it.
+     */
+    public class ClientEntry extends Entry {
+        /** The description of the client, shown in the help. */
+        public final String description;
+        private final Factory<? extends Client> clientFactory;
 
-            @Override
-            public String toString() {
-                return String.format("%s: %s", id, description);
-            }
-        };
+        ClientEntry(String id, Class<? extends Client> clazz, Register annotation) {
+            this(id, clazz, annotation, defaultFactory(clazz));
+        }
+
+        private ClientEntry(String id, Class<? extends Client> clazz, Register annotation,
+                            Factory<? extends Client> factory) {
+            super(id, clazz, factory, annotation.priority());
+            this.description = annotation.description();
+            this.clientFactory = factory;
+        }
+
+        /**
+         * Creates a new instance of the client, whose options are not parsed yet.
+         *
+         * @return the new client
+         * @throws ReflectiveOperationException if the client cannot be instantiated
+         */
+        public Client newClient() throws ReflectiveOperationException {
+            return clientFactory.newInstance(new Object[0]);
+        }
+
+        @Override
+        protected boolean handle(String key) {
+            return id.equalsIgnoreCase(key);
+        }
+
+        @Override
+        public String toString() {
+            return String.format("%s: %s", id, description);
+        }
     }
 }

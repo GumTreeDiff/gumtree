@@ -193,8 +193,7 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
          'com.github.gumtreediff.client.diff.dotdiff.DotDiff',
          'com.github.gumtreediff.client.diff.HtmlDiff',
          'com.github.gumtreediff.client.diff.TextDiff',
-         'com.github.gumtreediff.client.diff.AnnotatedXmlDiff',
-         'com.github.gumtreediff.client.diff.ClusterDiff'].each { clazz ->
+         'com.github.gumtreediff.client.diff.AnnotatedXmlDiff'].each { clazz ->
             if (!clientIndex.contains(clazz))
                 throw new GradleException("Client index is missing '${clazz}'.")
         }

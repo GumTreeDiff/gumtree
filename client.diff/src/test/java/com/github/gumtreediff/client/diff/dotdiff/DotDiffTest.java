@@ -19,27 +19,11 @@
 
 package com.github.gumtreediff.client.diff.dotdiff;
 
-import com.github.gumtreediff.client.Option;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DotDiffTest {
-    @Test
-    void acceptsConfiguredMaximumLabelLength() {
-        DotDiff.DotDiffOptions options = new DotDiff.DotDiffOptions();
-        Option.processCommandLine(new String[]{"--max-label-length", "0"}, options);
-        assertEquals(0, options.maxLabelLength);
-    }
-
-    @Test
-    void rejectsNegativeMaximumLabelLength() {
-        DotDiff.DotDiffOptions options = new DotDiff.DotDiffOptions();
-        assertThrows(Option.OptionException.class,
-                () -> Option.processCommandLine(new String[]{"--max-label-length", "-1"}, options));
-    }
-
     @Test
     void preservesAndEscapesFullLabelWhenTruncationIsDisabled() {
         assertEquals("Type: \\\"value\\\" \\\\path\\nnext",

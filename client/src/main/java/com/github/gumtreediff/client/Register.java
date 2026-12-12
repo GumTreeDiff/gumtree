@@ -36,15 +36,5 @@ public @interface Register {
     String description() default "";
     int priority() default Registry.Priority.MEDIUM;
 
-    // FIXME currently unused, will be useful only for help purpose
-    Class<? extends Option.Context> options() default NoOption.class;
-
     String no_value = "";
-
-    class NoOption implements Option.Context {
-        @Override
-        public Option[] values() {
-            return new Option[]{};
-        }
-    }
 }

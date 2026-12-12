@@ -13,4 +13,6 @@ dependencies {
 	implementation 'it.unimi.dsi:fastutil:8.5.19'
 	implementation 'com.fifesoft:rsyntaxtextarea:4.0.2'
 	implementation 'com.j2html:j2html:1.6.0'
+	// A small generator, to run the commands in the tests.
+	testImplementation project(':gen.json')
 }

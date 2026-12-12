@@ -21,120 +21,90 @@
 package com.github.gumtreediff.client.diff;
 
 import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.client.Option;
 import com.github.gumtreediff.client.Client;
 import com.github.gumtreediff.gen.TreeGenerators;
 import com.github.gumtreediff.matchers.ConfigurationOptions;
 import com.github.gumtreediff.matchers.GumtreeProperties;
 import com.github.gumtreediff.matchers.Matchers;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
 
 import java.io.IOException;
-import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
-public abstract class AbstractDiffClient<O extends AbstractDiffClient.DiffOptions> extends Client {
-    protected final O opts;
-    public static final String SYNTAX = "Syntax: [options] srcFile dstFile";
+/**
+ * A client computing the diff between a source and a destination, with the options common to
+ * all the diff clients.
+ */
+public abstract class AbstractDiffClient extends Client {
+    @Option(names = "-m", paramLabel = "<matcher>",
+            description = "Id of the matcher to use (see 'gumtree list matchers').")
+    protected String matcherId;
 
-    public static class DiffOptions implements Option.Context {
-        public String matcherId;
-        public String treeGeneratorId;
-        public String srcPath;
-        public String dstPath;
-        public GumtreeProperties properties = new GumtreeProperties();
-        public String command = null;
+    @Option(names = "-g", paramLabel = "<generator>",
+            description = "Id of the tree generator to use (see 'gumtree list generators').")
+    protected String treeGeneratorId;
 
-        @Override
-        public Option[] values() {
-            return new Option[] {
-                    new Option("-m", "Id of the matcher to use.", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            matcherId = args[0];
-                        }
-                    },
-                    new Option("-g", "Id of the tree generator to use.", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            treeGeneratorId = args[0];
-                        }
-                    },
-                    new Option("-x", "Id of the tree generator to use (of the form COMMAND $FILE).", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            command = args[0];
-                        }
-                    },
-                    new Option("-M", "Add a matcher property (-M property value). Available: "
-                            + Arrays.toString(ConfigurationOptions.values()) + ".", 2) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            properties.put(ConfigurationOptions.valueOf(args[0]), args[1]);
-                        }
-                    },
-                    new Option.Help(this) {
-                        @Override
-                        public void process(String name, String[] args) {
-                            System.out.println(SYNTAX);
-                            super.process(name, args);
-                        }
-                    }
-            };
-        }
+    @Option(names = "-x", paramLabel = "<command>",
+            description = "Command producing the trees, of the form COMMAND $FILE.")
+    protected String command;
 
-        void dump(PrintStream out) {
-            out.printf("Active path: %s\n", System.getProperty("user.dir"));
-            out.printf("Diffed paths: %s %s\n", srcPath, dstPath);
-            out.printf("Tree generator id: %s\n", treeGeneratorId);
-            out.printf("Matcher id: %s\n", matcherId);
-            out.printf("Properties: %s\n", properties.toString());
-        }
+    @Option(names = "-M", arity = "2", paramLabel = "<property> <value>", hideParamSyntax = true,
+            description = "Set a matcher property (repeatable, see 'gumtree list properties').")
+    private List<String> matcherProperties = new ArrayList<>();
+
+    @Parameters(index = "0", paramLabel = "<src>", description = "The source file or directory.")
+    protected String srcPath;
+
+    @Parameters(index = "1", paramLabel = "<dst>", description = "The destination file or directory.")
+    protected String dstPath;
+
+    /** The matcher properties set with {@code -M}. */
+    protected final GumtreeProperties properties = new GumtreeProperties();
+
+    @Override
+    protected void validate() {
+        for (int i = 0; i + 1 < matcherProperties.size(); i += 2)
+            properties.put(configurationOption(matcherProperties.get(i)), matcherProperties.get(i + 1));
+
+        if (matcherId != null && Matchers.getInstance().findById(matcherId) == null)
+            throw usageError("Unknown matcher '%s' (see 'gumtree list matchers').", matcherId);
+
+        if (treeGeneratorId != null && TreeGenerators.getInstance().findById(treeGeneratorId) == null)
+            throw usageError("Unknown tree generator '%s' (see 'gumtree list generators').", treeGeneratorId);
+
+        if (!Files.exists(Paths.get(srcPath)))
+            throw usageError("No such file or directory: %s", srcPath);
+
+        if (!Files.exists(Paths.get(dstPath)))
+            throw usageError("No such file or directory: %s", dstPath);
     }
 
-    protected abstract O newOptions();
-
-    public AbstractDiffClient(String[] args) {
-        super(args);
-        opts = newOptions();
-        args = Option.processCommandLine(args, opts);
-
-        if (args.length < 2)
-            throw new Option.OptionException("Two arguments are required. " + SYNTAX, opts);
-
-        opts.srcPath = args[0];
-        opts.dstPath = args[1];
-
-        if (Option.Verbose.verbose) {
-            opts.dump(System.out);
+    private ConfigurationOptions configurationOption(String name) {
+        try {
+            return ConfigurationOptions.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            throw usageError("Unknown matcher property '%s', expected one of %s.",
+                    name, Arrays.toString(ConfigurationOptions.values()));
         }
-
-        if (opts.matcherId != null && Matchers.getInstance().findById(opts.matcherId) == null)
-            throw new Option.OptionException("Error loading matcher: " + opts.matcherId);
-
-        if (opts.treeGeneratorId != null && TreeGenerators.getInstance().findById(opts.treeGeneratorId) == null)
-            throw new Option.OptionException("Error loading tree generator: " + opts.treeGeneratorId);
-
-        if (!Files.exists(Paths.get(opts.srcPath)))
-            throw new Option.OptionException("Error loading file or folder: " + opts.srcPath);
-
-        if (!Files.exists(Paths.get(opts.dstPath)))
-            throw new Option.OptionException("Error loading file or folder: " + opts.dstPath);
     }
 
     public Diff getDiff() throws IOException {
-        return getDiff(opts.srcPath, opts.dstPath);
+        return getDiff(srcPath, dstPath);
     }
 
     public Diff getDiff(String src, String dst) throws IOException {
-        return getDiff(src, dst, opts.matcherId);
+        return getDiff(src, dst, matcherId);
     }
 
     protected Diff getDiff(String src, String dst, String matcherId) throws IOException {
-        if (opts.command == null)
-            return Diff.compute(src, dst, opts.treeGeneratorId, matcherId, opts.properties);
+        if (command == null)
+            return Diff.compute(src, dst, treeGeneratorId, matcherId, properties);
         else
-            return Diff.computeWithCommand(src, dst, opts.command, matcherId, opts.properties);
+            return Diff.computeWithCommand(src, dst, command, matcherId, properties);
     }
 }

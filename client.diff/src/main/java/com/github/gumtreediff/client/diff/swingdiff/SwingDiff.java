@@ -27,26 +27,16 @@ import javax.swing.*;
 
 import java.io.IOException;
 
-@Register(description = "A swing diff client", options = AbstractDiffClient.DiffOptions.class)
-public final class SwingDiff extends AbstractDiffClient<AbstractDiffClient.DiffOptions> {
-
-    public SwingDiff(String[] args) {
-        super(args);
-    }
-
+@Register(description = "A swing diff client")
+public final class SwingDiff extends AbstractDiffClient {
     @Override
     public void run() throws IOException {
         javax.swing.SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("GumTree");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.add(new DirectoryPanel(opts.srcPath, opts.dstPath, this));
+            frame.add(new DirectoryPanel(srcPath, dstPath, this));
             frame.pack();
             frame.setVisible(true);
         });
-    }
-
-    @Override
-    protected DiffOptions newOptions() {
-        return new DiffOptions();
     }
 }

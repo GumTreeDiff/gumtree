@@ -21,7 +21,6 @@
 package com.github.gumtreediff.client.diff.webdiff;
 
 import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.client.Option;
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.client.diff.AbstractDiffClient;
 import com.github.gumtreediff.gen.TreeGenerators;
@@ -31,6 +30,7 @@ import com.github.gumtreediff.utils.Pair;
 import com.github.gumtreediff.matchers.Matchers;
 
 import j2html.tags.DomContent;
+import picocli.CommandLine.Option;
 import spark.Spark;
 
 import java.io.File;
@@ -45,82 +45,53 @@ import java.util.regex.Pattern;
 
 import static spark.Spark.*;
 
-@Register(description = "Web diff client", options = WebDiff.WebDiffOptions.class, priority = Registry.Priority.HIGH)
-public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
+@Register(description = "Web diff client", priority = Registry.Priority.HIGH)
+public class WebDiff extends AbstractDiffClient {
+    public static final int DEFAULT_PORT = 4567;
+    public static final int DEFAULT_RENAME_THRESHOLD = 50;
     private static final Pattern SETTINGS_RETURN_PATH =
             Pattern.compile("^/(tree-diff/\\d+|edit-script/\\d+)$");
 
     private volatile String selectedMatcherId;
     private volatile String selectedGeneratorId;
 
-    public WebDiff(String[] args) {
-        super(args);
-        selectedMatcherId = opts.matcherId;
-        selectedGeneratorId = opts.command == null ? opts.treeGeneratorId : null;
-    }
+    @Option(names = "--port", paramLabel = "<port>", description = "Server port (default: ${DEFAULT-VALUE}).")
+    int port = DEFAULT_PORT;
 
-    public static class WebDiffOptions extends AbstractDiffClient.DiffOptions {
-        public static final int DEFAULT_PORT = 4567;
-        public static final int DEFAULT_RENAME_THRESHOLD = 50;
-        public int port = DEFAULT_PORT;
-        /** Minimum similarity, in percents, of the renamed files paired automatically; -1 disables it. */
-        public int renameThreshold = DEFAULT_RENAME_THRESHOLD;
+    @Option(names = "--no-renames", description = "Do not pair moved or renamed files automatically.")
+    boolean noRenames;
 
-        @Override
-        public Option[] values() {
-            return Option.Context.addValue(super.values(),
-                    new Option("--port", String.format("Set server port (default to %d).", DEFAULT_PORT), 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            int p = Integer.parseInt(args[0]);
-                            if (p > 0)
-                                port = p;
-                            else
-                                System.err.printf("Invalid port number (%s), using %d.\n", args[0], port);
-                        }
-                    },
-                    new Option("--no-renames", "Do not pair moved or renamed files automatically.", 0) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            renameThreshold = -1;
-                        }
-                    },
-                    new Option("--rename-threshold", String.format("Minimum similarity, in percents, of the "
-                            + "edited files paired as renamed (default to %d).", DEFAULT_RENAME_THRESHOLD), 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            int threshold = Integer.parseInt(args[0]);
-                            if (threshold >= 1 && threshold <= 100)
-                                renameThreshold = threshold;
-                            else
-                                System.err.printf("Invalid rename threshold (%s), using %d.\n", args[0],
-                                        renameThreshold);
-                        }
-                    }
-            );
-        }
-    }
+    @Option(names = "--rename-threshold", paramLabel = "<percent>", description = "Minimum similarity, in "
+            + "percents, of the edited files paired as renamed (default: ${DEFAULT-VALUE}).")
+    int renameThreshold = DEFAULT_RENAME_THRESHOLD;
 
     @Override
-    protected WebDiffOptions newOptions() {
-        return new WebDiffOptions();
+    protected void validate() {
+        super.validate();
+        if (port < 1 || port > 65535)
+            throw usageError("Invalid port number: %d.", port);
+        if (renameThreshold < 1 || renameThreshold > 100)
+            throw usageError("Invalid rename threshold: %d, expected a percentage between 1 and 100.",
+                    renameThreshold);
     }
 
     @Override
     public void run() {
-        DirectoryComparator comparator = new DirectoryComparator(opts.srcPath, opts.dstPath);
+        selectedMatcherId = matcherId;
+        selectedGeneratorId = command == null ? treeGeneratorId : null;
+        DirectoryComparator comparator = new DirectoryComparator(srcPath, dstPath);
         comparator.compare();
-        if (opts.renameThreshold > 0) {
+        if (!noRenames) {
             try {
-                comparator.detectRenames(opts.renameThreshold);
+                comparator.detectRenames(renameThreshold);
             }
             catch (IOException e) {
                 System.err.println("Could not detect renamed files: " + e.getMessage());
             }
         }
-        configureSpark(comparator, opts.port);
+        configureSpark(comparator, port);
         Spark.awaitInitialization();
-        System.out.println(String.format("Starting server: %s:%d.", "http://127.0.0.1", opts.port));
+        System.out.println(String.format("Starting server: %s:%d.", "http://127.0.0.1", port));
     }
 
     public void configureSpark(final DirectoryComparator comparator, int port) {
@@ -338,10 +309,10 @@ public class WebDiff extends AbstractDiffClient<WebDiff.WebDiffOptions> {
 
     private Diff getWebDiff(String src, String dst, String matcherId, String generatorId) throws IOException {
         if (generatorId != null)
-            return Diff.compute(src, dst, generatorId, matcherId, opts.properties);
-        if (opts.command != null)
-            return Diff.computeWithCommand(src, dst, opts.command, matcherId, opts.properties);
-        return Diff.compute(src, dst, null, matcherId, opts.properties);
+            return Diff.compute(src, dst, generatorId, matcherId, properties);
+        if (command != null)
+            return Diff.computeWithCommand(src, dst, command, matcherId, properties);
+        return Diff.compute(src, dst, null, matcherId, properties);
     }
 
     private static String readFile(String path, Charset encoding)  throws IOException {

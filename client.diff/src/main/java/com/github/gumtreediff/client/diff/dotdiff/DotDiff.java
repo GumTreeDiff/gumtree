@@ -23,35 +23,36 @@ package com.github.gumtreediff.client.diff.dotdiff;
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.actions.TreeClassifier;
 
-import com.github.gumtreediff.client.Option;
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.client.diff.AbstractDiffClient;
 import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
+import picocli.CommandLine.Option;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
 
-@Register(description = "A dot diff client", options = DotDiff.DotDiffOptions.class)
-public final class DotDiff extends AbstractDiffClient<DotDiff.DotDiffOptions> {
-    private final Diff diff;
-    private final TreeClassifier classifier;
+@Register(description = "A dot diff client")
+public final class DotDiff extends AbstractDiffClient {
+    @Option(names = "--max-label-length", paramLabel = "<length>",
+            description = "Maximum label length, 0 for unlimited (default: ${DEFAULT-VALUE}).")
+    int maxLabelLength = 30;
 
-    public DotDiff(String[] args) {
-        super(args);
-        try {
-            this.diff = getDiff();
-            classifier = diff.createAllNodeClassifier();
-        }
-        catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    private Diff diff;
+    private TreeClassifier classifier;
+
+    @Override
+    protected void validate() {
+        super.validate();
+        if (maxLabelLength < 0)
+            throw usageError("Label length must be a non-negative integer.");
     }
 
     @Override
     public void run() throws Exception {
+        diff = getDiff();
+        classifier = diff.createAllNodeClassifier();
         StringWriter writer = new StringWriter();
         writer.write("digraph G {\n");
         writer.write("\tnode [style=filled];\n");
@@ -66,28 +67,6 @@ public final class DotDiff extends AbstractDiffClient<DotDiff.DotDiffOptions> {
                     getDotId(diff.src, m.first), getDotId(diff.dst, m.second)));
         writer.write("}\n");
         System.out.println(writer);
-    }
-
-    public static class DotDiffOptions extends AbstractDiffClient.DiffOptions {
-        int maxLabelLength = 30;
-
-        @Override
-        public Option[] values() {
-            return Option.Context.addValue(super.values(),
-                    new Option("--max-label-length", "Maximum label length (0 for unlimited).", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            try {
-                                maxLabelLength = Integer.parseInt(args[0]);
-                            } catch (NumberFormatException e) {
-                                throw new Option.OptionException("Label length must be a non-negative integer.", e);
-                            }
-                            if (maxLabelLength < 0)
-                                throw new Option.OptionException("Label length must be a non-negative integer.");
-                        }
-                    }
-            );
-        }
     }
 
     private void writeTree(TreeContext context, Writer writer) throws Exception {
@@ -120,7 +99,7 @@ public final class DotDiff extends AbstractDiffClient<DotDiff.DotDiffOptions> {
     }
 
     private String getDotLabel(Tree tree) {
-        return formatLabel(tree.toString(), opts.maxLabelLength);
+        return formatLabel(tree.toString(), maxLabelLength);
     }
 
     static String formatLabel(String label, int maxLength) {
@@ -155,10 +134,5 @@ public final class DotDiff extends AbstractDiffClient<DotDiff.DotDiffOptions> {
             }
         }
         return escaped.toString();
-    }
-
-    @Override
-    protected DotDiffOptions newOptions() {
-        return new DotDiffOptions();
     }
 }

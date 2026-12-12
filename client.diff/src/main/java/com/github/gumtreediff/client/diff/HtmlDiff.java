@@ -23,7 +23,7 @@ import com.github.gumtreediff.io.DirectoryComparator;
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.utils.Pair;
-import com.github.gumtreediff.client.Option;
+import picocli.CommandLine.Option;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,46 +31,22 @@ import java.io.FileWriter;
 
 import static j2html.TagCreator.document;
 
-@Register(name = "htmldiff", description = "Dump diff as HTML in stdout",
-        options = HtmlDiff.HtmlDiffOptions.class)
-public class HtmlDiff extends AbstractDiffClient<HtmlDiff.HtmlDiffOptions> {
-
-    public HtmlDiff(String[] args) {
-        super(args);
-    }
-
-    public static class HtmlDiffOptions extends AbstractDiffClient.DiffOptions {
-        protected String output;
-
-        @Override
-        public Option[] values() {
-            return Option.Context.addValue(super.values(),
-                    new Option("-o", "output file", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            output = args[0];
-                        }
-                    }
-            );
-        }
-    }
-
-    @Override
-    protected HtmlDiffOptions newOptions() {
-        return new HtmlDiffOptions();
-    }
+@Register(name = "htmldiff", description = "Dump diff as HTML in stdout")
+public class HtmlDiff extends AbstractDiffClient {
+    @Option(names = "-o", paramLabel = "<file>", description = "Output file (default: standard output).")
+    String output;
 
     @Override
     public void run() throws IOException {
-        DirectoryComparator comparator = new DirectoryComparator(opts.srcPath, opts.dstPath);
+        DirectoryComparator comparator = new DirectoryComparator(srcPath, dstPath);
         Pair<File, File> pair = comparator.getModifiedFiles().get(0);
         Diff diff = getDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath());
         String page = document(HtmlDiffView.build(pair.first, pair.second, diff));
-        if (opts.output == null) {
+        if (output == null) {
             System.out.println(page);
         }
         else {
-            try (FileWriter writer = new FileWriter(opts.output)) {
+            try (FileWriter writer = new FileWriter(output)) {
                 writer.write(page);
             }
         }

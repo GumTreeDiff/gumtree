@@ -21,32 +21,47 @@
 package com.github.gumtreediff.client;
 
 import com.github.gumtreediff.gen.TreeGenerators;
-import com.github.gumtreediff.utils.Registry;
 import com.github.gumtreediff.matchers.Matchers;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.ParseResult;
+import picocli.CommandLine.ScopeType;
+import picocli.CommandLine.Spec;
 
-import java.io.PrintStream;
-import java.lang.reflect.InvocationTargetException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.Callable;
 
-public class Run {
+/**
+ * The entry point of the GumTree command line, whose commands are the registered {@link Client}s.
+ */
+@Command(name = "gumtree", synopsisSubcommandLabel = "COMMAND",
+        description = "Parse source files and compute the differences between their trees.",
+        commandListHeading = "%nCommands:%n",
+        footer = {"", "Run 'gumtree COMMAND --help' for the options of a command."})
+public class Run implements Callable<Integer> {
+    @Spec
+    private CommandSpec spec;
 
-    public static class Options implements Option.Context {
-        @Override
-        public Option[] values() {
-            return new Option[]{
-                    new Option("-C", "Set system property (-c property value). ",
-                            2) {
+    @Option(names = "-C", arity = "2", paramLabel = "<property> <value>", hideParamSyntax = true,
+            scope = ScopeType.INHERIT, description = "Set a system property (repeatable).")
+    private List<String> systemProperties = new ArrayList<>();
 
-                        @Override
-                        protected void process(String name, String[] args) {
-                            System.setProperty(args[0], args[1]);
-                        }
-                    },
-                    new Option.Verbose(),
-                    new Help(this)
-            };
-        }
+    @Option(names = {"-v", "--verbose"}, scope = ScopeType.INHERIT,
+            description = "Print the configuration in use, and the stack trace of errors.")
+    private boolean verbose;
+
+    @Option(names = {"-h", "--help"}, usageHelp = true, scope = ScopeType.INHERIT,
+            description = "Display this help and exit.")
+    private boolean help;
+
+    @Override
+    public Integer call() {
+        throw new ParameterException(spec.commandLine(), "Missing command.");
     }
 
     public static void initGenerators() {
@@ -61,67 +76,94 @@ public class Run {
         Clients.getInstance().discoverEntries();
     }
 
-    public static void startClient(String name, Registry.Factory<? extends Client> client, String[] args) {
-        try {
-            Client inst = client.newInstance(new Object[]{ args });
+    /**
+     * Creates the GumTree command line, with a command per registered client.
+     *
+     * @return the command line, ready to execute arguments
+     */
+    public static CommandLine commandLine() {
+        CommandLine cmd = new CommandLine(new Run());
+        for (Clients.ClientEntry entry : Clients.getInstance().getClientEntries()) {
+            Client client;
             try {
-                inst.run();
-            } catch (Exception e) {
-                System.err.printf("Error while running client '%s'.\n", name);
-                e.printStackTrace();
+                client = entry.newClient();
+            } catch (ReflectiveOperationException e) {
+                System.err.printf("Cannot instantiate command '%s', ignoring it: %s%n", entry.id, e);
+                continue;
             }
-        } catch (InvocationTargetException e) {
-            System.err.printf("Error while parsing arguments of client '%s'.\n", name);
-            e.printStackTrace();
-        } catch (InstantiationException | IllegalAccessException e) {
-            System.err.printf("Can't instantiate client '%s'.", name);
-            e.printStackTrace();
+            CommandLine sub = new CommandLine(client);
+            sub.getCommandSpec().usageMessage().description(entry.description);
+            cmd.addSubcommand(entry.id, sub);
         }
+        // Set once the commands are added, so that they get these settings too.
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+        cmd.setExecutionStrategy(Run::execute);
+        cmd.setExecutionExceptionHandler(Run::handleExecutionException);
+        cmd.setParameterExceptionHandler(Run::handleParameterException);
+        return cmd;
     }
 
-    public static void main(String[] origArgs) {
-        Options opts = new Options();
-        String[] args = Option.processCommandLine(origArgs, opts);
-
-        Registry.Factory<? extends Client> client;
-        if (args.length == 0) {
-            System.err.println("No command given.");
-            displayHelp(System.err, opts);
-        } else if ((client = Clients.getInstance().getFactory(args[0])) == null) {
-            System.err.printf("Unknown sub-command '%s'.\n", args[0]);
-            displayHelp(System.err, opts);
-        } else {
-            var clientArgs = new ArrayList<>(Arrays.asList(args));
-            clientArgs.remove(0);
-            if (Arrays.asList(origArgs).contains("--help"))
-                clientArgs.add("--help");
-            String[] finalArgs = new String[clientArgs.size()];
-            clientArgs.toArray(finalArgs);
-            startClient(origArgs[0], client, finalArgs);
-        }
+    /**
+     * Runs the command line, and returns its exit code: 0 on success, 1 when the command
+     * fails, and 2 for invalid arguments.
+     *
+     * @param args the command line arguments
+     * @return the exit code
+     */
+    public static int execute(String... args) {
+        return commandLine().execute(args);
     }
 
-    public static void displayHelp(PrintStream out, Option.Context ctx) {
-        out.println("Available Options:");
-        Option.displayOptions(out, ctx);
-        out.println();
-        listCommand(out);
+    public static void main(String[] args) {
+        int exitCode = execute(args);
+        // On success, keep running the threads that a client may have started (webdiff's server
+        // or swingdiff's window).
+        if (exitCode != 0)
+            System.exit(exitCode);
     }
 
-    public static void listCommand(PrintStream out) {
-        out.println("Available Commands:");
-        for (Registry.Entry cmd: Clients.getInstance().getEntries())
-            out.println("* " + cmd);
+    private static int execute(ParseResult parseResult) {
+        boolean verbose = false;
+        ParseResult last = parseResult;
+        // The global options are accepted before and after the command.
+        for (ParseResult result = parseResult; result != null; result = result.subcommand()) {
+            List<String> properties = result.matchedOptionValue("-C", List.of());
+            for (int i = 0; i + 1 < properties.size(); i += 2)
+                System.setProperty(properties.get(i), properties.get(i + 1));
+            verbose |= result.hasMatchedOption("-v");
+            last = result;
+        }
+        if (last.commandSpec().userObject() instanceof Client client)
+            client.setVerbose(verbose);
+        return new CommandLine.RunLast().execute(parseResult);
     }
 
-    static class Help extends Option.Help {
-        public Help(Context ctx) {
-            super(ctx);
+    private static int handleParameterException(ParameterException e, String[] args) {
+        CommandLine cmd = e.getCommandLine();
+        PrintWriter err = cmd.getErr();
+        err.println(e.getMessage());
+        if (!CommandLine.UnmatchedArgumentException.printSuggestions(e, err)) {
+            // Without a command, show them all; for a command, point to its help.
+            if (cmd.getParent() == null)
+                cmd.usage(err);
+            else
+                err.printf("Run 'gumtree %s --help' for its usage.%n", cmd.getCommandName());
         }
+        err.flush();
+        return cmd.getCommandSpec().exitCodeOnInvalidInput();
+    }
 
-        @Override
-        public void process(String name, String[] args) {
-            displayHelp(System.out, context);
-        }
+    private static int handleExecutionException(Exception e, CommandLine cmd, ParseResult parseResult) {
+        boolean verbose = false;
+        for (ParseResult result = parseResult; result != null; result = result.subcommand())
+            verbose |= result.hasMatchedOption("-v");
+        String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+        cmd.getErr().printf("Error while running '%s': %s%n", cmd.getCommandName(), message);
+        if (verbose)
+            e.printStackTrace(cmd.getErr());
+        else
+            cmd.getErr().println("Run it again with -v to get the stack trace.");
+        cmd.getErr().flush();
+        return cmd.getCommandSpec().exitCodeOnExecutionException();
     }
 }

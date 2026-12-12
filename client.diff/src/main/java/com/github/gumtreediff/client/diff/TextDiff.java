@@ -22,89 +22,53 @@ package com.github.gumtreediff.client.diff;
 
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.actions.EditScript;
-import com.github.gumtreediff.client.Option;
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.io.ActionsIoUtils;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.tree.TreeContext;
+import picocli.CommandLine.Option;
 
 import java.io.IOException;
-import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.Arrays;
 
-@Register(name = "textdiff", description = "Dump actions in a textual format.",
-        options = TextDiff.TextDiffOptions.class)
-public class TextDiff extends AbstractDiffClient<TextDiff.TextDiffOptions> {
-    public TextDiff(String[] args) {
-        super(args);
-        if (!Files.isRegularFile(Paths.get(opts.srcPath)))
-            throw new Option.OptionException("Source must be a file: " + opts.srcPath, opts);
-        if (!Files.isRegularFile(Paths.get(opts.dstPath)))
-            throw new Option.OptionException("Destination must be a file: " + opts.dstPath, opts);
+@Register(name = "textdiff", description = "Dump actions in a textual format.")
+public class TextDiff extends AbstractDiffClient {
+    @Option(names = "-f", paramLabel = "<format>", description = "Output format: ${COMPLETION-CANDIDATES} "
+            + "(default: from the extension of the output file, .json or .xml, else TEXT).")
+    OutputFormat format;
 
-        if (opts.format == null) {
-            opts.format = OutputFormat.TEXT;
-            if (opts.output != null) {
-                if (opts.output.endsWith(".json"))
-                    opts.format = OutputFormat.JSON;
-                else if (opts.output.endsWith(".xml"))
-                    opts.format = OutputFormat.XML;
-            }
-        }
-    }
-
-    public static class TextDiffOptions extends AbstractDiffClient.DiffOptions {
-        protected OutputFormat format;
-        protected String output;
-
-        @Override
-        public Option[] values() {
-            return Option.Context.addValue(super.values(),
-                    new Option("-f", String.format("format: %s", Arrays.toString(OutputFormat.values())), 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            try {
-                                format = OutputFormat.valueOf(args[0].toUpperCase());
-                            } catch (IllegalArgumentException e) {
-                                throw new Option.OptionException(String.format(
-                                        "No such format '%s', available formats are: %s\n",
-                                        args[0].toUpperCase(), Arrays.toString(OutputFormat.values())), e);
-                            }
-                        }
-                    },
-                    new Option("-o", "output file", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            output = args[0];
-                        }
-                    }
-            );
-        }
-
-        @Override
-        void dump(PrintStream out) {
-            super.dump(out);
-            out.printf("format: %s\n", format);
-            out.printf("output file: %s\n", output == null ? "<stdout>" : output);
-        }
-    }
+    @Option(names = "-o", paramLabel = "<file>", description = "Output file (default: standard output).")
+    String output;
 
     @Override
-    protected TextDiffOptions newOptions() {
-        return new TextDiffOptions();
+    protected void validate() {
+        super.validate();
+        if (!Files.isRegularFile(Paths.get(srcPath)))
+            throw usageError("Source must be a file: %s", srcPath);
+        if (!Files.isRegularFile(Paths.get(dstPath)))
+            throw usageError("Destination must be a file: %s", dstPath);
+
+        if (format == null) {
+            format = OutputFormat.TEXT;
+            if (output != null) {
+                if (output.endsWith(".json"))
+                    format = OutputFormat.JSON;
+                else if (output.endsWith(".xml"))
+                    format = OutputFormat.XML;
+            }
+        }
     }
 
     @Override
     public void run() throws Exception {
         Diff diff = getDiff();
-        ActionsIoUtils.ActionSerializer serializer = opts.format.getSerializer(
+        ActionsIoUtils.ActionSerializer serializer = format.getSerializer(
                 diff.src, diff.editScript, diff.mappings);
-        if (opts.output == null)
+        if (output == null)
             serializer.writeTo(System.out);
         else
-            serializer.writeTo(opts.output);
+            serializer.writeTo(output);
     }
 
     enum OutputFormat {

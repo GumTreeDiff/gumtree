@@ -20,137 +20,135 @@
 
 package com.github.gumtreediff.client;
 
-import com.github.gumtreediff.io.TreeIoUtils;
 import com.github.gumtreediff.gen.TreeGenerators;
+import com.github.gumtreediff.io.TreeIoUtils;
 import com.github.gumtreediff.tree.TreeContext;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
 
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
-import java.util.Arrays;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-@Register(name = "parse", description = "Parse file and dump result.")
+@Register(name = "parse", description = "Parse files and dump the resulting trees.")
 public class ParseClient extends Client {
-    private static final String SYNTAX = "Syntax: parse [options] file ...";
-    private Options opts = new Options();
+    @Option(names = "-f", paramLabel = "<format>",
+            description = "Output format: ${COMPLETION-CANDIDATES} (default: ${DEFAULT-VALUE}).")
+    OutputFormat format = OutputFormat.TEXT;
 
-    public ParseClient(String[] args) {
-        super(args);
-        args = Option.processCommandLine(args, opts);
-        if (args.length == 0)
-            throw new Option.OptionException(SYNTAX);
+    @Option(names = "-o", paramLabel = "<path>", description = "Output file, or directory when parsing "
+            + "several files, where each tree goes to the file name plus the format extension "
+            + "(default: standard output).")
+    Path output;
 
-        opts.files = args;
+    @Option(names = "-g", paramLabel = "<generator>", description = "Id of the tree generator to use.")
+    String generator;
+
+    @Option(names = "-x", paramLabel = "<command>",
+            description = "Command producing the tree, of the form COMMAND $FILE.")
+    String command;
+
+    @Parameters(arity = "1..*", paramLabel = "<file>", description = "The files to parse.")
+    List<String> files;
+
+    @Override
+    protected void validate() {
+        if (generator != null && TreeGenerators.getInstance().findById(generator) == null)
+            throw usageError("Unknown tree generator '%s' (see 'gumtree list generators').", generator);
+        for (String file : files)
+            if (!Files.isRegularFile(Paths.get(file)))
+                throw usageError("No such file: %s", file);
+        if (output != null && files.size() > 1) {
+            if (Files.exists(output) && !Files.isDirectory(output))
+                throw usageError("The output must be a directory when parsing several files: %s", output);
+            Map<String, String> outputs = new HashMap<>();
+            for (String file : files) {
+                String previous = outputs.put(outputName(file), file);
+                if (previous != null)
+                    throw usageError("Both %s and %s would be written to %s.",
+                            previous, file, output.resolve(outputName(file)));
+            }
+        }
     }
 
     @Override
     public void run() throws Exception {
-        final boolean multiple = opts.files.length > 1;
-        if (multiple && opts.output != null)
-            Files.createDirectories(FileSystems.getDefault().getPath(opts.output));
-
-        for (String file : opts.files) {
-            TreeContext tc = getTreeContext(file);
-            opts.format.getSerializer(tc).writeTo(opts.output == null
-                    ? System.out
-                    : new FileOutputStream(opts.output));
+        if (output == null) {
+            for (String file : files) {
+                // Printed as a string: the serializers close the stream they write to.
+                String tree = format.getSerializer(getTreeContext(file)).toString();
+                System.out.print(tree);
+                if (!tree.endsWith("\n"))
+                    System.out.println();
+            }
         }
+        else if (files.size() == 1)
+            format.getSerializer(getTreeContext(files.get(0))).writeTo(output.toFile());
+        else {
+            Files.createDirectories(output);
+            for (String file : files)
+                format.getSerializer(getTreeContext(file)).writeTo(output.resolve(outputName(file)).toFile());
+        }
+    }
+
+    private String outputName(String file) {
+        return Paths.get(file).getFileName() + "." + format.extension;
     }
 
     private TreeContext getTreeContext(String file) throws IOException {
-        if (opts.command == null)
-            return TreeGenerators.getInstance().getTree(file, opts.generator);
+        if (command == null)
+            return TreeGenerators.getInstance().getTree(file, generator);
         else
-            return TreeGenerators.getInstance().getTreeFromCommand(file, opts.command);
-    }
-
-    static class Options implements Option.Context {
-        protected OutputFormat format = OutputFormat.TEXT;
-        protected String generator = null;
-        protected String output = null;
-        protected String[] files;
-        protected String command = null;
-
-        @Override
-        public Option[] values() {
-            return new Option[]{
-                    new Option("-f", "Output format " + Arrays.toString(OutputFormat.values()), 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            OutputFormat o = OutputFormat.valueOf(args[0].toUpperCase());
-                            if (o != null)
-                                format = o;
-                            else
-                                System.err.println("Invalid output type: " + args[0]);
-                        }
-                    },
-                    new Option("-o", "Output filename (or directory if more than one file), defaults to stdout", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            output = args[0];
-                        }
-                    },
-                    new Option("-g", "Preferred generator to use.", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            generator = args[0];
-                        }
-                    },
-                    new Option("-x", "Executable command to use (of the form COMMAND $FILE).", 1) {
-                        @Override
-                        protected void process(String name, String[] args) {
-                            command = args[0];
-                        }
-                    },
-                    new Option.Help(this) {
-                        @Override
-                        public void process(String name, String[] args) {
-                            System.out.println(SYNTAX);
-                            super.process(name, args);
-                        }
-                    }
-            };
-        }
+            return TreeGenerators.getInstance().getTreeFromCommand(file, command);
     }
 
     enum OutputFormat {
-        JSON {
+        JSON("json") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
                 return TreeIoUtils.toJson(ctx);
             }
         },
-        XML {
+        XML("xml") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
                 return TreeIoUtils.toCompactXml(ctx);
             }
         },
-        FULLXML {
+        FULLXML("xml") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
                 return TreeIoUtils.toXml(ctx);
             }
         },
-        DOT {
+        DOT("dot") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
                 return TreeIoUtils.toDot(ctx);
             }
         },
-        LISP {
+        LISP("lisp") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
                 return TreeIoUtils.toLisp(ctx);
             }
         },
-        TEXT  {
+        TEXT("txt") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
                 return TreeIoUtils.toText(ctx);
             }
         };
+
+        final String extension;
+
+        OutputFormat(String extension) {
+            this.extension = extension;
+        }
 
         abstract TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx);
     }

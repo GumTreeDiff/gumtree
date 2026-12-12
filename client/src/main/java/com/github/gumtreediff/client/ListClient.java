@@ -21,51 +21,23 @@
 package com.github.gumtreediff.client;
 
 import com.github.gumtreediff.gen.TreeGenerators;
+import com.github.gumtreediff.matchers.ConfigurationOptions;
 import com.github.gumtreediff.matchers.Matchers;
+import picocli.CommandLine.Parameters;
 
-import java.io.IOException;
 import java.io.PrintStream;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
-@Register(name = "list", description = "List matchers, generators, clients and properties")
+@Register(name = "list", description = "List matchers, generators, clients and properties.")
 public class ListClient extends Client {
-    private static final String SYNTAX = "Syntax: list " + Arrays.toString(Listable.values());
-    private final Listable item;
-    private Options opts = new Options();
-
-    public ListClient(String[] args) {
-        super(args);
-        args = Option.processCommandLine(args, opts);
-
-        if (args.length == 0)
-            throw new Option.OptionException(SYNTAX);
-
-        try {
-            Listable listable = Listable.valueOf(args[0].toUpperCase());
-            item = listable;
-        } catch (Exception e) {
-            throw new Option.OptionException(SYNTAX);
-        }
-    }
-
-    public static class Options implements Option.Context {
-        @Override
-        public Option[] values() {
-            return new Option[] {
-                new Option.Help(this) {
-                    @Override
-                    public void process(String name, String[] args) {
-                        System.out.println(SYNTAX);
-                        super.process(name, args);
-                    }
-                }
-            };
-        }
-    }
+    @Parameters(index = "0", paramLabel = "<item>",
+            description = "What to list: ${COMPLETION-CANDIDATES} (case insensitive).")
+    Listable item;
 
     @Override
-    public void run() throws IOException {
+    public void run() {
         item.print(System.out);
     }
 
@@ -85,7 +57,13 @@ public class ListClient extends Client {
         PROPERTIES {
             @Override
             Collection<?> list() {
-                return Arrays.asList(properties);
+                List<String> properties = new ArrayList<>();
+                properties.add("Matcher properties, set with -M <property> <value> on the diff commands:");
+                for (ConfigurationOptions option : ConfigurationOptions.values())
+                    properties.add("  " + option);
+                properties.add("System properties, set with -C <property> <value>:");
+                properties.add("  gt.srcml.path: path of the srcML executable (default: srcml)");
+                return properties;
             }
         },
         CLIENTS {
@@ -101,19 +79,4 @@ public class ListClient extends Client {
 
         abstract Collection<?> list();
     }
-
-    public static final String[] properties = new String[] {
-            "gt.pp.path: PythonParser path",
-            "gt.webdiff.port: TCP port for webdiff client",
-            "gt.xym.sim: XY bottum-up matcher similarity threshold",
-            "gt.cgum.path: CGum path",
-            "gt.cd.ssim1: Change Distiller similarity threshold for small subtrees",
-            "gt.cd.ssim2: Change Distiller similarity threshold for big subtrees",
-            "gt.cd.ml: Change Distiller maximum number of leaves",
-            "gt.cd.lsim: Change Distiller label similarity threshold",
-            "gt.bum.szt: GumTree maximum subtree size for optimal algorithm",
-            "gt.bum.smt: GumTree similarity threshold",
-            "gt.stm.mh: GumTree minimum height for subtrees",
-            "gt.srcml.path: srcML path"
-    };
 }
