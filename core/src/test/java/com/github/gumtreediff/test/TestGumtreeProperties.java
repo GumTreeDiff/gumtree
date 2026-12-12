@@ -38,8 +38,6 @@ import com.github.gumtreediff.matchers.ConfigurationOptions;
 import com.github.gumtreediff.matchers.GumtreeProperties;
 import com.github.gumtreediff.matchers.Matcher;
 import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
-import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerBottomUpMatcher;
-import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerLeavesMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.AbstractSubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
@@ -65,55 +63,6 @@ class TestGumtreeProperties {
         Set<ConfigurationOptions> options = matcher.getApplicableOptions();
         assertEquals(1, options.size());
         assertTrue(options.contains(ConfigurationOptions.xy_minsim));
-    }
-
-    @Test
-    void testChangeDistillerBottomUpMatcher() {
-
-        //
-        ChangeDistillerBottomUpMatcher matcher = new ChangeDistillerBottomUpMatcher();
-
-        Double anotherValue = 0.9999;
-        GumtreeProperties properties = new GumtreeProperties();
-
-        properties.put(ConfigurationOptions.cd_structsim1, anotherValue);
-        properties.put(ConfigurationOptions.cd_structsim2, anotherValue);
-
-        assertNotEquals(anotherValue, matcher.getStructSimThreshold1());
-        assertNotEquals(anotherValue, matcher.getStructSimThreshold2());
-
-        int defaultNL = matcher.getMaxNumberOfLeaves();
-        matcher.configure(properties);
-        assertEquals(defaultNL, matcher.getMaxNumberOfLeaves(), 0);
-        assertEquals(anotherValue, matcher.getStructSimThreshold1(), 0);
-        assertEquals(anotherValue, matcher.getStructSimThreshold2(), 0);
-
-        int newNl = 1111;
-        GumtreeProperties properties2 = new GumtreeProperties();
-        properties2.put(ConfigurationOptions.cd_maxleaves, newNl);
-        matcher.configure(properties2);
-        assertEquals(newNl, matcher.getMaxNumberOfLeaves());
-
-        Set<ConfigurationOptions> options = matcher.getApplicableOptions();
-        assertEquals(3, options.size());
-        assertTrue(options.contains(ConfigurationOptions.cd_structsim1));
-        assertTrue(options.contains(ConfigurationOptions.cd_structsim2));
-        assertTrue(options.contains(ConfigurationOptions.cd_maxleaves));
-    }
-
-    @Test
-    void testChangeDistillerLeavesMatcher() {
-        ChangeDistillerLeavesMatcher matcher = new ChangeDistillerLeavesMatcher();
-        GumtreeProperties properties = new GumtreeProperties();
-        final double anotherValue = 0.99999;
-
-        properties.put(ConfigurationOptions.cd_labsim, anotherValue);
-        matcher.configure(properties);
-        assertEquals(anotherValue, matcher.getLabelSimThreshold(), 0);
-
-        Set<ConfigurationOptions> options = matcher.getApplicableOptions();
-        assertEquals(1, options.size());
-        assertTrue(options.contains(ConfigurationOptions.cd_labsim));
     }
 
     @Test

@@ -25,11 +25,8 @@ import java.util.*;
 import com.github.gumtreediff.utils.Registry;
 import com.github.gumtreediff.matchers.heuristic.IdMatcher;
 import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
-import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerBottomUpMatcher;
-import com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerLeavesMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.*;
 import com.github.gumtreediff.matchers.optimizations.CrossMoveMatcherThetaF;
-import com.github.gumtreediff.matchers.optimizations.IdenticalSubtreeMatcherThetaA;
 import com.github.gumtreediff.matchers.optimizations.InnerNodesMatcherThetaD;
 import com.github.gumtreediff.matchers.optimizations.LcsOptMatcherThetaB;
 import com.github.gumtreediff.matchers.optimizations.LeafMoveMatcherThetaE;
@@ -132,28 +129,11 @@ public class CompositeMatchers {
         }
     }
 
-    @Register(id = "change-distiller")
-    public static class ChangeDistiller extends CompositeMatcher {
-        public ChangeDistiller() {
-            super(new ChangeDistillerLeavesMatcher(),
-                    new ChangeDistillerBottomUpMatcher());
-        }
-    }
-
     @Register(id = "xy")
     public static class XyMatcher extends CompositeMatcher {
         public XyMatcher() {
             super(new GreedySubtreeMatcher(),
                     new XyBottomUpMatcher());
-        }
-    }
-
-    @Register(id = "theta")
-    public static class Theta extends CompositeMatcher {
-        public Theta() {
-            super(new IdenticalSubtreeMatcherThetaA(), new ChangeDistillerLeavesMatcher(),
-                    new ChangeDistillerBottomUpMatcher(), new LcsOptMatcherThetaB(), new UnmappedLeavesMatcherThetaC(),
-                    new InnerNodesMatcherThetaD(), new LeafMoveMatcherThetaE(), new CrossMoveMatcherThetaF());
         }
     }
 

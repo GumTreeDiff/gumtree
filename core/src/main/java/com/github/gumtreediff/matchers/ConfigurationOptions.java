@@ -51,37 +51,6 @@ public enum ConfigurationOptions {
     st_priocalc,
 
     /**
-     * Property defining the minimum label similarity threshold in change distiller
-     * matcher to have a match between two nodes. It has a double value.
-     * @see com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerLeavesMatcher
-     */
-    cd_labsim,
-
-    /**
-     * Property defining the maximum number of leaves threshold in change distiller
-     * bottom-up matcher to change from the structsim2 threshold to the strucsim1 threshold
-     * in order to match two nodes. It has an integer value.
-     * @see com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerBottomUpMatcher
-     */
-    cd_maxleaves,
-
-    /**
-     * Property defining the minimum similarity threshold in change distiller
-     * for nodes having more than cd_maxleaves leaves
-     * in order to match two nodes. It has a double value.
-     * @see com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerBottomUpMatcher
-     */
-    cd_structsim1,
-
-    /**
-     * Property defining the minimum similarity threshold in change distiller
-     * for nodes having less than (or equals to) cd_maxleaves leaves
-     * in order to match two nodes. It has a double value.
-     * @see com.github.gumtreediff.matchers.heuristic.cd.ChangeDistillerBottomUpMatcher
-     */
-    cd_structsim2,
-
-    /**
      * Property defining the minimum similarity threshold in XYDiff bottom-up matcher
      * to match two nodes.
      * @see com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher
