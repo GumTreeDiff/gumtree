@@ -7,7 +7,7 @@
 * The command line reports invalid arguments in one line with exit code 2 instead of a stack trace, rejects unknown options instead of taking them for files, suggests the closest command on a typo, and accepts `--`, `--option=value`, case-insensitive formats, and `-v` / `-C` after the command
 * Fix `parse` with several files, which printed only the first tree, and failed to write them to the `-o` directory (each now goes to its file name plus the format extension)
 * `list properties` shows the matcher properties accepted by `-M` and the `gt.srcml.path` system property, instead of a stale list
-* Remove the `cluster` client; the `ActionClusterFinder` it used stays in the core API
+* **Breaking:** Remove the `cluster` client and the `ActionClusterFinder` it used, along with the jgrapht dependency
 * Webdiff rejects an invalid port or rename threshold instead of ignoring it
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code
