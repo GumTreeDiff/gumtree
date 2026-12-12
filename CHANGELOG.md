@@ -31,6 +31,7 @@
 * Webdiff's text diff uses the palette of change colors too, which its settings now offer
 * Webdiff's file list is sorted by path, dims the folders so that file names stand out, and explains how to pair a deleted file with an added one
 * Webdiff's file list opens a file's best view from its name, shows deleted and added files on their own (View), keeps its buttons aligned when a file has no tree generator (tree diff and edit script disabled instead of missing), mutes empty cards, and has a neutral Unpair button
+* The directory comparator can detect moved and renamed files (`detectRenames`) and tell binary files
 * The directory comparator sorts its files by path and skips hidden files as intended (only hidden folders were skipped)
 
 ## v4.1.0

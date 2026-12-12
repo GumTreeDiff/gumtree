@@ -26,8 +26,12 @@ import java.io.*;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -42,6 +46,14 @@ public class DirectoryComparator {
     private Set<File> deletedFiles;
 
     private Set<File> addedFiles;
+
+    /** Files moved or renamed without changes, found by {@link #detectRenames(int)}. */
+    private final List<Pair<File, File>> movedFiles = new ArrayList<>();
+
+    /** Similarity, in percents, of the modified files paired by {@link #detectRenames(int)}. */
+    private final Map<Pair<File, File>, Integer> similarities = new HashMap<>();
+
+    private final Map<File, Boolean> binaryFiles = new HashMap<>();
 
     private boolean dirMode = true;
 
@@ -106,6 +118,53 @@ public class DirectoryComparator {
         }
     }
 
+    /**
+     * Pairs the deleted files moved or renamed into added files (see {@link RenameDetector}), to be
+     * called after {@link #compare()}. Identical files become moved files, similar ones (at least
+     * threshold percents similar) modified files, sorted by path with the others.
+     */
+    public void detectRenames(int threshold) throws IOException {
+        if (!dirMode)
+            return;
+        for (RenameDetector.Rename rename : RenameDetector.detect(deletedFiles, addedFiles, threshold)) {
+            deletedFiles.remove(rename.src());
+            addedFiles.remove(rename.dst());
+            Pair<File, File> pair = new Pair<>(rename.src(), rename.dst());
+            if (rename.identical())
+                movedFiles.add(pair);
+            else {
+                modifiedFiles.add(pair);
+                similarities.put(pair, rename.similarity());
+            }
+        }
+        Comparator<Pair<File, File>> byPath = Comparator.comparing(pair -> pair.first);
+        modifiedFiles.sort(byPath.thenComparing(pair -> pair.second));
+        movedFiles.sort(byPath.thenComparing(pair -> pair.second));
+    }
+
+    /** Files moved or renamed without changes, sorted by path. */
+    public List<Pair<File, File>> getMovedFiles() {
+        return movedFiles;
+    }
+
+    /** Similarity, in percents, of a modified pair found by {@link #detectRenames(int)}; empty for the others. */
+    public OptionalInt getSimilarity(Pair<File, File> pair) {
+        Integer similarity = similarities.get(pair);
+        return similarity == null ? OptionalInt.empty() : OptionalInt.of(similarity);
+    }
+
+    /** Whether a file looks binary (a NUL byte in its first 8 KB, as git decides), remembered. */
+    public boolean isBinary(File file) {
+        return binaryFiles.computeIfAbsent(file, f -> {
+            try {
+                return RenameDetector.isBinary(f);
+            }
+            catch (IOException e) {
+                return false;
+            }
+        });
+    }
+
     public Path getSrc() {
         return src;
     }
@@ -142,6 +201,7 @@ public class DirectoryComparator {
         if (id < 0 || id >= modifiedFiles.size())
             throw new IllegalArgumentException("Invalid pair id: " + id);
         Pair<File, File> pair = modifiedFiles.remove(id);
+        similarities.remove(pair);
         deletedFiles.add(pair.first);
         addedFiles.add(pair.second);
     }
