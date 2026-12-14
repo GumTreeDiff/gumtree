@@ -28,6 +28,8 @@ import java.util.List;
  * Runs selected datasets into one benchmark report.
  */
 public final class RunBenchmarks {
+    /** The number of cases of each dataset run untimed before the measures. */
+    private static final int DEFAULT_WARM_UP_CASES = 20;
 
     private RunBenchmarks() {
     }
@@ -42,6 +44,12 @@ public final class RunBenchmarks {
         }
         String output = args[0];
         List<String> matchers = List.of(Arrays.copyOfRange(args, matcherIndex + 1, args.length));
+        List<String> datasets = List.of(Arrays.copyOfRange(args, 1, matcherIndex));
+        // One warm-up over a few cases of every dataset, so that the code of each language
+        // is compiled before any measure, instead of one warm-up per dataset.
+        RunOnDataset.warmUp(datasets, matchers,
+                Integer.getInteger(RunOnDataset.WARM_UP_PROPERTY, DEFAULT_WARM_UP_CASES));
+        String warmUp = System.setProperty(RunOnDataset.WARM_UP_PROPERTY, "0");
         for (int i = 1; i < matcherIndex; i++) {
             System.setProperty("gumtree.benchmark.append", Boolean.toString(i > 1));
             List<String> datasetArgs = new ArrayList<>();
@@ -51,5 +59,10 @@ public final class RunBenchmarks {
             RunOnDataset.main(datasetArgs.toArray(String[]::new));
         }
         System.clearProperty("gumtree.benchmark.append");
+        if (warmUp == null) {
+            System.clearProperty(RunOnDataset.WARM_UP_PROPERTY);
+        } else {
+            System.setProperty(RunOnDataset.WARM_UP_PROPERTY, warmUp);
+        }
     }
 }

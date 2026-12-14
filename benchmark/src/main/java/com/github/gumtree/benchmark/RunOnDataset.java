@@ -66,6 +66,9 @@ import com.github.gumtreediff.utils.Pair;
 
 public class RunOnDataset {
     private static final int TIME_MEASURES = 5;
+    /** The system property giving the number of cases per dataset run untimed before measuring: 0 disables it. */
+    public static final String WARM_UP_PROPERTY = "gumtree.benchmark.warmup";
+    private static final int DEFAULT_WARM_UP_CASES = 20;
     /** The number of changed nodes, reported as the nc column. */
     private static final EditCost NODE_COST = new NodeEditCost();
     /** The cost of the changes as a reader perceives them, reported as the pc column: lower is better. */
@@ -91,13 +94,7 @@ public class RunOnDataset {
             System.exit(1);
         }
         ROOT_FOLDER = new File(args[0]).getAbsolutePath();
-        TreeGenerators.getInstance().install(
-                JdtTreeGenerator.class, JdtTreeGenerator.class.getAnnotation(Register.class));
-
-        TreeGenerators.getInstance().install(
-                PythonTreeSitterNgTreeGenerator.class,
-                PythonTreeSitterNgTreeGenerator.class.getAnnotation(Register.class)
-        );
+        installGenerators();
 
         File outputFile = new File(args[1]);
         if (outputFile.getParentFile() != null) {
@@ -115,24 +112,10 @@ public class RunOnDataset {
             OUTPUT.append(header + "\n");
         }
 
-        for (int i = 2; i < args.length; i++) {
-            String arg = args[i];
-            if (arg.contains(",")) {
-                for (String part : arg.split(",")) {
-                    if (!part.trim().isEmpty()) {
-                        configurations.add(resolveMatcher(part));
-                    }
-                }
-            } else if (!arg.trim().isEmpty()) {
-                configurations.add(resolveMatcher(arg));
-            }
-        }
-
-        if (configurations.isEmpty()) {
-            configurations.add(resolveMatcher("stable"));
-        }
+        configurations.addAll(resolveMatchers(Arrays.asList(args).subList(2, args.length)));
 
         int limit = Integer.getInteger("gumtree.benchmark.limit", -1);
+        runWarmUp(List.of(args[0]), configurations, Integer.getInteger(WARM_UP_PROPERTY, DEFAULT_WARM_UP_CASES));
         DirectoryComparator comparator = new DirectoryComparator(args[0] + "/before", args[0] + "/after");
         comparator.compare();
         int done = 0;
@@ -153,6 +136,73 @@ public class RunOnDataset {
         }
         System.out.println();
         OUTPUT.close();
+    }
+
+    /**
+     * Runs the matchers, the edit script generator and the edit costs untimed on the first cases of
+     * each dataset, so that the JIT has compiled their code before the measures. The results are discarded.
+     */
+    public static void warmUp(List<String> datasets, List<String> matchers, int casesPerDataset) {
+        initMatchers();
+        installGenerators();
+        runWarmUp(datasets, resolveMatchers(matchers), casesPerDataset);
+    }
+
+    private static void runWarmUp(List<String> datasets, List<MatcherConfig> configs, int casesPerDataset) {
+        if (casesPerDataset <= 0) {
+            return;
+        }
+        int done = 0;
+        long checksum = 0;
+        for (String dataset : datasets) {
+            DirectoryComparator comparator = new DirectoryComparator(dataset + "/before", dataset + "/after");
+            comparator.compare();
+            int cases = 0;
+            for (Pair<File, File> pair : comparator.getModifiedFiles()) {
+                if (cases >= casesPerDataset) {
+                    break;
+                }
+                cases++;
+                try {
+                    TreeContext srcT = TreeGenerators.getInstance().getTree(pair.first.getAbsolutePath());
+                    TreeContext dstT = TreeGenerators.getInstance().getTree(pair.second.getAbsolutePath());
+                    for (MatcherConfig config : configs) {
+                        MappingStore mappings = config.instantiate().match(srcT.getRoot(), dstT.getRoot());
+                        checksum += new SimplifiedChawatheScriptGenerator().computeActions(mappings).size();
+                        checksum += (long) (NODE_COST.of(mappings) + PERCEIVED_COST.of(mappings));
+                    }
+                    done++;
+                } catch (SyntaxException | IOException e) {
+                    // A case that does not parse is skipped during the measures as well.
+                }
+            }
+        }
+        // The checksum keeps the results in use.
+        System.out.printf("Warm-up: %d cases (%d)%n", done, checksum);
+    }
+
+    private static void installGenerators() {
+        TreeGenerators.getInstance().install(
+                JdtTreeGenerator.class, JdtTreeGenerator.class.getAnnotation(Register.class));
+        TreeGenerators.getInstance().install(
+                PythonTreeSitterNgTreeGenerator.class,
+                PythonTreeSitterNgTreeGenerator.class.getAnnotation(Register.class));
+    }
+
+    /** Resolves matcher names, possibly comma-separated, defaulting to stable when there is none. */
+    private static List<MatcherConfig> resolveMatchers(List<String> names) {
+        List<MatcherConfig> configs = new ArrayList<>();
+        for (String arg : names) {
+            for (String part : arg.split(",")) {
+                if (!part.trim().isEmpty()) {
+                    configs.add(resolveMatcher(part));
+                }
+            }
+        }
+        if (configs.isEmpty()) {
+            configs.add(resolveMatcher("stable"));
+        }
+        return configs;
     }
 
     private static void initMatchers() {
@@ -261,6 +311,10 @@ public class RunOnDataset {
     private static void handleCase(File src, File dst) throws IOException {
         TreeContext srcT = TreeGenerators.getInstance().getTree(src.getAbsolutePath());
         TreeContext dstT = TreeGenerators.getInstance().getTree(dst.getAbsolutePath());
+        // The metrics are computed lazily and cached: compute them now so that they
+        // are not timed as part of the first matcher's first run.
+        srcT.getRoot().getMetrics();
+        dstT.getRoot().getMetrics();
         for (MatcherConfig config : configurations) {
             Matcher m = config.instantiate();
             handleMatcher(src.getAbsolutePath().substring(ROOT_FOLDER.length() + 1),
