@@ -139,7 +139,7 @@ public class RunOnDataset {
             int pct = (int) (((float) done / (float) totalToRun) * 100);
             System.out.printf("\r%s %s%%  Done (%d/%d)", displayBar(pct), pct, done, totalToRun);
             try {
-                handleCase(pair.first, pair.second);
+                handleCase(pair.first, pair.second, done);
             } catch (SyntaxException e) {
                 System.out.println("\nProblem parsing " + pair.first.getPath());
             }
@@ -318,30 +318,41 @@ public class RunOnDataset {
         }
     }
 
-    private static void handleCase(File src, File dst) throws IOException {
+    private static void handleCase(File src, File dst, int caseIndex) throws IOException {
         TreeContext srcT = TreeGenerators.getInstance().getTree(src.getAbsolutePath());
         TreeContext dstT = TreeGenerators.getInstance().getTree(dst.getAbsolutePath());
         // The metrics are computed lazily and cached: compute them now so that they
         // are not timed as part of the first matcher's first run.
         srcT.getRoot().getMetrics();
         dstT.getRoot().getMetrics();
-        for (MatcherConfig config : configurations) {
-            Matcher m = config.instantiate();
-            handleMatcher(src.getAbsolutePath().substring(ROOT_FOLDER.length() + 1),
-                    config.name, m, srcT, dstT);
+        int count = configurations.size();
+        Matcher[] matchers = new Matcher[count];
+        MappingStore[] mappings = new MappingStore[count];
+        long[][] times = new long[count][timeMeasures];
+        // An untimed run of each matcher first: without it, the first matcher of each case
+        // was about 19% slower than the same matcher run second, as it paid for the cold caches.
+        for (int k = 0; k < count; k++) {
+            matchers[k] = configurations.get(k).instantiate();
+            mappings[k] = matchers[k].match(srcT.getRoot(), dstT.getRoot());
+        }
+        // The timed runs interleave the matchers, in an order that rotates from one case
+        // to the next, so that no matcher is always the one that runs first.
+        for (int i = 0; i < timeMeasures; i++) {
+            for (int j = 0; j < count; j++) {
+                int k = (j + caseIndex) % count;
+                long startedTime = System.nanoTime();
+                mappings[k] = matchers[k].match(srcT.getRoot(), dstT.getRoot());
+                times[k][i] = System.nanoTime() - startedTime;
+            }
+        }
+        String file = src.getAbsolutePath().substring(ROOT_FOLDER.length() + 1);
+        for (int k = 0; k < count; k++) {
+            writeResult(file, configurations.get(k).name, mappings[k], times[k]);
         }
     }
 
-    private static void handleMatcher(String file, String matcher, Matcher m,
-            TreeContext src, TreeContext dst) throws IOException {
-        long[] times = new long[timeMeasures];
-        MappingStore mappings = null;
-        for (int i = 0; i < timeMeasures; i++) {
-            long startedTime = System.nanoTime();
-            mappings = m.match(src.getRoot(), dst.getRoot());
-            long elapsedTime = System.nanoTime() - startedTime;
-            times[i] = elapsedTime;
-        }
+    private static void writeResult(String file, String matcher, MappingStore mappings, long[] times)
+            throws IOException {
         Arrays.sort(times);
         EditScriptGenerator g = new SimplifiedChawatheScriptGenerator();
         EditScript s = g.computeActions(mappings);

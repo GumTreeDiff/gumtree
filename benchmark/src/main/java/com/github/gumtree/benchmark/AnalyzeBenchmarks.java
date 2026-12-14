@@ -36,6 +36,14 @@ import java.util.stream.Collectors;
  * Generates a standalone HTML report from benchmark CSV files.
  */
 public final class AnalyzeBenchmarks {
+    /**
+     * A runtime only wins when it is this much faster, relative to the faster one, and by
+     * {@link #RUNTIME_TIE_NANOS} at least. Two copies of the same matcher, on 600 Java and Python
+     * cases, differed by less on 95% of them.
+     */
+    private static final double RUNTIME_TIE_RATIO = 0.10;
+    private static final long RUNTIME_TIE_NANOS = 50_000;
+
     private AnalyzeBenchmarks() {
     }
 
@@ -198,7 +206,11 @@ public final class AnalyzeBenchmarks {
         Map<String, Measurement> cases = measurements.stream().collect(Collectors.toMap(
                 value -> value.dataset + "\u0000" + value.caseName + "\u0000" + value.algorithm,
                 value -> value, (first, second) -> first, LinkedHashMap::new));
-        html.append("<h2>Pairwise comparison</h2><table><tr><th>Algorithm A</th><th>Algorithm B</th>")
+        html.append("<h2>Pairwise comparison</h2><p>A runtime wins when it is at least ")
+                .append(Math.round(RUNTIME_TIE_RATIO * 100)).append("% and ")
+                .append(RUNTIME_TIE_NANOS / 1000).append(" µs faster, otherwise it is a tie: smaller gaps are ")
+                .append("within the noise measured between two copies of the same matcher.</p>")
+                .append("<table><tr><th>Algorithm A</th><th>Algorithm B</th>")
                 .append("<th>Cases</th><th>Runtime A wins</th><th>Ties</th><th>Runtime B wins</th>")
                 .append("<th>Size A wins</th><th>Size ties</th><th>Size B wins</th>")
                 .append("<th>Perceived A wins</th><th>Perceived ties</th><th>Perceived B wins</th></tr>");
@@ -212,8 +224,10 @@ public final class AnalyzeBenchmarks {
                                 cases.get(value.dataset + "\u0000" + value.caseName + "\u0000" + second)})
                         .filter(pair -> pair[1] != null)
                         .toList();
-                long wins = pairs.stream().filter(pair -> pair[0].runtimeNanos < pair[1].runtimeNanos).count();
-                long losses = pairs.stream().filter(pair -> pair[0].runtimeNanos > pair[1].runtimeNanos).count();
+                long wins = pairs.stream().filter(pair -> isFaster(pair[0].runtimeNanos, pair[1].runtimeNanos))
+                        .count();
+                long losses = pairs.stream().filter(pair -> isFaster(pair[1].runtimeNanos, pair[0].runtimeNanos))
+                        .count();
                 long sizeWins = pairs.stream()
                         .filter(pair -> pair[0].scriptSize() < pair[1].scriptSize()).count();
                 long sizeLosses = pairs.stream()
@@ -239,6 +253,12 @@ public final class AnalyzeBenchmarks {
             }
         }
         html.append("</table>");
+    }
+
+    /** Whether a runtime is faster than another one by more than the measurement noise. */
+    static boolean isFaster(long runtime, long other) {
+        long gap = other - runtime;
+        return gap >= RUNTIME_TIE_NANOS && gap >= RUNTIME_TIE_RATIO * runtime;
     }
 
     private static void appendCaseDetails(StringBuilder html, List<Measurement> measurements) {
