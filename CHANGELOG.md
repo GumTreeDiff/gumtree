@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* The benchmark compares `stable`, `simple` and `pq` by default instead of only `stable` (`-Pmatchers` still selects the matchers)
 * The benchmark runs the matchers untimed on the first 20 cases of each dataset before measuring (`-PwarmUp=N`, 0 to disable), and computes the tree metrics before timing the matchers: the first Defects4J cases were timed 45% too slow, and the first matcher of each case paid for the metrics
 * **Breaking:** GumTree now requires Java 25 or later
 * **Breaking:** Removed the `rted-theta` matcher and the RTED algorithm, whose AGPL-3.0 license is incompatible with GumTree's LGPL-3.0

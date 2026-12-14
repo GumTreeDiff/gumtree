@@ -69,6 +69,8 @@ public class RunOnDataset {
     /** The system property giving the number of cases per dataset run untimed before measuring: 0 disables it. */
     public static final String WARM_UP_PROPERTY = "gumtree.benchmark.warmup";
     private static final int DEFAULT_WARM_UP_CASES = 20;
+    /** The matchers benchmarked when none is given. */
+    private static final List<String> DEFAULT_MATCHERS = List.of("stable", "simple", "pq");
     /** The number of changed nodes, reported as the nc column. */
     private static final EditCost NODE_COST = new NodeEditCost();
     /** The cost of the changes as a reader perceives them, reported as the pc column: lower is better. */
@@ -189,7 +191,7 @@ public class RunOnDataset {
                 PythonTreeSitterNgTreeGenerator.class.getAnnotation(Register.class));
     }
 
-    /** Resolves matcher names, possibly comma-separated, defaulting to stable when there is none. */
+    /** Resolves matcher names, possibly comma-separated, defaulting to the default matchers when there is none. */
     private static List<MatcherConfig> resolveMatchers(List<String> names) {
         List<MatcherConfig> configs = new ArrayList<>();
         for (String arg : names) {
@@ -200,7 +202,7 @@ public class RunOnDataset {
             }
         }
         if (configs.isEmpty()) {
-            configs.add(resolveMatcher("stable"));
+            DEFAULT_MATCHERS.forEach(name -> configs.add(resolveMatcher(name)));
         }
         return configs;
     }
