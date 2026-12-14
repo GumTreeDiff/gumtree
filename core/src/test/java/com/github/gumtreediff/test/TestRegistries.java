@@ -48,8 +48,14 @@ public class TestRegistries {
         TreeGenerators.getInstance().clear();
     }
 
+    /**
+     * Restores the registries the other tests rely on: the entries installed here are removed,
+     * otherwise tests that list the registered matchers would also run the test ones.
+     */
     @AfterEach
     public void rediscoverRegistries() {
+        Matchers.getInstance().clear();
+        TreeGenerators.getInstance().clear();
         Matchers.getInstance().discoverEntries();
         TreeGenerators.getInstance().discoverEntries();
     }
