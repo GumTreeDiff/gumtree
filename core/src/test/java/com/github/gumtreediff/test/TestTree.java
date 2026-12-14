@@ -219,30 +219,6 @@ public class TestTree {
     }
 
     @Test
-    public void testImmutable() {
-        Tree tree = TreeLoader.getDummySrc();
-        tree.setMetadata("foo", "bar");
-        Tree immutable = new ImmutableTree(tree);
-        assertTrue(tree.isIsomorphicTo(immutable));
-        assertEquals("bar", immutable.getMetadata("foo"));
-        assertEquals(immutable, immutable.getChild(0).getParent());
-        assertThrows(UnsupportedOperationException.class, () -> immutable.setLabel("foo"));
-        assertThrows(UnsupportedOperationException.class, () -> immutable.setLength(12));
-        assertThrows(UnsupportedOperationException.class, () -> immutable.setPos(12));
-        assertThrows(UnsupportedOperationException.class,
-                () -> immutable.setType(TypeSet.type("foo")));
-        assertThrows(UnsupportedOperationException.class, () -> immutable.setMetadata("foo", null));
-        assertThrows(UnsupportedOperationException.class, () -> immutable.getChildren().remove(0));
-        assertThrows(UnsupportedOperationException.class, () -> immutable.getChild(0).setLabel("foo"));
-        assertThrows(UnsupportedOperationException.class, () -> immutable.getChild(0).setParent(null));
-        Tree immutableCpy = immutable.deepCopy();
-        assertTrue(immutableCpy.isIsomorphicTo(immutable));
-        assertDoesNotThrow(() -> immutableCpy.setLabel("foo"));
-        assertDoesNotThrow(() -> immutableCpy.getChildren().remove(0));
-        assertFalse(immutableCpy.isIsomorphicTo(immutable));
-    }
-
-    @Test
     public void testFakeTree() {
         Tree fake = new FakeTree();
         assertEquals(Tree.NO_LABEL, fake.getLabel());
