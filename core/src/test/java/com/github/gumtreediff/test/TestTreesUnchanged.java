@@ -23,10 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -39,9 +41,11 @@ import com.github.gumtreediff.actions.EditScript;
 import com.github.gumtreediff.actions.EditScriptGenerator;
 import com.github.gumtreediff.actions.InsertDeleteChawatheScriptGenerator;
 import com.github.gumtreediff.actions.SimplifiedChawatheScriptGenerator;
+import com.github.gumtreediff.actions.cost.EditCost;
 import com.github.gumtreediff.actions.cost.NodeEditCost;
 import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.actions.model.Action;
+import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.matchers.Matcher;
 import com.github.gumtreediff.matchers.Matchers;
@@ -96,7 +100,8 @@ public class TestTreesUnchanged {
 
     @ParameterizedTest(name = "{0} on {1}")
     @MethodSource("matchersAndFixtures")
-    void pipelineLeavesTreesUnchanged(String matcherId, String fixture, Supplier<Pair<Tree, Tree>> trees) {
+    void pipelineLeavesTreesAndMappingsUnchanged(String matcherId, String fixture,
+            Supplier<Pair<Tree, Tree>> trees) {
         Pair<Tree, Tree> pair = trees.get();
         Tree src = pair.first;
         Tree dst = pair.second;
@@ -105,16 +110,24 @@ public class TestTreesUnchanged {
 
         MappingStore mappings = matcher(matcherId).match(src, dst);
         assertUnchanged("match", srcBefore, src, dstBefore, dst);
+        // Mapping compares its nodes by identity: a mapping added, removed or redirected shows up.
+        Set<Mapping> mappingsBefore = new HashSet<>(mappings.asSet());
 
+        // Generators and costs have no registry: add a new implementation to these lists.
         for (EditScriptGenerator generator : List.of(new ChawatheScriptGenerator(),
                 new SimplifiedChawatheScriptGenerator(), new InsertDeleteChawatheScriptGenerator())) {
             generator.computeActions(mappings);
-            assertUnchanged(generator.getClass().getSimpleName(), srcBefore, src, dstBefore, dst);
+            String step = generator.getClass().getSimpleName();
+            assertUnchanged(step, srcBefore, src, dstBefore, dst);
+            assertEquals(mappingsBefore, mappings.asSet(), "After " + step + ", the mappings changed");
         }
 
-        new NodeEditCost().of(mappings);
-        new PerceivedEditCost().of(mappings);
-        assertUnchanged("the edit costs", srcBefore, src, dstBefore, dst);
+        for (EditCost cost : List.of(new NodeEditCost(), new PerceivedEditCost())) {
+            cost.of(mappings);
+            String step = cost.getClass().getSimpleName();
+            assertUnchanged(step, srcBefore, src, dstBefore, dst);
+            assertEquals(mappingsBefore, mappings.asSet(), "After " + step + ", the mappings changed");
+        }
     }
 
     @ParameterizedTest(name = "{0} on {1}")
