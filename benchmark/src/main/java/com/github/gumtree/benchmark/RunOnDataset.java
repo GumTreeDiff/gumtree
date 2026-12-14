@@ -65,7 +65,11 @@ import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.utils.Pair;
 
 public class RunOnDataset {
-    private static final int TIME_MEASURES = 5;
+    /** The system property giving the number of timed runs of each matcher on each case. */
+    public static final String RUNS_PROPERTY = "gumtree.benchmark.runs";
+    /** More runs do not make the medians steadier: the noise comes from one JVM run to the next. */
+    private static final int DEFAULT_RUNS = 3;
+    private static int timeMeasures;
     /** The system property giving the number of cases per dataset run untimed before measuring: 0 disables it. */
     public static final String WARM_UP_PROPERTY = "gumtree.benchmark.warmup";
     private static final int DEFAULT_WARM_UP_CASES = 20;
@@ -96,6 +100,10 @@ public class RunOnDataset {
             System.exit(1);
         }
         ROOT_FOLDER = new File(args[0]).getAbsolutePath();
+        timeMeasures = Integer.getInteger(RUNS_PROPERTY, DEFAULT_RUNS);
+        if (timeMeasures < 1) {
+            throw new IllegalArgumentException("The number of runs must be at least 1, got " + timeMeasures);
+        }
         installGenerators();
 
         File outputFile = new File(args[1]);
@@ -107,7 +115,7 @@ public class RunOnDataset {
 
         if (!append) {
             StringBuilder header = new StringBuilder("dataset;case;algorithm;");
-            for (int i = 1; i <= TIME_MEASURES; i++) {
+            for (int i = 1; i <= timeMeasures; i++) {
                 header.append("t").append(i).append(";");
             }
             header.append("s;ni;nd;nu;nm;nc;pc");
@@ -326,9 +334,9 @@ public class RunOnDataset {
 
     private static void handleMatcher(String file, String matcher, Matcher m,
             TreeContext src, TreeContext dst) throws IOException {
-        long[] times = new long[TIME_MEASURES];
+        long[] times = new long[timeMeasures];
         MappingStore mappings = null;
-        for (int i = 0; i < TIME_MEASURES; i++) {
+        for (int i = 0; i < timeMeasures; i++) {
             long startedTime = System.nanoTime();
             mappings = m.match(src.getRoot(), dst.getRoot());
             long elapsedTime = System.nanoTime() - startedTime;
@@ -360,7 +368,7 @@ public class RunOnDataset {
         OUTPUT.append(new File(ROOT_FOLDER).getName() + ";");
         OUTPUT.append(file + ";");
         OUTPUT.append(matcher + ";");
-        for (int i = 0; i < TIME_MEASURES; i++)
+        for (int i = 0; i < timeMeasures; i++)
             OUTPUT.append(times[i] + ";");
         int size = s.size();
         OUTPUT.append(size + ";");

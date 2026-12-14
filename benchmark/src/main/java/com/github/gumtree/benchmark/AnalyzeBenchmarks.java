@@ -36,8 +36,6 @@ import java.util.stream.Collectors;
  * Generates a standalone HTML report from benchmark CSV files.
  */
 public final class AnalyzeBenchmarks {
-    private static final int RUNTIME_SAMPLES = 5;
-
     private AnalyzeBenchmarks() {
     }
 
@@ -74,26 +72,29 @@ public final class AnalyzeBenchmarks {
             List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
             List<Measurement> result = new ArrayList<>();
             boolean hasDataset = !lines.isEmpty() && lines.get(0).startsWith("dataset;");
+            int runtimeSamples = lines.isEmpty() ? 0 : countRuntimeColumns(lines.get(0));
             for (int i = 1; i < lines.size(); i++) {
                 String[] fields = lines.get(i).split(";", -1);
                 int offset = hasDataset ? 1 : 0;
-                if (fields.length < offset + 12) {
+                // The columns after the runtimes: s, ni, nd, nu and nm, then the edit costs nc and pc.
+                int after = offset + 2 + runtimeSamples;
+                if (runtimeSamples == 0 || fields.length < after + 5) {
                     continue;
                 }
-                long[] runtimes = new long[RUNTIME_SAMPLES];
-                for (int sample = 0; sample < RUNTIME_SAMPLES; sample++) {
+                long[] runtimes = new long[runtimeSamples];
+                for (int sample = 0; sample < runtimeSamples; sample++) {
                     runtimes[sample] = Long.parseLong(fields[offset + 2 + sample]);
                 }
                 // The edit costs, absent from reports written before they were measured.
-                boolean hasCosts = fields.length >= offset + 14;
+                boolean hasCosts = fields.length >= after + 7;
                 result.add(new Measurement(
                         hasDataset ? fields[0] : file.getFileName().toString().replace(".csv", ""),
                         fields[offset], fields[offset + 1], median(runtimes),
-                        Long.parseLong(fields[offset + 7]), Long.parseLong(fields[offset + 8]),
-                        Long.parseLong(fields[offset + 9]), Long.parseLong(fields[offset + 10]),
-                        Long.parseLong(fields[offset + 11]),
-                        hasCosts ? Double.parseDouble(fields[offset + 12]) : Double.NaN,
-                        hasCosts ? Double.parseDouble(fields[offset + 13]) : Double.NaN));
+                        Long.parseLong(fields[after]), Long.parseLong(fields[after + 1]),
+                        Long.parseLong(fields[after + 2]), Long.parseLong(fields[after + 3]),
+                        Long.parseLong(fields[after + 4]),
+                        hasCosts ? Double.parseDouble(fields[after + 5]) : Double.NaN,
+                        hasCosts ? Double.parseDouble(fields[after + 6]) : Double.NaN));
             }
             return result;
         } catch (IOException e) {
@@ -257,6 +258,18 @@ public final class AnalyzeBenchmarks {
         html.append("</table>");
     }
 
+    /** The number of runtime columns (t1, t2...) in a report header: 5 in reports that predate the runs option. */
+    static int countRuntimeColumns(String header) {
+        int count = 0;
+        for (String column : header.split(";")) {
+            if (column.matches("t[0-9]*")) {
+                count++;
+            }
+        }
+        return count == 0 ? 5 : count;
+    }
+
+    /** The median of the runtimes, the upper one for an even number of runs. */
     private static long median(long[] values) {
         long[] copy = values.clone();
         java.util.Arrays.sort(copy);
