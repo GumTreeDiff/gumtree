@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Fix the scrollbar marks of the webdiff tree view, which could stay blank or show the previous diff until the window was resized: Monaco erased them when it resized their canvas as the page settled
 * Fix webdiff, where a matcher chosen in the settings kept the defaults of the matchers used before it, and could give their diff: `GumtreeProperties.tryConfigure` no longer stores the default value it returns, so the same properties can configure several matchers
 * The benchmark report analyzes only the latest run instead of every CSV kept in `build/reports/benchmark`, one after the other. `-Preport=<file.csv>` analyzes another run
 * **Breaking:** Remove `ImmutableTree`, a read-only copy of a tree that GumTree did not use

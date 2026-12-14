@@ -375,6 +375,12 @@ require(['vs/editor/editor.main'], function() {
             decorate(leftChanges, leftEditor, config.left.ranges);
             decorate(rightChanges, rightEditor, config.right.ranges);
         };
+        // Monaco can resize the canvas of the scrollbar marks (overview ruler) after drawing them,
+        // when the page settles right after the editors are created, and resizing a canvas erases
+        // it: the marks then only showed after the window was resized. Redrawing at the next frame
+        // after each layout change keeps them.
+        [leftEditor, rightEditor].forEach(editor =>
+            editor.onDidLayoutChange(() => requestAnimationFrame(() => editor.render(true))));
         decorateAll();
         onThemeChange(decorateAll);
 
