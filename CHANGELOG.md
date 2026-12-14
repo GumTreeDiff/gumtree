@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* The benchmark report analyzes only the latest run instead of every CSV kept in `build/reports/benchmark`, one after the other. `-Preport=<file.csv>` analyzes another run
 * **Breaking:** Remove `ImmutableTree`, a read-only copy of a tree that GumTree did not use
 * The benchmark no longer favors the matchers listed last: each matcher runs once untimed on a case, then the timed runs interleave the matchers in an order that rotates from one case to the next. Before, the same matcher listed first was about 19% slower than listed second and slower on 87% of the cases. In the pairwise comparison of the report, a runtime only wins when it is at least 10% and 50 µs faster, which two copies of the same matcher are on 5% of the cases
 * The benchmark times each matcher 3 times per case instead of 5, and `-Pruns=N` sets that number: on 600 Java and Python cases, the medians of 5 runs were no steadier from one benchmark to the next than those of 3. The analysis reads reports with any number of runs

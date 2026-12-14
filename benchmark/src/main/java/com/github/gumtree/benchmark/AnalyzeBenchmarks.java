@@ -30,10 +30,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Generates a standalone HTML report from benchmark CSV files.
+ * Generates a standalone HTML report from one benchmark CSV file: the given one, or the latest run
+ * of the given directory.
  */
 public final class AnalyzeBenchmarks {
     /**
@@ -43,35 +45,43 @@ public final class AnalyzeBenchmarks {
      */
     private static final double RUNTIME_TIE_RATIO = 0.10;
     private static final long RUNTIME_TIE_NANOS = 50_000;
+    /** The CSV files written by RunBenchmarks, whose names sort in the order of the runs. */
+    private static final Pattern REPORT_NAME = Pattern.compile("benchmark-\\d{8}-\\d{9}\\.csv");
 
     private AnalyzeBenchmarks() {
     }
 
     public static void main(String[] args) throws IOException {
         if (args.length != 2) {
-            throw new IllegalArgumentException("Expected REPORT_DIRECTORY OUTPUT_HTML");
+            throw new IllegalArgumentException("Expected REPORT_FILE_OR_DIRECTORY OUTPUT_HTML");
         }
-        Path reportDirectory = Path.of(args[0]);
+        Path report = latestReport(Path.of(args[0]));
         Path output = Path.of(args[1]);
-        List<Run> runs;
-        if (Files.isRegularFile(reportDirectory)) {
-            runs = List.of(new Run(reportDirectory.getFileName().toString(), read(reportDirectory)));
-        } else {
-            try (var files = Files.list(reportDirectory)) {
-                runs = files.filter(path -> path.getFileName().toString().endsWith(".csv"))
-                        .sorted(Comparator.<Path, String>comparing(path -> path.getFileName().toString()).reversed())
-                        .map(path -> new Run(path.getFileName().toString(), read(path)))
-                        .collect(Collectors.toList());
-            }
-        }
-        if (runs.isEmpty() || runs.stream().allMatch(run -> run.measurements().isEmpty())) {
-            throw new IllegalArgumentException("No benchmark CSV files found in " + reportDirectory);
+        Run run = new Run(report.getFileName().toString(), read(report));
+        if (run.measurements().isEmpty()) {
+            throw new IllegalArgumentException("No measurements in " + report);
         }
         if (output.getParent() != null) {
             Files.createDirectories(output.getParent());
         }
         try (BufferedWriter writer = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
-            writer.write(render(runs));
+            writer.write(render(List.of(run)));
+        }
+    }
+
+    /**
+     * The report to analyze: the given file, or the latest run of the given directory. The names
+     * carry the start time of the run, so the latest one is the last in name order.
+     */
+    static Path latestReport(Path fileOrDirectory) throws IOException {
+        if (Files.isRegularFile(fileOrDirectory)) {
+            return fileOrDirectory;
+        }
+        try (var files = Files.list(fileOrDirectory)) {
+            return files.filter(path -> REPORT_NAME.matcher(path.getFileName().toString()).matches())
+                    .max(Comparator.comparing(path -> path.getFileName().toString()))
+                    .orElseThrow(() -> new IllegalArgumentException("No benchmark CSV in " + fileOrDirectory
+                            + ": run runBenchmark, or pass -Preport=<file>"));
         }
     }
 

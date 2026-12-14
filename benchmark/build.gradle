@@ -86,7 +86,7 @@ tasks.register('runBenchmark', JavaExec) {
 
 tasks.register('analyzeBenchmark', JavaExec) {
     group = 'benchmark'
-    description = 'Analyzes benchmark CSV files and outputs a standalone HTML report.'
+    description = 'Analyzes the latest benchmark CSV (or -Preport=<file>) into a standalone HTML report.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.github.gumtree.benchmark.AnalyzeBenchmarks'
     onlyIf {
@@ -95,7 +95,9 @@ tasks.register('analyzeBenchmark', JavaExec) {
     doFirst {
         file("${project.layout.buildDirectory.get()}/reports/benchmark").mkdirs()
     }
-    args = ["${project.layout.buildDirectory.get()}/reports/benchmark",
+    // A file given with -Preport, otherwise the directory, where the analysis takes the latest run.
+    args = [project.findProperty('report') ? project.file(project.property('report')).absolutePath
+                    : "${project.layout.buildDirectory.get()}/reports/benchmark",
             "${project.layout.buildDirectory.get()}/reports/benchmark/analysis.html"]
 }
 
