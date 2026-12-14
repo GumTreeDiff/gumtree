@@ -28,6 +28,11 @@ import com.github.gumtreediff.tree.Tree;
  * Interface for matchers that produce mappings between the nodes of a src and
  * dst AST.
  *
+ * <p>Matchers only read the trees: they must not change them, including their metadata and
+ * parent links, and must give the same mappings when run again on the same trees. Several
+ * matchers can run one after the other, or in parallel, on the same trees.
+ * {@code TestTreesUnchanged} checks this for the registered matchers.
+ *
  * @see MappingStore
  * @see Tree
  */
@@ -37,6 +42,7 @@ public interface Matcher extends Configurable {
      * Compute and return the mappings between a provided src and dst AST.
      * The mappings are added as a side effect in the provided mapping store.
      * The provided mapping store is return as well to allow chaining.
+     * The mapping store is the only thing a matcher changes.
      */
     MappingStore match(Tree src, Tree dst, MappingStore mappings);
 

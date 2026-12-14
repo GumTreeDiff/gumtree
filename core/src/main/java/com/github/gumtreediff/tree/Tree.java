@@ -329,9 +329,12 @@ public interface Tree {
      */
     String toTreeString();
 
-    /*
-     * Returns the metrics object computed for this node. This object is lazily computed
-     * when first requested. When metrics have been computed, the tree must remain unchanged.
+    /**
+     * Returns the metrics of this node: the size, height, hashes, depth and position used by
+     * the matchers. The metrics of the whole tree are computed the first time any of its nodes
+     * is asked for them, then cached and never updated. Matchers rely on them, so change a tree
+     * before matching it, or work on a {@link #deepCopy()}. The first call writes the metrics of
+     * every node: call it before sharing a tree between threads.
      */
     TreeMetrics getMetrics();
 

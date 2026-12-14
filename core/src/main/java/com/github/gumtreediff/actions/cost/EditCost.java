@@ -30,7 +30,8 @@ import com.github.gumtreediff.matchers.MappingStore;
 @FunctionalInterface
 public interface EditCost {
     /**
-     * Computes the cost of the changes described by the given mappings.
+     * Computes the cost of the changes described by the given mappings. Computing a cost
+     * changes neither the mappings nor their trees.
      *
      * @param mappings the mappings between two trees
      * @return the cost, lower is better

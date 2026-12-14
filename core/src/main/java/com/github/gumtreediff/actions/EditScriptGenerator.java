@@ -24,6 +24,9 @@ import com.github.gumtreediff.matchers.MappingStore;
 /**
  * Interface for script generators that compute edit scripts from mappings.
  *
+ * <p>Generators must change neither the mappings nor their trees. A generator that needs to
+ * transform a tree works on a copy, as {@link ChawatheScriptGenerator} does with the source.
+ *
  * @see MappingStore
  * @see EditScript
  */
