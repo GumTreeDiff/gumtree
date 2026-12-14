@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -37,6 +38,7 @@ import com.github.gumtreediff.matchers.CompositeMatchers.CompositeMatcher;
 import com.github.gumtreediff.matchers.ConfigurationOptions;
 import com.github.gumtreediff.matchers.GumtreeProperties;
 import com.github.gumtreediff.matchers.Matcher;
+import com.github.gumtreediff.matchers.Matchers;
 import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.AbstractSubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedyBottomUpMatcher;
@@ -168,5 +170,33 @@ class TestGumtreeProperties {
 
         assertTrue(composite.getApplicableOptions().containsAll(opGreedySubTree.get().getApplicableOptions()));
         assertTrue(composite.getApplicableOptions().containsAll(opGreedyBottomUp.get().getApplicableOptions()));
+    }
+
+    @Test
+    void readingAnOptionDoesNotStoreItsDefault() {
+        GumtreeProperties properties = new GumtreeProperties();
+        assertEquals(0.5, properties.tryConfigure(ConfigurationOptions.bu_minsim, 0.5));
+        assertNull(properties.get(ConfigurationOptions.bu_minsim));
+        assertEquals(0.2, properties.tryConfigure(ConfigurationOptions.bu_minsim, 0.2));
+    }
+
+    @Test
+    void readingAnOptionGivesTheValueSet() {
+        GumtreeProperties properties = new GumtreeProperties();
+        properties.put(ConfigurationOptions.bu_minsize, 42);
+        assertEquals(42, properties.tryConfigure(ConfigurationOptions.bu_minsize, 1000));
+    }
+
+    /**
+     * Webdiff configures every matcher chosen in its settings with the same properties: a matcher
+     * must not leave its defaults there, or the next one takes them for values set by the user.
+     */
+    @Test
+    void configuringAMatcherLeavesThePropertiesUnchanged() {
+        GumtreeProperties properties = new GumtreeProperties();
+        for (var entry : Matchers.getInstance().getEntries()) {
+            Matchers.getInstance().getMatcher(entry.id).configure(properties);
+            assertEquals("{}", properties.toString(), entry.id + " stored its defaults in the properties");
+        }
     }
 }

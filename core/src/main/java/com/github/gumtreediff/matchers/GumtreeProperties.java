@@ -39,38 +39,39 @@ public class GumtreeProperties {
     }
 
     /**
-     * Adds a default value in the properties if there is not a property name passed
-     * as argument
+     * The value set for a property, or null when none is set. It only reads: a matcher's defaults
+     * never end up in the properties, so the same properties can configure several matchers.
      *
-     * @param propertyName name of the property to check
-     * @param value value to put in properties if the name does not exist.
+     * @param propertyName name of the property
      */
-    private Object setIfNotPresent(String propertyName, Object value) {
-        if (!properties.containsKey(propertyName)) {
-            properties.put(propertyName, value);
-            return value;
-        }
+    private Object valueOf(String propertyName) {
         return properties.get(propertyName);
     }
 
+    /**
+     * The value set for a property, or the given default when none is set. The default is not
+     * stored: otherwise, a matcher configured later with the same properties would take the
+     * defaults of this one for values set by the user.
+     */
     public String tryConfigure(ConfigurationOptions propertyName, String value) {
         return tryConfigure(propertyName.name(), value);
     }
 
     private String tryConfigure(String propertyName, String value) {
-        Object property = setIfNotPresent(propertyName, value);
+        Object property = valueOf(propertyName);
         if (property != null)
             return property.toString();
 
         return value;
     }
 
+    /** The value set for a property, or the given default, not stored, when none is set. */
     public int tryConfigure(ConfigurationOptions propertyName, int value) {
         return tryConfigure(propertyName.name(), value);
     }
 
     private int tryConfigure(String propertyName, int value) {
-        Object property = setIfNotPresent(propertyName, value);
+        Object property = valueOf(propertyName);
         if (property != null) {
             try {
                 return Integer.parseInt(property.toString());
@@ -82,12 +83,14 @@ public class GumtreeProperties {
         return value;
     }
 
+    /** The value set for a property, or the given default, not stored, when none is set. */
     public double tryConfigure(ConfigurationOptions propertyName, double value) {
         return tryConfigure(propertyName.name(), value);
     }
 
+    /** The value set for a property, or the given default, not stored, when none is set. */
     public double tryConfigure(String propertyName, double value) {
-        Object property = setIfNotPresent(propertyName, value);
+        Object property = valueOf(propertyName);
         if (property != null) {
             try {
                 return Double.parseDouble(property.toString());

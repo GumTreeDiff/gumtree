@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Fix webdiff, where a matcher chosen in the settings kept the defaults of the matchers used before it, and could give their diff: `GumtreeProperties.tryConfigure` no longer stores the default value it returns, so the same properties can configure several matchers
 * The benchmark report analyzes only the latest run instead of every CSV kept in `build/reports/benchmark`, one after the other. `-Preport=<file.csv>` analyzes another run
 * **Breaking:** Remove `ImmutableTree`, a read-only copy of a tree that GumTree did not use
 * The benchmark no longer favors the matchers listed last: each matcher runs once untimed on a case, then the timed runs interleave the matchers in an order that rotates from one case to the next. Before, the same matcher listed first was about 19% slower than listed second and slower on 87% of the cases. In the pairwise comparison of the report, a runtime only wins when it is at least 10% and 50 µs faster, which two copies of the same matcher are on 5% of the cases

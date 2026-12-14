@@ -109,7 +109,7 @@ public class TestJdtMatching {
 
         properties = new GumtreeProperties();
         // Using min = 1, the imports and package declaration are mapped.
-        properties.tryConfigure(ConfigurationOptions.st_minprio, 1);
+        properties.put(ConfigurationOptions.st_minprio, 1);
 
         Tree typeDeclaration = leftContext.getRoot().getChildren().stream()
                 .filter(e -> e.getType().name.equals("TypeDeclaration")).findFirst().get();
@@ -162,8 +162,8 @@ public class TestJdtMatching {
 
         GumtreeProperties properties = new GumtreeProperties();
         // Using min = 1, the imports and package declaration are mapped.
-        properties.tryConfigure(ConfigurationOptions.st_minprio, 1);
-        properties.tryConfigure(ConfigurationOptions.bu_minsize, 3000);
+        properties.put(ConfigurationOptions.st_minprio, 1);
+        properties.put(ConfigurationOptions.bu_minsize, 3000);
 
         Tree typeDeclaration = leftContext.getRoot().getChildren().stream()
                 .filter(e -> e.getType().name.equals("TypeDeclaration")).findFirst().get();
@@ -356,7 +356,7 @@ public class TestJdtMatching {
         ConfigurableMatcher configurableMatcher = (ConfigurableMatcher) matcher;
         GumtreeProperties properties = new GumtreeProperties();
         // With 1001 fails
-        properties.tryConfigure(ConfigurationOptions.bu_minsize, 1002);
+        properties.put(ConfigurationOptions.bu_minsize, 1002);
 
         configurableMatcher.configure(properties);
 
@@ -394,7 +394,7 @@ public class TestJdtMatching {
         GumtreeProperties properties = new GumtreeProperties();
         // Let's try with Min height = 1:
 
-        properties.tryConfigure(ConfigurationOptions.st_minprio, 1);
+        properties.put(ConfigurationOptions.st_minprio, 1);
 
         configurableMatcher.configure(properties);
 
@@ -424,7 +424,7 @@ public class TestJdtMatching {
 
         // Now check unmapped when Min = 2 (Default)
         properties = new GumtreeProperties();
-        properties.tryConfigure(ConfigurationOptions.st_minprio, 2);
+        properties.put(ConfigurationOptions.st_minprio, 2);
         assertEquals(2, properties.get(ConfigurationOptions.st_minprio));
         greedyMatcher.configure(properties);
         mappingsFromGreedy = greedyMatcher.match(leftContext.getRoot(), rightContext.getRoot());
