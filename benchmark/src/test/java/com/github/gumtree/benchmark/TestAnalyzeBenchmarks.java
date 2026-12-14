@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -46,6 +47,21 @@ public class TestAnalyzeBenchmarks {
         Path older = Files.writeString(dir.resolve("benchmark-20261212-203256496.csv"), "");
         Files.writeString(dir.resolve("benchmark-20261214-160850762.csv"), "");
         assertEquals(older, AnalyzeBenchmarks.latestReport(older));
+    }
+
+    @Test
+    void titlesARunWithItsStartTime() {
+        assertEquals("2026-12-14 16:08", AnalyzeBenchmarks.runTitle(
+                new AnalyzeBenchmarks.Run("benchmark-20261214-160850762.csv", 3, List.of())));
+        assertEquals("other.csv", AnalyzeBenchmarks.runTitle(new AnalyzeBenchmarks.Run("other.csv", 3, List.of())));
+    }
+
+    @Test
+    void opensACaseInWebdiffFromTheRepositoryRoot() {
+        var value = new AnalyzeBenchmarks.Measurement("gh-java", "before/h2/c7400dc/Recover.java", "stable",
+                0, 0, 0, 0, 0, 0, 0, 0);
+        assertEquals("gumtree webdiff benchmark/datasets/gh-java/before/h2/c7400dc/Recover.java "
+                + "benchmark/datasets/gh-java/after/h2/c7400dc/Recover.java", AnalyzeBenchmarks.webdiffCommand(value));
     }
 
     @Test
