@@ -43,6 +43,7 @@ import com.github.gumtreediff.matchers.heuristic.XyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.AbstractSubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
+import com.github.gumtreediff.matchers.heuristic.gt.HybridBottomUpMatcher;
 
 class TestGumtreeProperties {
     @Test
@@ -98,6 +99,20 @@ class TestGumtreeProperties {
         assertEquals(2, options.size());
         assertTrue(options.contains(ConfigurationOptions.bu_minsim));
         assertTrue(options.contains(ConfigurationOptions.bu_minsize));
+    }
+
+    @Test
+    void testHybridBottomUpMatcher() {
+        HybridBottomUpMatcher matcher = new HybridBottomUpMatcher();
+        GumtreeProperties properties = new GumtreeProperties();
+
+        properties.put(ConfigurationOptions.bu_minsim, 0.42);
+        properties.put(ConfigurationOptions.bu_minsize, 7);
+        matcher.configure(properties);
+        assertEquals(0.42, matcher.getSimThreshold(), 0);
+        assertEquals(7, matcher.getSizeThreshold());
+
+        assertTrue(matcher.getApplicableOptions().contains(ConfigurationOptions.bu_minsize));
     }
 
     @Test
