@@ -25,6 +25,7 @@ import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.tree.FakeTree;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeUtils;
+import com.github.gumtreediff.utils.SequenceAlgorithms;
 
 import java.util.*;
 
@@ -222,28 +223,10 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
     }
 
     private List<Mapping> lcs(List<Tree> x, List<Tree> y) {
-        int m = x.size();
-        int n = y.size();
         List<Mapping> lcs = new ArrayList<>();
-
-        int[][] opt = new int[m + 1][n + 1];
-        for (int i = m - 1; i >= 0; i--) {
-            for (int j = n - 1; j >= 0; j--) {
-                if (cpyMappings.getSrcForDst(y.get(j)).equals(x.get(i))) opt[i][j] = opt[i + 1][j + 1] + 1;
-                else  opt[i][j] = Math.max(opt[i + 1][j], opt[i][j + 1]);
-            }
-        }
-
-        int i = 0, j = 0;
-        while (i < m && j < n) {
-            if (cpyMappings.getSrcForDst(y.get(j)).equals(x.get(i))) {
-                lcs.add(new Mapping(x.get(i), y.get(j)));
-                i++;
-                j++;
-            } else if (opt[i + 1][j] >= opt[i][j + 1]) i++;
-            else j++;
-        }
-
+        for (int[] match : SequenceAlgorithms.longestCommonSubsequence(x, y,
+                (a, b) -> cpyMappings.getSrcForDst(b) == a))
+            lcs.add(new Mapping(x.get(match[0]), y.get(match[1])));
         return lcs;
     }
 }

@@ -237,4 +237,27 @@ public class TestActionGenerator {
 
         assertEquals(1, actions.size());
     }
+
+    @Test
+    void testAlignChildrenOfAWideNode() {
+        // The children were aligned with a table of (n + 1)^2 ints, 900 MB here.
+        int n = 15_000;
+        Tree t1 = new DefaultTree(TypeSet.type("root"));
+        Tree t2 = new DefaultTree(TypeSet.type("root"));
+        for (int i = 0; i < n; i++) {
+            t1.addChild(new DefaultTree(TypeSet.type("a"), Integer.toString(i)));
+            t2.addChild(new DefaultTree(TypeSet.type("a"), Integer.toString((i + 1) % n)));
+        }
+        MappingStore mp = new MappingStore(t1, t2);
+        mp.addMapping(t1, t2);
+        for (int i = 0; i < n; i++)
+            mp.addMapping(t1.getChild(i), t2.getChild((i - 1 + n) % n));
+
+        EditScript actions = new ChawatheScriptGenerator().computeActions(mp);
+
+        assertEquals(1, actions.size());
+        Move move = (Move) actions.get(0);
+        assertEquals("0", move.getNode().getLabel());
+        assertEquals(n - 1, move.getPosition());
+    }
 }

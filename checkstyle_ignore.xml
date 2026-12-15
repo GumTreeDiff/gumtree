@@ -7,6 +7,7 @@
     <suppress files=".*IndentingXMLStreamWriter.java" checks=".*"/>
     <suppress files=".*StreamWriterDelegate.java" checks=".*"/>
     <suppress files=".*Indentation.java" checks=".*"/>
+    <suppress files=".*MyersLcs.java" checks="RegexpHeader"/>
     <suppress files=".*CTreeGenerator.java" checks="Indentation"/>
     <suppress files=".*View.java" checks="Indentation"/>
     <suppress files=".*View.java" checks="LineLength"/>

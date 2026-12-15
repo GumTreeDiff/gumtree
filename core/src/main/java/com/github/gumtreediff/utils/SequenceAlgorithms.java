@@ -20,9 +20,11 @@
 
 package com.github.gumtreediff.utils;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiPredicate;
 
 import com.github.gumtreediff.tree.Tree;
 
@@ -30,21 +32,40 @@ public final class SequenceAlgorithms {
     private SequenceAlgorithms() {}
 
     /**
-     * Returns the longest common subsequence between two strings.
+     * Returns the longest common subsequence between two strings, with the algorithm of Myers.
      *
      * @return a list of size 2 int arrays that corresponds
      *     to match of index in sequence 1 to index in sequence 2.
      */
     public static List<int[]> longestCommonSubsequence(String s0, String s1) {
-        int[][] lengths = new int[s0.length() + 1][s1.length() + 1];
-        for (int i = 0; i < s0.length(); i++)
-            for (int j = 0; j < s1.length(); j++)
-                if (s0.charAt(i) == (s1.charAt(j)))
-                    lengths[i + 1][j + 1] = lengths[i][j] + 1;
-                else
-                    lengths[i + 1][j + 1] = Math.max(lengths[i + 1][j], lengths[i][j + 1]);
+        return longestCommonSubsequence(chars(s0), chars(s1), Character::equals);
+    }
 
-        return extractIndexes(lengths, s0.length(), s1.length());
+    private static List<Character> chars(String s) {
+        return new AbstractList<>() {
+            @Override
+            public Character get(int index) {
+                return s.charAt(index);
+            }
+
+            @Override
+            public int size() {
+                return s.length();
+            }
+        };
+    }
+
+    /**
+     * Returns a longest common subsequence of two lists, where an element of s0 matches an element
+     * of s1 when {@code equal} holds for them, in this order. It uses the algorithm of Myers, in
+     * O((m + n) D) time where D is the number of unmatched elements, and O(m + n) space.
+     *
+     * @return a list of size 2 int arrays that corresponds
+     *     to match of index in sequence 1 to index in sequence 2, in increasing order.
+     */
+    public static <A, B> List<int[]> longestCommonSubsequence(List<A> s0, List<B> s1,
+            BiPredicate<? super A, ? super B> equal) {
+        return MyersLcs.compute(s0, s1, equal);
     }
 
     /**

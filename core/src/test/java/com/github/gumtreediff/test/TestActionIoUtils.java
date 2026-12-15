@@ -109,27 +109,27 @@ public class TestActionIoUtils {
         assertEquals("===\n" +
                 "move-tree\n" +
                 "---\n" +
-                "1 [1,11]\n" +
+                "2 [11,21]\n" +
                 "to\n" +
                 "0 [0,100]\n" +
-                "at 1", es.get(0).toString());
+                "at 0", es.get(0).toString());
         assertThat(ActionsIoUtils.toText(tc1, es, ms).toString(), containsString("===\n" +
                 "move-tree\n" +
                 "---\n" +
-                "1 [1,11]\n" +
+                "2 [11,21]\n" +
                 "to\n" +
                 "0 [0,100]\n" +
-                "at 1\n"));
+                "at 0\n"));
         assertThat(ActionsIoUtils.toJson(tc1, es, ms).toString(), containsString("  \"actions\": [\n" +
                 "    {\n" +
                 "      \"action\": \"move-tree\",\n" +
-                "      \"tree\": \"1 [1,11]\",\n" +
+                "      \"tree\": \"2 [11,21]\",\n" +
                 "      \"parent\": \"0 [0,100]\",\n" +
-                "      \"at\": 1\n" +
+                "      \"at\": 0\n" +
                 "    }\n" +
                 "  ]\n"));
         assertThat(ActionsIoUtils.toXml(tc1, es, ms).toString(), containsString("<actions>\n" +
-                "  <move-tree tree=\"1 [1,11]\" parent=\"0 [0,100]\" at=\"1\"/>\n" +
+                "  <move-tree tree=\"2 [11,21]\" parent=\"0 [0,100]\" at=\"0\"/>\n" +
                 "</actions>\n"));
     }
 
