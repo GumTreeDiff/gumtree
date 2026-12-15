@@ -44,6 +44,9 @@ import com.github.gumtreediff.matchers.heuristic.gt.AbstractSubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.HybridBottomUpMatcher;
+import com.github.gumtreediff.matchers.heuristic.gt.PqGramBottomUpMatcher;
+import com.github.gumtreediff.matchers.heuristic.gt.SimpleBottomUpMatcher;
+import com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher;
 
 class TestGumtreeProperties {
     @Test
@@ -112,7 +115,19 @@ class TestGumtreeProperties {
         assertEquals(0.42, matcher.getSimThreshold(), 0);
         assertEquals(7, matcher.getSizeThreshold());
 
-        assertTrue(matcher.getApplicableOptions().contains(ConfigurationOptions.bu_minsize));
+        assertEquals(Set.of(ConfigurationOptions.bu_minsim, ConfigurationOptions.bu_minsize),
+                matcher.getApplicableOptions());
+    }
+
+    @Test
+    void testSimpleBottomUpMatchersAcceptTheirSimilarityThreshold() {
+        for (SimpleBottomUpMatcher matcher : List.of(new SimpleBottomUpMatcher(), new StableBottomUpMatcher(),
+                new PqGramBottomUpMatcher(), new HybridBottomUpMatcher())) {
+            matcher.setOption(ConfigurationOptions.bu_minsim, 0.42);
+            assertEquals(0.42, matcher.getSimThreshold(), 0, matcher.getClass().getSimpleName());
+        }
+        assertTrue(new CompositeMatchers.StableGumtree().getApplicableOptions()
+                .contains(ConfigurationOptions.bu_minsim));
     }
 
     @Test

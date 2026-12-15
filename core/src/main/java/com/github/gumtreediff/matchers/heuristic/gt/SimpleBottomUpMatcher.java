@@ -55,6 +55,13 @@ public class SimpleBottomUpMatcher implements Matcher {
         simThreshold = properties.tryConfigure(ConfigurationOptions.bu_minsim, simThreshold);
     }
 
+    @Override
+    public Set<ConfigurationOptions> getApplicableOptions() {
+        Set<ConfigurationOptions> options = new HashSet<>();
+        options.add(ConfigurationOptions.bu_minsim);
+        return options;
+    }
+
     /** The minimum similarity of a match ({@code bu_minsim}), NaN for a threshold adapted to the sizes. */
     public double getSimThreshold() {
         return simThreshold;

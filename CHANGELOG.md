@@ -2,6 +2,7 @@
 
 ## Unreleased
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
+* Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-stable`, `gumtree-pq` and `gumtree-hybrid` although they use it
 * Fix the edit script generator and the webdiff label highlighting running out of memory on long sequences: they use Myers' LCS algorithm, in linear space
 * Fix the scrollbar marks of the webdiff tree view, which could stay blank or show the previous diff until the window was resized: Monaco erased them when it resized their canvas as the page settled
 * Fix webdiff, where a matcher chosen in the settings kept the defaults of the matchers used before it, and could give their diff: `GumtreeProperties.tryConfigure` no longer stores the default value it returns, so the same properties can configure several matchers
