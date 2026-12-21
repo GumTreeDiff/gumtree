@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Fix the matchers mapping two nodes to the same one, and the edit script missing a deletion, when a whole file is nested in the other version
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
 * Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-stable`, `gumtree-pq` and `gumtree-hybrid` although they use it
 * Fix the edit script generator and the webdiff label highlighting running out of memory on long sequences: they use Myers' LCS algorithm, in linear space

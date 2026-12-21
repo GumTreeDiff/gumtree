@@ -55,8 +55,11 @@ public class XyBottomUpMatcher implements Matcher {
     public MappingStore match(Tree src, Tree dst, MappingStore mappings) {
         for (var currentSrc : src.postOrder()) {
             if (currentSrc.isRoot()) {
-                mappings.addMapping(currentSrc, dst);
-                lastChanceMatch(mappings, currentSrc, dst);
+                // The subtree phase may have mapped a root to an inner node: keep the mappings one-to-one.
+                if (mappings.areBothUnmapped(currentSrc, dst))
+                    mappings.addMapping(currentSrc, dst);
+                if (mappings.has(currentSrc, dst))
+                    lastChanceMatch(mappings, currentSrc, dst);
             } else if (!(mappings.isSrcMapped(currentSrc) || currentSrc.isLeaf())) {
                 var dstCandidates = getDstCandidates(mappings, currentSrc);
                 Tree best = null;
@@ -98,7 +101,7 @@ public class XyBottomUpMatcher implements Matcher {
                 if (visitedDsts.contains(parent))
                     break;
                 visitedDsts.add(parent);
-                if (parent.getType() == src.getType() && !mappings.isDstMapped(parent))
+                if (parent.getType() == src.getType() && !mappings.isDstMapped(parent) && !parent.isRoot())
                     dstCandidates.add(parent);
                 mappedDescendant = parent;
             }
