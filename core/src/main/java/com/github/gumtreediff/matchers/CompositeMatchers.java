@@ -93,10 +93,10 @@ public class CompositeMatchers {
      * its best candidate only when it is, in turn, that candidate's best one, whatever their
      * similarity by default.
      */
-    @Register(id = "gumtree-stable", priority = Registry.Priority.MAXIMUM)
-    public static class StableGumtree extends CompositeMatcher {
-        public StableGumtree() {
-            super(new GreedySubtreeMatcher(), new StableBottomUpMatcher());
+    @Register(id = "gumtree-mutual", priority = Registry.Priority.MAXIMUM)
+    public static class MutualGumtree extends CompositeMatcher {
+        public MutualGumtree() {
+            super(new GreedySubtreeMatcher(), new MutualBottomUpMatcher());
         }
     }
 

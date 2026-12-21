@@ -23,7 +23,7 @@ package com.github.gumtreediff.matchers;
 import com.github.gumtreediff.actions.cost.EditCost;
 import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
-import com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher;
+import com.github.gumtreediff.matchers.heuristic.gt.MutualBottomUpMatcher;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Registry;
 
@@ -48,7 +48,7 @@ public class AutoMatchers {
     private static final double[] MIN_SIMILARITIES = {0.1, 0.2, 0.4, 0.6, 0.0};
 
     /**
-     * Runs {@code gumtree-stable} with several values of {@code st_minprio} and
+     * Runs {@code gumtree-mutual} with several values of {@code st_minprio} and
      * {@code bu_minsim}, in parallel, and keeps the mappings of lowest
      * {@link PerceivedEditCost perceived edit cost}.
      * On a tie, the first configuration of {@link #propertiesForSimple()} wins, so the result
@@ -86,7 +86,7 @@ public class AutoMatchers {
             List<Candidate> candidates = IntStream.range(0, configurations).parallel().mapToObj(rank -> {
                 GumtreeProperties properties = new GumtreeProperties();
                 properties.put(ConfigurationOptions.bu_minsim, MIN_SIMILARITIES[rank / MIN_PRIORITIES.length]);
-                Matcher bottomUp = new StableBottomUpMatcher();
+                Matcher bottomUp = new MutualBottomUpMatcher();
                 bottomUp.configure(properties);
                 MappingStore candidate = bottomUp.match(src, dst,
                         new MappingStore(topDownMappings.get(rank % MIN_PRIORITIES.length)));

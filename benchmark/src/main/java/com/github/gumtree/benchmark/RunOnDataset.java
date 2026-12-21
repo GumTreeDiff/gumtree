@@ -74,7 +74,7 @@ public class RunOnDataset {
     public static final String WARM_UP_PROPERTY = "gumtree.benchmark.warmup";
     private static final int DEFAULT_WARM_UP_CASES = 20;
     /** The matchers benchmarked when none is given. */
-    private static final List<String> DEFAULT_MATCHERS = List.of("stable", "simple", "pq");
+    private static final List<String> DEFAULT_MATCHERS = List.of("mutual", "simple", "pq");
     /** The number of changed nodes, reported as the nc column. */
     private static final EditCost NODE_COST = new NodeEditCost();
     /** The cost of the changes as a reader perceives them, reported as the pc column: lower is better. */
@@ -228,7 +228,7 @@ public class RunOnDataset {
     private static Map<String, Supplier<MatcherConfig>> getPresets() {
         Map<String, Supplier<MatcherConfig>> presets = new LinkedHashMap<>();
         // The matchers with their registered defaults.
-        presets.put("stable", () -> new MatcherConfig("stable", CompositeMatchers.StableGumtree::new));
+        presets.put("mutual", () -> new MatcherConfig("mutual", CompositeMatchers.MutualGumtree::new));
         presets.put("simple", () -> new MatcherConfig("simple", CompositeMatchers.SimpleGumtree::new));
         presets.put("pq", () -> new MatcherConfig("pq", CompositeMatchers.PqGumtree::new));
         presets.put("auto", () -> new MatcherConfig("auto",

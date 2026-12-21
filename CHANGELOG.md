@@ -3,14 +3,14 @@
 ## Unreleased
 * Fix the matchers mapping two nodes to the same one, and the edit script missing a deletion, when a whole file is nested in the other version
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
-* Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-stable`, `gumtree-pq` and `gumtree-hybrid` although they use it
+* Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-mutual`, `gumtree-pq` and `gumtree-hybrid` although they use it
 * Fix the edit script generator and the webdiff label highlighting running out of memory on long sequences: they use Myers' LCS algorithm, in linear space
 * Fix webdiff, where a matcher chosen in the settings kept the defaults of the matchers used before it: `GumtreeProperties.tryConfigure` no longer stores the default it returns
 * The benchmark report analyzes only the latest run, or the one given by `-Preport=<file.csv>`
 * **Breaking:** Remove `ImmutableTree`, a read-only copy of a tree that GumTree did not use
 * The benchmark no longer favors the matchers listed last: after one untimed run each, the timed runs interleave the matchers in an order that rotates from case to case
 * The benchmark times each matcher 3 times per case instead of 5 (`-Pruns=N` sets it)
-* The benchmark compares `stable`, `simple` and `pq` by default instead of only `stable` (`-Pmatchers` still selects the matchers)
+* The benchmark compares `mutual`, `simple` and `pq` by default instead of only `mutual` (`-Pmatchers` still selects the matchers)
 * The benchmark warms up the matchers on the first 20 cases of each dataset (`-PwarmUp=N`, 0 to disable) and computes the tree metrics before timing them
 * **Breaking:** GumTree now requires Java 25 or later
 * **Breaking:** Removed the `rted-theta` matcher and the RTED algorithm, whose AGPL-3.0 license is incompatible with GumTree's LGPL-3.0
@@ -32,7 +32,7 @@
 * `gumtree-auto` uses about 45% less CPU time for the same mappings
 * Add edit costs to compare the mappings of matchers (`com.github.gumtreediff.actions.cost`): `PerceivedEditCost` weighs the changes as a reader perceives them, `NodeEditCost` counts the changed nodes
 * **Breaking:** `gumtree-auto` keeps the configuration of lowest `PerceivedEditCost` instead of the shortest edit script, and also tries a `bu_minsim` of 0
-* The bottom-up phases of `gumtree-simple` and `gumtree-stable` are about 30% faster and the top-down phase about twice as fast, for the same mappings
+* The bottom-up phases of `gumtree-simple` and `gumtree-mutual` are about 30% faster and the top-down phase about twice as fast, for the same mappings
 * **Breaking:** Remove the `change-distiller` and `theta` matchers, the `ChangeDistillerLeavesMatcher`, `ChangeDistillerBottomUpMatcher` and `IdenticalSubtreeMatcherThetaA` classes, and the `cd_labsim`, `cd_maxleaves`, `cd_structsim1` and `cd_structsim2` properties
 * Fix the `xy` matcher, whose mappings could change from one run to the next
 * Fix the `xy` matcher, which could map several source nodes to the same destination node
@@ -40,9 +40,9 @@
 * **Breaking:** Remove the `gumtree-assignment` and `gumtree-contextual` matchers and the `AssignmentMatcher`, `ContextualMatcher` and `HungarianAlgorithm` classes
 * **Breaking:** Remove the `gumtree-simple-id` and `gumtree-hybrid-id` matchers and the `IdMatcher` class (the JDT generators still set the `id` metadata)
 * **Breaking:** Remove the `gumtree-classic-theta` matcher and its MTDiff optimizations (`LcsOptMatcherThetaB`, `UnmappedLeavesMatcherThetaC`, `InnerNodesMatcherThetaD`, `LeafMoveMatcherThetaE`, `CrossMoveMatcherThetaF`)
-* **Breaking:** `gumtree-stable` (formerly `gumtree-simple-stable`) is the default matcher instead of `gumtree-simple`, and `gumtree-simple-auto` is renamed `gumtree-auto`. Their classes are renamed `StableGumtree`, `AutoGumtree` and `StableBottomUpMatcher` (formerly `SimpleGumtreeStable`, `SimpleGumtreeAuto` and `SimpleMarriageBottomUpMatcher`)
+* **Breaking:** `gumtree-mutual` (formerly `gumtree-simple-stable`) is the default matcher instead of `gumtree-simple`, and `gumtree-simple-auto` is renamed `gumtree-auto`. Their classes are renamed `MutualGumtree`, `AutoGumtree` and `MutualBottomUpMatcher` (formerly `SimpleGumtreeStable`, `SimpleGumtreeAuto` and `SimpleMarriageBottomUpMatcher`)
 * `gumtree-pq` gives the children of its matched nodes a last chance matching, like the other GumTree matchers
-* **Breaking:** `gumtree-stable` matches a node with its best candidate whatever their similarity by default (a `bu_minsim` of 0, NaN restores the threshold adapted to their sizes)
+* **Breaking:** `gumtree-mutual` matches a node with its best candidate whatever their similarity by default (a `bu_minsim` of 0, NaN restores the threshold adapted to their sizes)
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code

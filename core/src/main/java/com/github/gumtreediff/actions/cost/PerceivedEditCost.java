@@ -56,7 +56,7 @@ public final class PerceivedEditCost implements EditCost {
         /**
          * The default weights. The node weight balances the two: lower, the cost rewards replacing
          * large parts of the trees (around 0.3 and below, a search minimizing it makes coarser diffs
-         * than gumtree-stable alone); higher, it comes down to counting the changed nodes. In a blind
+         * than gumtree-mutual alone); higher, it comes down to counting the changed nodes. In a blind
          * comparison of diffs chosen with 0.5 and 1, 0.5 was preferred on 7 of 8 files.
          */
         public static final Weights DEFAULT = new Weights(1, 0.5, 1, 0.5, 1, 1, 0.25);

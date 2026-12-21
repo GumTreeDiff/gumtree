@@ -46,7 +46,7 @@ import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.HybridBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.PqGramBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.SimpleBottomUpMatcher;
-import com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher;
+import com.github.gumtreediff.matchers.heuristic.gt.MutualBottomUpMatcher;
 
 class TestGumtreeProperties {
     @Test
@@ -72,9 +72,9 @@ class TestGumtreeProperties {
     }
 
     @Test
-    void testStableBottomUpMatcherThreshold() {
-        com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher matcher =
-                new com.github.gumtreediff.matchers.heuristic.gt.StableBottomUpMatcher();
+    void testMutualBottomUpMatcherThreshold() {
+        com.github.gumtreediff.matchers.heuristic.gt.MutualBottomUpMatcher matcher =
+                new com.github.gumtreediff.matchers.heuristic.gt.MutualBottomUpMatcher();
         matcher.configure(new GumtreeProperties());
         assertEquals(0, matcher.getSimThreshold());
         GumtreeProperties properties = new GumtreeProperties();
@@ -121,12 +121,12 @@ class TestGumtreeProperties {
 
     @Test
     void testSimpleBottomUpMatchersAcceptTheirSimilarityThreshold() {
-        for (SimpleBottomUpMatcher matcher : List.of(new SimpleBottomUpMatcher(), new StableBottomUpMatcher(),
+        for (SimpleBottomUpMatcher matcher : List.of(new SimpleBottomUpMatcher(), new MutualBottomUpMatcher(),
                 new PqGramBottomUpMatcher(), new HybridBottomUpMatcher())) {
             matcher.setOption(ConfigurationOptions.bu_minsim, 0.42);
             assertEquals(0.42, matcher.getSimThreshold(), 0, matcher.getClass().getSimpleName());
         }
-        assertTrue(new CompositeMatchers.StableGumtree().getApplicableOptions()
+        assertTrue(new CompositeMatchers.MutualGumtree().getApplicableOptions()
                 .contains(ConfigurationOptions.bu_minsim));
     }
 

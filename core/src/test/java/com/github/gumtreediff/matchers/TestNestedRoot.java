@@ -39,7 +39,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** The whole tree of a version is nested in the other version, under a root of the same type. */
 public class TestNestedRoot {
     static Stream<Matcher> matchers() {
-        return Stream.of(new CompositeMatchers.StableGumtree(), new CompositeMatchers.SimpleGumtree(),
+        return Stream.of(new CompositeMatchers.MutualGumtree(), new CompositeMatchers.SimpleGumtree(),
                 new CompositeMatchers.HybridGumtree(), new CompositeMatchers.PqGumtree(),
                 new CompositeMatchers.ClassicGumtree(), new CompositeMatchers.XyMatcher(),
                 new AutoMatchers.AutoGumtree());

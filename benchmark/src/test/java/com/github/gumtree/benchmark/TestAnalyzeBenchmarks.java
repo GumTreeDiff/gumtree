@@ -58,7 +58,7 @@ public class TestAnalyzeBenchmarks {
 
     @Test
     void opensACaseInWebdiffFromTheRepositoryRoot() {
-        var value = new AnalyzeBenchmarks.Measurement("gh-java", "before/h2/c7400dc/Recover.java", "stable",
+        var value = new AnalyzeBenchmarks.Measurement("gh-java", "before/h2/c7400dc/Recover.java", "mutual",
                 0, 0, 0, 0, 0, 0, 0, 0);
         assertEquals("gumtree webdiff benchmark/datasets/gh-java/before/h2/c7400dc/Recover.java "
                 + "benchmark/datasets/gh-java/after/h2/c7400dc/Recover.java", AnalyzeBenchmarks.webdiffCommand(value));

@@ -37,7 +37,7 @@ public class TestAutoMatcher {
         Tree dst = trees.second.getRoot();
         double lowest = Double.MAX_VALUE;
         for (GumtreeProperties properties : AutoMatchers.propertiesForSimple()) {
-            Matcher matcher = new CompositeMatchers.StableGumtree();
+            Matcher matcher = new CompositeMatchers.MutualGumtree();
             matcher.configure(properties);
             lowest = Math.min(lowest, new PerceivedEditCost().of(matcher.match(src, dst)));
         }
@@ -49,6 +49,6 @@ public class TestAutoMatcher {
     public void testAutoAndDefaultMatchersAreRegistered() {
         assertEquals(AutoMatchers.AutoGumtree.class,
                 Matchers.getInstance().getMatcher("gumtree-auto").getClass());
-        assertEquals(CompositeMatchers.StableGumtree.class, Matchers.getInstance().getMatcher().getClass());
+        assertEquals(CompositeMatchers.MutualGumtree.class, Matchers.getInstance().getMatcher().getClass());
     }
 }

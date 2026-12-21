@@ -28,21 +28,26 @@ import com.github.gumtreediff.tree.Tree;
 import java.util.List;
 
 /**
- * The bottom-up phase of {@code gumtree-stable}: like {@link SimpleBottomUpMatcher}, except
+ * The bottom-up phase of {@code gumtree-mutual}: like {@link SimpleBottomUpMatcher}, except
  * that a source node is only matched to its best destination candidate when it is, in turn, the
- * best source candidate of that destination node (a stable marriage).
+ * best source candidate of that destination node: they are mutual best candidates.
+ *
+ * <p>This is not a stable marriage: each source node is tried once, in post-order, and one that is
+ * rejected is neither matched to its next best candidate nor tried again later. This is deliberate.
+ * On Java and Python files, trying the rejected nodes again changed few diffs, and often matched
+ * unrelated nodes, such as two methods with nothing in common.
  *
  * <p>Its {@code bu_minsim} is 0 by default: a node is matched to its best candidate whatever their
- * similarity, the stable marriage being what keeps out the poor matches. A candidate always shares
+ * similarity, the mutual choice being what keeps out the poor matches. A candidate always shares
  * a mapped descendant with the node, so a higher threshold only rejects the small nodes whose
  * children changed, and with them their ancestors. On Java and Python files, it gave diffs changing
  * 3% fewer nodes than the adaptive threshold of {@link SimpleBottomUpMatcher}, which can still be
  * chosen with a {@code bu_minsim} of NaN.
  */
-public class StableBottomUpMatcher extends SimpleBottomUpMatcher {
+public class MutualBottomUpMatcher extends SimpleBottomUpMatcher {
     private static final double DEFAULT_SIM_THRESHOLD = 0;
 
-    public StableBottomUpMatcher() {
+    public MutualBottomUpMatcher() {
         simThreshold = DEFAULT_SIM_THRESHOLD;
     }
 
