@@ -19,88 +19,15 @@
 package com.github.gumtreediff.gen.kotlin;
 
 import com.github.gumtreediff.gen.Register;
-import com.github.gumtreediff.gen.TreeGenerator;
-import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TreeContext;
-import com.github.gumtreediff.tree.TypeSet;
 import com.github.gumtreediff.utils.Registry;
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles;
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment;
-import org.jetbrains.kotlin.cli.FrontendConfigurationKeysKt;
-import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar;
-import org.jetbrains.kotlin.com.intellij.openapi.util.Disposer;
-import org.jetbrains.kotlin.com.intellij.openapi.util.TextRange;
-import org.jetbrains.kotlin.com.intellij.psi.PsiElement;
-import org.jetbrains.kotlin.com.intellij.psi.PsiErrorElement;
-import org.jetbrains.kotlin.com.intellij.psi.PsiFile;
-import org.jetbrains.kotlin.com.intellij.psi.PsiFileFactory;
-import org.jetbrains.kotlin.com.intellij.psi.PsiWhiteSpace;
-import org.jetbrains.kotlin.config.CompilerConfiguration;
-import org.jetbrains.kotlin.idea.KotlinLanguage;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.util.Set;
-
+/**
+ * Tree generator for Kotlin files.
+ */
 @Register(id = "kotlin-psi", accept = "\\.kt$", priority = Registry.Priority.MAXIMUM)
-public final class KotlinPsiTreeGenerator extends TreeGenerator {
-    private static final Set<String> ASSIGNMENT_OPERATOR_TOKENS = Set.of(
-            "EQ", "PLUSEQ", "MINUSEQ", "MULTEQ", "DIVEQ", "PERCEQ",
-            "ANDANDEQ", "OREQ", "XOREQ", "SHLEQ", "SHREQ", "USHREQ");
-
+public final class KotlinPsiTreeGenerator extends AbstractKotlinPsiTreeGenerator {
     @Override
-    protected TreeContext generate(Reader reader) throws IOException {
-        StringBuilder content = new StringBuilder();
-        char[] buffer = new char[8192];
-        int count;
-        while ((count = reader.read(buffer)) != -1) {
-            content.append(buffer, 0, count);
-        }
-
-        var disposable = Disposer.newDisposable();
-        try {
-            CompilerConfiguration configuration = new CompilerConfiguration();
-            FrontendConfigurationKeysKt.setExtensionsStorage(
-                    configuration, new CompilerPluginRegistrar.ExtensionStorage());
-            KotlinCoreEnvironment environment = KotlinCoreEnvironment.createForProduction(
-                    disposable, configuration, EnvironmentConfigFiles.JVM_CONFIG_FILES);
-            PsiFile psiFile = PsiFileFactory.getInstance(environment.getProject())
-                    .createFileFromText("file.kt", KotlinLanguage.INSTANCE, content.toString());
-            TreeContext context = new TreeContext();
-            context.setRoot(convert(psiFile, context));
-            return context;
-        }
-        finally {
-            Disposer.dispose(disposable);
-        }
-    }
-
-    private static Tree convert(PsiElement element, TreeContext context) {
-        PsiElement firstChild = element.getFirstChild();
-        String type;
-        if (element instanceof PsiErrorElement) {
-            type = "ERROR";
-        }
-        else if (firstChild == null) {
-            type = element.getNode().getElementType().toString();
-            if (ASSIGNMENT_OPERATOR_TOKENS.contains(type)) {
-                type = "ASSIGNMENT_OPERATOR";
-            }
-        }
-        else {
-            type = element.getClass().getSimpleName();
-        }
-
-        Tree tree = context.createTree(TypeSet.type(type), firstChild == null ? element.getText() : "");
-        TextRange textRange = element.getTextRange();
-        tree.setPos(textRange.getStartOffset());
-        tree.setLength(textRange.getLength());
-
-        for (PsiElement child = firstChild; child != null; child = child.getNextSibling()) {
-            if (!(child instanceof PsiWhiteSpace)) {
-                tree.addChild(convert(child, context));
-            }
-        }
-        return tree;
+    protected String getFileName() {
+        return "file.kt";
     }
 }

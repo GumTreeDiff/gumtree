@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Add a Kotlin script generator (`kotlin-script-psi`) for `.kts` files, including Gradle build files (`.gradle.kts`)
 * Add a Groovy generator (`groovy-apache`) for `.groovy` files and Gradle build files (`.gradle`), based on the parser of Apache Groovy
 * Depend on `fastutil-core` instead of the full `fastutil`, which makes the distribution about 17 MB smaller
 * Fix the matchers mapping two nodes to the same one, and the edit script missing a deletion, when a whole file is nested in the other version

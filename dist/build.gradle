@@ -169,6 +169,7 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
          'com.github.gumtreediff.gen.js.RhinoTreeGenerator',
          'com.github.gumtreediff.gen.srcml.SrcmlJavaTreeGenerator',
          'com.github.gumtreediff.gen.kotlin.KotlinPsiTreeGenerator',
+         'com.github.gumtreediff.gen.kotlin.KotlinScriptPsiTreeGenerator',
          'com.github.gumtreediff.gen.treesitterng.JavaTreeSitterNgTreeGenerator',
          'com.github.gumtreediff.gen.yaml.YamlTreeGenerator'].each { clazz ->
             if (!generatorIndex.contains(clazz))

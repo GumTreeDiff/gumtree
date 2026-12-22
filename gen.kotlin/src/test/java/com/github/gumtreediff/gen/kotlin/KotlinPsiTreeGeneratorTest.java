@@ -89,6 +89,26 @@ public class KotlinPsiTreeGeneratorTest {
                 < generators.findById("kotlin-treesitter-ng").priority);
     }
 
+    @Test
+    public void testGradleScript() throws IOException {
+        String script = "plugins { java }\n\nval v = \"1\"\ndependencies { implementation(\"a:b:$v\") }\n";
+        Tree root = new KotlinScriptPsiTreeGenerator().generateFrom().string(script).getRoot();
+
+        assertTrue(containsType(root, "KtScript"));
+        assertTrue(containsLabel(root, "implementation"));
+        assertFalse(containsType(root, "ERROR"));
+        // A regular file does not accept statements at the top level.
+        assertTrue(containsType(generator.generateFrom().string(script).getRoot(), "ERROR"));
+    }
+
+    @Test
+    public void testScriptGeneratorIsDefaultForScripts() {
+        TreeGenerators generators = TreeGenerators.getInstance();
+
+        assertEquals("kotlin-script-psi", generators.find("build.gradle.kts").id);
+        assertEquals("kotlin-script-psi", generators.find("script.main.kts").id);
+    }
+
     private static boolean containsType(Tree root, String type) {
         for (Tree node : root.preOrder()) {
             if (node.getType().name.equals(type)) {
