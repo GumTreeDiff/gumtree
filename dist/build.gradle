@@ -12,6 +12,7 @@ dependencies {
     implementation project(':client.diff')
     implementation project(':gen.cdt')
     implementation project(':gen.css')
+    implementation project(':gen.groovy')
     implementation project(':gen.javaparser')
     implementation project(':gen.jdt')
     implementation project(':gen.json')
@@ -160,6 +161,7 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
         ['com.github.gumtreediff.gen.css.CssTreeGenerator',
          'com.github.gumtreediff.gen.cdt.CCdtTreeGenerator',
          'com.github.gumtreediff.gen.cdt.CppCdtTreeGenerator',
+         'com.github.gumtreediff.gen.groovy.GroovyTreeGenerator',
          'com.github.gumtreediff.gen.javaparser.JavaParserGenerator',
          'com.github.gumtreediff.gen.jdt.JdtTreeGenerator',
          'com.github.gumtreediff.gen.json.JsonTreeGenerator',

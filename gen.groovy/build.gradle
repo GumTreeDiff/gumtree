@@ -1,0 +1,11 @@
+plugins {
+    id 'java-conv'
+    id 'maven-conv'
+}
+
+description = 'GumTree tree generator for Groovy code and Gradle build files (Apache Groovy based).'
+
+dependencies {
+    implementation project(':core')
+    implementation 'org.apache.groovy:groovy:6.0.1'
+}
