@@ -622,6 +622,6 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
 
     /** Groovy counts the columns in code points. */
     private int offset(int line, int column) {
-        return text.offsetByCodePoints(lines.positionFor(line, 1), column - 1);
+        return text.offsetByCodePoints(lines.offsetFor(line, 1), column - 1);
     }
 }

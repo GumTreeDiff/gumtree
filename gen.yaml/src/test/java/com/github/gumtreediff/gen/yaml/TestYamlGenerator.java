@@ -20,6 +20,8 @@
 package com.github.gumtreediff.gen.yaml;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.github.gumtreediff.gen.SyntaxException;
 import com.github.gumtreediff.tree.*;
@@ -66,6 +68,17 @@ public class TestYamlGenerator {
                 + "        shell: bash";
         Tree t = new YamlTreeGenerator().generateFrom().string(input).getRoot();
         assertEquals(83, t.getMetrics().size);
+    }
+
+    @Test
+    public void testPositionsAfterEmoji() throws IOException {
+        String input = "# 😀\na: [\"😀\", foo]\nb: bar\n";
+        Tree root = new YamlTreeGenerator().generateFrom().string(input).getRoot();
+        List<String> leaves = new ArrayList<>();
+        for (Tree t : root.preOrder())
+            if (t.isLeaf())
+                leaves.add(input.substring(t.getPos(), t.getEndPos()));
+        assertEquals(List.of("a", "\"😀\"", "foo", "b", "bar"), leaves);
     }
 
     @Test

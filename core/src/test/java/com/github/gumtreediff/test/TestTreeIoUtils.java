@@ -78,9 +78,8 @@ public class TestTreeIoUtils {
         lr.close();
         
         // (line, column) to offset
-        assertEquals(4, lr.positionFor(2, 1));
-        assertEquals(8, lr.positionFor(3, 1));
-        assertEquals(-1, lr.positionFor(5, 1));
+        assertEquals(4, lr.offsetFor(2, 1));
+        assertEquals(8, lr.offsetFor(3, 1));
         
         // offset to (line, column)
         assertArrayEquals(new int[] { 2, 1 }, lr.positionFor(4));
@@ -107,10 +106,46 @@ public class TestTreeIoUtils {
             contents.append(buffer, 0, count);
 
         assertEquals("foo\nbar\nbaz\n", contents.toString());
-        assertEquals(4, lr.positionFor(2, 1));
-        assertEquals(8, lr.positionFor(3, 1));
+        assertEquals(4, lr.offsetFor(2, 1));
+        assertEquals(8, lr.offsetFor(3, 1));
         assertArrayEquals(new int[] { 2, 1 }, lr.positionFor(4));
         assertArrayEquals(new int[] { 3, 1 }, lr.positionFor(8));
+    }
+
+    @Test
+    public void testLineReaderRoundTrip() throws IOException {
+        String text = "foo\n\nbar\r\n\r\nbaz\r\rqux\n\r";
+        for (int chunk = 1; chunk <= text.length(); chunk++) {
+            LineReader lr = readByChunks(text, chunk);
+            for (int offset = 0; offset <= text.length(); offset++) {
+                int[] position = lr.positionFor(offset);
+                assertEquals(offset, lr.offsetFor(position[0], position[1]));
+            }
+            assertArrayEquals(new int[] { 1, 4 }, lr.positionFor(3)); // \n
+            assertArrayEquals(new int[] { 2, 1 }, lr.positionFor(4)); // \n of an empty line
+            assertArrayEquals(new int[] { 3, 4 }, lr.positionFor(8)); // \r of \r\n
+            assertArrayEquals(new int[] { 3, 5 }, lr.positionFor(9)); // \n of \r\n
+            assertArrayEquals(new int[] { 5, 1 }, lr.positionFor(text.indexOf("baz")));
+            assertArrayEquals(new int[] { 7, 1 }, lr.positionFor(text.indexOf("qux")));
+            assertArrayEquals(new int[] { 9, 1 }, lr.positionFor(text.length()));
+        }
+    }
+
+    @Test
+    public void testLineReaderInvalidArguments() throws IOException {
+        LineReader lr = readByChunks("foo\nbar", 7);
+        assertThrows(IllegalArgumentException.class, () -> lr.offsetFor(0, 1));
+        assertThrows(IllegalArgumentException.class, () -> lr.offsetFor(3, 1));
+        assertThrows(IllegalArgumentException.class, () -> lr.offsetFor(1, 0));
+        assertThrows(IllegalArgumentException.class, () -> lr.positionFor(-1));
+        assertThrows(IllegalArgumentException.class, () -> lr.positionFor(8));
+    }
+
+    private static LineReader readByChunks(String text, int size) throws IOException {
+        LineReader lr = new LineReader(new StringReader(text));
+        char[] buffer = new char[size];
+        while (lr.read(buffer, 0, size) != -1) { }
+        return lr;
     }
 
     @Test

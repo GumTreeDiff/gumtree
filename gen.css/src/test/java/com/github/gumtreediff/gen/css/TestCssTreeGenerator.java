@@ -66,6 +66,13 @@ public class TestCssTreeGenerator {
         assertEquals("black", text(input, ul.getChild(1).getChild(0)));
     }
 
+    @Test
+    public void testEmptyStyleSheet() throws Exception {
+        Tree root = new CssTreeGenerator().generateFrom().string("").getRoot();
+        assertEquals(0, root.getPos());
+        assertEquals(0, root.getLength());
+    }
+
     private static String text(String input, Tree tree) {
         return input.substring(tree.getPos(), tree.getEndPos());
     }

@@ -1,6 +1,9 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Fix the positions of the YAML and srcML generators after an emoji, or any character that takes two Java chars
+* Fix `LineReader`, which gave a wrong column for the offset of a newline and did not count a lone `\r` as the end of a line
+* **Breaking:** `LineReader.positionFor(line, column)` is renamed to `offsetFor`, and invalid positions throw an `IllegalArgumentException` instead of returning -1
 * Add a Kotlin script generator (`kotlin-script-psi`) for `.kts` files, including Gradle build files (`.gradle.kts`)
 * Add a Groovy generator (`groovy-apache`) for `.groovy` files and Gradle build files (`.gradle`), based on the parser of Apache Groovy
 * Depend on `fastutil-core` instead of the full `fastutil`, which makes the distribution about 17 MB smaller

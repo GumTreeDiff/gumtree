@@ -56,4 +56,13 @@ public class TestSrcmlJavaGenerator {
         assertEquals(34, tree.getMetrics().size);
     }
 
+    @Test
+    public void testPositionsAfterEmoji() throws IOException {
+        String input = "class A { String s = \"😀\"; int foo; }";
+        Tree root = new SrcmlJavaTreeGenerator().generateFrom().string(input).getRoot();
+        for (Tree t : root.preOrder())
+            if (t.isLeaf() && t.hasLabel())
+                assertEquals(t.getLabel(), input.substring(t.getPos(), t.getEndPos()));
+    }
+
 }

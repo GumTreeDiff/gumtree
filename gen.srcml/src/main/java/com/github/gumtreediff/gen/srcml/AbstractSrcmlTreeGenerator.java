@@ -41,6 +41,8 @@ public abstract class AbstractSrcmlTreeGenerator extends ExternalProcessTreeGene
 
     private static final QName POS_END = new  QName("http://www.srcML.org/srcML/position", "end", "pos");
 
+    private String text;
+
     private LineReader lr;
 
     private Set<Type> labeled = new HashSet<>(
@@ -63,7 +65,8 @@ public abstract class AbstractSrcmlTreeGenerator extends ExternalProcessTreeGene
 
     @Override
     public TreeContext generate(Reader r) throws IOException {
-        lr = new LineReader(r);
+        text = r.readAllAsString();
+        lr = new LineReader(new StringReader(text));
         String output = readStandardOutput(lr);
         return getTreeContext(output);
     }
@@ -143,7 +146,7 @@ public abstract class AbstractSrcmlTreeGenerator extends ExternalProcessTreeGene
             String[] chunks = posStr.split(":");
             int line = Integer.parseInt(chunks[0]);
             int column = Integer.parseInt(chunks[1]);
-            t.setPos(lr.positionFor(line, column));
+            t.setPos(offset(line, column));
             setLength(t, e);
         }
     }
@@ -156,8 +159,14 @@ public abstract class AbstractSrcmlTreeGenerator extends ExternalProcessTreeGene
             String[] chunks = posStr.split(":");
             int line = Integer.parseInt(chunks[0]);
             int column = Integer.parseInt(chunks[1]);
-            t.setLength(lr.positionFor(line, column) - t.getPos() + 1);
+            // The end is inclusive, and its column is 0 when it is the end of the previous line
+            t.setLength(offset(line, column + 1) - t.getPos());
         }
+    }
+
+    /** srcML counts the columns in code points. */
+    private int offset(int line, int column) {
+        return text.offsetByCodePoints(lr.offsetFor(line, 1), column - 1);
     }
 
     public abstract String getLanguage();

@@ -87,8 +87,8 @@ public class JavaParserVisitor extends TreeVisitor {
         try {
             Position begin = n.getRange().get().begin;
             Position end = n.getRange().get().end;
-            int startPos = reader.positionFor(begin.line, begin.column);
-            int length = reader.positionFor(end.line, end.column) - startPos + 1;
+            int startPos = reader.offsetFor(begin.line, begin.column);
+            int length = reader.offsetFor(end.line, end.column + 1) - startPos;
             push(nodeAsSymbol(n), label, startPos, length);
         }
         catch (NoSuchElementException ignore) { }

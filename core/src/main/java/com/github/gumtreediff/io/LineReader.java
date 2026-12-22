@@ -23,14 +23,22 @@ package com.github.gumtreediff.io;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
+/**
+ * A reader that records where the lines end while its content is read, to convert between
+ * offsets and (line, column) positions. Only the content read so far can be converted.
+ *
+ * <p>Offsets start at 0, lines and columns start at 1. Offsets and columns count Java chars.
+ * A line ends with \n, \r\n or a lone \r, and its terminator belongs to it.
+ */
 public class LineReader extends Reader {
 
     /**
      * Parent reader
      */
-    private Reader reader;
+    private final Reader reader;
 
     /**
      * Current offset position of the reader
@@ -38,13 +46,18 @@ public class LineReader extends Reader {
     private int currentPos = 0;
 
     /**
-     * Array with the stream offsets of each line
+     * Whether the last character read is a carriage return
      */
-    private ArrayList<Integer> lines = new ArrayList<>(Arrays.asList(-1));
+    private boolean afterCarriageReturn = false;
+
+    /**
+     * Offset of the last character of the line preceding each line, -1 for the first line
+     */
+    private final List<Integer> lines = new ArrayList<>(List.of(-1));
 
     /**
      * Instantiate a new LineReader
-     * 
+     *
      * @param parent reader
      */
     public LineReader(Reader parent) {
@@ -54,13 +67,18 @@ public class LineReader extends Reader {
     @Override
     public int read(char[] cbuf, int off, int len) throws IOException {
         int r = reader.read(cbuf, off, len);
-        if (r > 0) {
-            for (int i = 0; i < r; i++)
-                if (cbuf[off + i] == '\n')
-                    lines.add(currentPos + i);
-            currentPos += r;
-        }
+        for (int i = 0; i < r; i++)
+            recordCharacter(cbuf[off + i]);
         return r;
+    }
+
+    private void recordCharacter(char c) {
+        if (c == '\n' && afterCarriageReturn)
+            lines.set(lines.size() - 1, currentPos); // \r\n ends a single line
+        else if (c == '\n' || c == '\r')
+            lines.add(currentPos);
+        afterCarriageReturn = c == '\r';
+        currentPos++;
     }
 
     @Override
@@ -69,39 +87,40 @@ public class LineReader extends Reader {
     }
 
     /**
-     * Converts a position given as a (line, column) into an offset.
-     * 
-     * @param line   in the associated stream
-     * @param column in the associated stream
+     * Converts a position given as a (line, column) into an offset. A column past the end of
+     * the line is not detected.
+     *
+     * @param line   in the associated stream, starting at 1
+     * @param column in the associated stream, starting at 1
      * @return position as offset in the stream
+     * @throws IllegalArgumentException if the line has not been read or the column is less than 1
      */
-    public int positionFor(int line, int column) {
-        if (lines.size() < line)
-            return -1;
+    public int offsetFor(int line, int column) {
+        if (line < 1 || line > lines.size())
+            throw new IllegalArgumentException(
+                    "Line " + line + " is not between 1 and " + lines.size());
+        if (column < 1)
+            throw new IllegalArgumentException("Column " + column + " is less than 1");
 
-        return lines.get(line - 1) + column; // Line and column starts at 1
+        return lines.get(line - 1) + column;
     }
 
     /**
      * Converts a position given as an offset into a (line, column) array.
-     * 
-     * @param offset in the associated stream
-     * @return position as (line, column) in the stream
+     *
+     * @param offset in the associated stream, up to the offset following the last character read
+     * @return position as (line, column) in the stream, both starting at 1
+     * @throws IllegalArgumentException if the offset is negative or has not been read
      */
     public int[] positionFor(int offset) {
-        int line = Arrays.binarySearch(lines.toArray(), offset);
-        int off;
+        if (offset < 0 || offset > currentPos)
+            throw new IllegalArgumentException(
+                    "Offset " + offset + " is not between 0 and " + currentPos);
 
-        if (line < 0) {
-            line = -(line) - 1; // If the offset is not in the lines array
-            off = lines.get(line - 1); // Get offset of previous line
-        } 
-        else {
-            off = lines.get(line) - 1; // Get offset of current line - 1
-        }
-
-        int column = offset - off;
-        return new int[] { line, column }; // Line and column starts at 1
+        int index = Collections.binarySearch(lines, offset);
+        // The line is the number of entries strictly before the offset
+        int line = index < 0 ? -index - 1 : index;
+        return new int[] { line, offset - lines.get(line - 1) };
     }
 
 }

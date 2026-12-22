@@ -38,7 +38,7 @@ public class CssTreeGenerator extends TreeGenerator {
     @Override
     public TreeContext generate(Reader r) throws IOException {
         LineReader lr = new LineReader(r);
-        CSSCharStream s = new CSSCharStream(new LineReader(lr));
+        CSSCharStream s = new CSSCharStream(lr);
         s.setTabSize(1);
         final ParserCSS30TokenManager th = new ParserCSS30TokenManager(s);
         final ParserCSS30 p = new ParserCSS30(th);

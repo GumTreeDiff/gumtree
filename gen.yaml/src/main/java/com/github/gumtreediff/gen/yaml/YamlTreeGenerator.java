@@ -32,7 +32,9 @@ import org.snakeyaml.engine.v2.parser.Parser;
 import org.snakeyaml.engine.v2.parser.ParserImpl;
 import org.snakeyaml.engine.v2.scanner.StreamReader;
 
+import java.io.IOException;
 import java.io.Reader;
+import java.io.StringReader;
 import java.util.Stack;
 
 import static com.github.gumtreediff.tree.TypeSet.type;
@@ -40,11 +42,12 @@ import static com.github.gumtreediff.tree.TypeSet.type;
 @Register(id = "yaml-snakeyaml", accept = {"\\.yml$", "\\.yaml$"}, priority = Registry.Priority.MAXIMUM)
 public class YamlTreeGenerator extends TreeGenerator {
     @Override
-    public TreeContext generate(Reader r) {
+    public TreeContext generate(Reader r) throws IOException {
+        String text = r.readAllAsString();
         TreeContext ctx = new TreeContext();
         try {
             LoadSettings settings = LoadSettings.builder().build();
-            Parser p = new ParserImpl(settings, new StreamReader(settings, r));
+            Parser p = new ParserImpl(settings, new StreamReader(settings, new StringReader(text)));
             Tree root = ctx.createTree(type("YamlDocument"));
             Stack<Tree> stack = new Stack<>();
             stack.push(root);
@@ -119,6 +122,29 @@ public class YamlTreeGenerator extends TreeGenerator {
         catch (YamlEngineException e) {
             throw new SyntaxException(this, r, e);
         }
+        convertPositions(ctx.getRoot(), text);
         return ctx;
+    }
+
+    /**
+     * Converts the positions of the nodes from the code points counted by SnakeYAML to Java
+     * chars. They differ after a character outside the basic multilingual plane, such as an emoji.
+     */
+    private static void convertPositions(Tree root, String text) {
+        int codePoints = text.codePointCount(0, text.length());
+        if (codePoints == text.length())
+            return;
+
+        int[] offsets = new int[codePoints + 1];
+        for (int i = 0; i < codePoints; i++)
+            offsets[i + 1] = text.offsetByCodePoints(offsets[i], 1);
+
+        for (Tree t : root.preOrder()) {
+            if (t.getPos() == Tree.NO_POS || t.getLength() == Tree.NO_POS)
+                continue;
+            int end = offsets[t.getEndPos()];
+            t.setPos(offsets[t.getPos()]);
+            t.setLength(end - t.getPos());
+        }
     }
 }
