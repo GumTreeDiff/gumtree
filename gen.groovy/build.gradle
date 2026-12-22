@@ -7,5 +7,5 @@ description = 'GumTree tree generator for Groovy code and Gradle build files (Ap
 
 dependencies {
     implementation project(':core')
-    implementation 'org.apache.groovy:groovy:6.0.1'
+    implementation 'org.apache.groovy:groovy:6.0.2'
 }
