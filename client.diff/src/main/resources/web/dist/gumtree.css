@@ -19,9 +19,9 @@
 
 /*
  * Style shared by the webdiff pages. Classes:
- *   layout     .page (.fill: fills the window), .toolbar, .panes, .pane (.pane-header, .editor)
+ *   layout     .page (.fill: fills the window), .toolbar, .file-navigation, .panes, .pane (.pane-header, .editor)
  *   toolbar    .brand (svg.logo, h1), .legend
- *   controls   .btn (.primary, .danger, .note inside), .btn-group,
+ *   controls   .btn (.primary, .danger, .position, aria-disabled, .note inside), .btn-group,
  *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
  *   file list  .cards, .card (.deleted, .added, .moved, .empty), .count, .empty-note, .pair-hint,
@@ -250,6 +250,26 @@ h1, h2 {
 
 .btn:hover {
 	background-color: var(--gt-button-hover);
+}
+
+.btn[aria-disabled="true"] {
+	color: var(--gt-text-muted);
+	opacity: 0.6;
+	cursor: default;
+	pointer-events: none;
+}
+
+/* Set apart from the controls of the current file, like the previous and next change buttons. */
+.file-navigation {
+	margin-right: 1rem;
+}
+
+/* Position among the changed files, between the previous and next file buttons. */
+.btn.position {
+	color: var(--gt-text-muted);
+	font-variant-numeric: tabular-nums;
+	cursor: default;
+	pointer-events: none;
 }
 
 .btn.primary {

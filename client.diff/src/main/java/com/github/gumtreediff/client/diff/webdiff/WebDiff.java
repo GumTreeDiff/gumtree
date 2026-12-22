@@ -111,14 +111,16 @@ public class WebDiff extends AbstractDiffClient {
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
             return Response.html(Page.render(TreeDiffView.build(pair.first, pair.second, srcPath, dstPath,
-                    diff, id, matcherId, generatorId)));
+                    diff, id, matcherId, generatorId,
+                    FileNavigation.build(comparator, pair.second, "tree-diff"))));
         });
         server.get("/text-diff/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             String srcPath = displayPath(comparator.getSrc(), pair.first);
             String dstPath = displayPath(comparator.getDst(), pair.second);
-            return Response.html(Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id)));
+            return Response.html(Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id,
+                    FileNavigation.build(comparator, pair.second, "text-diff"))));
         });
         server.get("/edit-script/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));
@@ -130,7 +132,8 @@ public class WebDiff extends AbstractDiffClient {
             Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
                     matcherId, generatorId);
             return Response.html(Page.render(EditScriptView.build(pair.first, pair.second, srcPath, dstPath,
-                    diff, matcherId, generatorId, id)));
+                    diff, matcherId, generatorId, id,
+                    FileNavigation.build(comparator, pair.second, "edit-script"))));
         });
         server.get("/left/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));
@@ -147,7 +150,7 @@ public class WebDiff extends AbstractDiffClient {
                 return Response.error(404, "Unknown file.");
             String query = "?path=" + URLEncoder.encode(request.param("path"), StandardCharsets.UTF_8);
             return Response.html(Page.render(TextDiffView.buildSingle(file, singleHeader(comparator, side, file),
-                    side, "/file/" + side + query)));
+                    side, "/file/" + side + query, FileNavigation.build(comparator, file, "tree-diff"))));
         });
         server.get("/image/:side", request -> {
             String side = request.pathParam("side");
@@ -156,14 +159,15 @@ public class WebDiff extends AbstractDiffClient {
                 return Response.error(404, "Unknown file.");
             String query = "?path=" + URLEncoder.encode(request.param("path"), StandardCharsets.UTF_8);
             return Response.html(Page.render(ImageView.buildSingle(file, singleHeader(comparator, side, file),
-                    "/raw/" + side + query)));
+                    "/raw/" + side + query, FileNavigation.build(comparator, file, "tree-diff"))));
         });
         server.get("/image-diff/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             return Response.html(Page.render(ImageView.build(pair.first, pair.second,
                     displayPath(comparator.getSrc(), pair.first), displayPath(comparator.getDst(), pair.second),
-                    "/raw/left/" + id, "/raw/right/" + id)));
+                    "/raw/left/" + id, "/raw/right/" + id,
+                    FileNavigation.build(comparator, pair.second, "tree-diff"))));
         });
         server.get("/file/:side", request -> {
             File file = deletedOrAddedFile(comparator, request.pathParam("side"), request.param("path"));
@@ -217,7 +221,6 @@ public class WebDiff extends AbstractDiffClient {
         return server;
     }
 
-    /** Path of a compared file relative to its compared folder, or its name when files are compared directly. */
     /**
      * The deleted (side "deleted"), added (side "added") or moved (side "moved", its new path) file
      * at the given path, relative to its folder, or null if there is none: only the files of these
@@ -270,7 +273,8 @@ public class WebDiff extends AbstractDiffClient {
                 .map(pair -> pair.first).findFirst().orElse(null);
     }
 
-    private static String displayPath(Path root, File file) {
+    /** Path of a compared file relative to its compared folder, or its name when files are compared directly. */
+    static String displayPath(Path root, File file) {
         String path = root.toAbsolutePath().relativize(file.toPath().toAbsolutePath()).toString();
         return path.isEmpty() ? file.getName() : path;
     }

@@ -94,8 +94,7 @@ public class DirectoryDiffView {
                         DomContent path = isRenamed ? renamedPath(srcRelPath, dstRelPath) : path(srcRelPath);
                         OptionalInt similarity = comparator.getSimilarity(file);
                         // The file name opens the best view available.
-                        String best = hasTree && hasText ? "/tree-diff/" + id : hasText ? "/text-diff/" + id
-                                : isImage ? "/image-diff/" + id : null;
+                        String best = FileNavigation.modifiedUrl(comparator, id, "tree-diff");
                         return tr(
                             td(
                                 best == null ? path : a(path).withHref(best).withClass("file-link"),
@@ -162,11 +161,10 @@ public class DirectoryDiffView {
      * binary files, opened as it is by the browser.
      */
     private static DomContent viewButton(String side, File file, String relPath, DirectoryComparator comparator) {
+        String url = FileNavigation.singleUrl(comparator, side, file, relPath);
+        if (url != null)
+            return a("View").withHref(url).withClass("btn").attr("draggable", "false");
         String query = side + "?path=" + URLEncoder.encode(relPath, StandardCharsets.UTF_8);
-        if (!comparator.isBinary(file))
-            return a("View").withHref("/view/" + query).withClass("btn").attr("draggable", "false");
-        if (ImageView.isImage(file))
-            return a("View").withHref("/image/" + query).withClass("btn").attr("draggable", "false");
         return a("Open").withHref("/raw/" + query).withTarget("_blank").withClass("btn").attr("draggable", "false")
                 .withTitle("Open the file as it is");
     }

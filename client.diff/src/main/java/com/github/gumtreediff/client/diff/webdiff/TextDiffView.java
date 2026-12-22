@@ -29,28 +29,31 @@ import static j2html.TagCreator.*;
 public class TextDiffView {
 
     /** srcPath and dstPath are the paths of the files shown to the user. */
-    public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, int id) {
+    public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, int id,
+                                DomContent fileNavigation) {
         return build(Page.paneHeader(srcPath, dstPath, srcFile, dstFile), srcFile.getName(),
-                "left: { url: \"/left/" + id + "\" }, right: { url: \"/right/" + id + "\" }");
+                "left: { url: \"/left/" + id + "\" }, right: { url: \"/right/" + id + "\" }", fileNavigation);
     }
 
     /**
      * A single file read from url, under the given header: a deleted (kind "deleted") or added
      * (kind "added") file is tinted with its change color, a moved one (kind "moved") is not.
      */
-    public static HtmlTag buildSingle(File file, DomContent header, String kind, String url) {
+    public static HtmlTag buildSingle(File file, DomContent header, String kind, String url,
+                                      DomContent fileNavigation) {
         return build(header, file.getName(),
-                "single: { kind: \"" + jsString(kind) + "\", url: \"" + jsString(url) + "\" }");
+                "single: { kind: \"" + jsString(kind) + "\", url: \"" + jsString(url) + "\" }", fileNavigation);
     }
 
     /** sources is the rest of the page's config object: the urls of the files to show. */
-    private static HtmlTag build(DomContent header, String fileName, String sources) {
+    private static HtmlTag build(DomContent header, String fileName, String sources, DomContent fileNavigation) {
         return html(
             Page.head(),
             body(
                 div(
-                    Page.toolbar(Page.settings(true), Page.theme(),
-                            Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.LIST, Page.QUIT), Page.navigation(true)),
+                    Page.toolbar(fileNavigation, Page.settings(true), Page.theme(),
+                            Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.NEXT_FILE, Page.PREVIOUS_FILE, Page.LIST, Page.QUIT),
+                            Page.navigation(true)),
                     div(
                         div(
                             header,

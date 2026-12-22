@@ -45,24 +45,26 @@ public final class ImageView {
 
     /** A modified image: before and after, read from srcUrl and dstUrl. */
     public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath,
-                                String srcUrl, String dstUrl) {
+                                String srcUrl, String dstUrl, DomContent fileNavigation) {
         return page(
+            fileNavigation,
             pane(Page.paneHeader("Before", srcPath, srcFile), srcUrl, srcFile),
             pane(Page.paneHeader("After", dstPath, dstFile), dstUrl, dstFile)
         );
     }
 
     /** A single image, read from url, under the given header. */
-    public static HtmlTag buildSingle(File file, DomContent header, String url) {
-        return page(pane(header, url, file));
+    public static HtmlTag buildSingle(File file, DomContent header, String url, DomContent fileNavigation) {
+        return page(fileNavigation, pane(header, url, file));
     }
 
-    private static HtmlTag page(DomContent... panes) {
+    private static HtmlTag page(DomContent fileNavigation, DomContent... panes) {
         return html(
             Page.head(),
             body(
                 div(
-                    Page.toolbar(Page.theme(), Page.help(Page.LIST, Page.QUIT), Page.navigation(true)),
+                    Page.toolbar(fileNavigation, Page.theme(), Page.help(Page.NEXT_FILE, Page.PREVIOUS_FILE, Page.LIST, Page.QUIT),
+                            Page.navigation(true)),
                     div(panes).withClass("panes")
                 ).withClasses("page", "fill")
             )

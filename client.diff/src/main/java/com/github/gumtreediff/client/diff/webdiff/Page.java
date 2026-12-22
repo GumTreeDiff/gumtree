@@ -46,6 +46,8 @@ final class Page {
     record Shortcut(String key, String description) {}
 
     static final Shortcut LIST = new Shortcut("l", "Back to the file list");
+    static final Shortcut NEXT_FILE = new Shortcut("N (⇧n)", "Next file");
+    static final Shortcut PREVIOUS_FILE = new Shortcut("P (⇧p)", "Previous file");
     static final Shortcut QUIT = new Shortcut("q", "Quit");
     static final Shortcut TOP = new Shortcut("t", "Top");
     static final Shortcut BOTTOM = new Shortcut("b", "Bottom");

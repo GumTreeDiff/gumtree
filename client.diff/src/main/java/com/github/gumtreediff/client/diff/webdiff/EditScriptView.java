@@ -22,6 +22,7 @@ package com.github.gumtreediff.client.diff.webdiff;
 
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.io.ActionsIoUtils;
+import j2html.tags.DomContent;
 import j2html.tags.specialized.HtmlTag;
 
 import static j2html.TagCreator.*;
@@ -33,16 +34,18 @@ public class EditScriptView {
 
     /** srcPath and dstPath are the paths of the files shown to the user. */
     public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, Diff diff,
-                                String selectedMatcherId, String selectedGeneratorId, int id) throws IOException {
+                                String selectedMatcherId, String selectedGeneratorId, int id,
+                                DomContent fileNavigation) throws IOException {
         String returnTo = "/edit-script/" + id;
         return html(
             Page.head(),
             body(
                 div(
                     Page.toolbar(
+                        fileNavigation,
                         Page.settings(selectedMatcherId, selectedGeneratorId, returnTo),
                         Page.theme(),
-                        Page.help(Page.TOP, Page.BOTTOM, Page.LIST, Page.QUIT),
+                        Page.help(Page.TOP, Page.BOTTOM, Page.NEXT_FILE, Page.PREVIOUS_FILE, Page.LIST, Page.QUIT),
                         Page.navigation(true)
                     ),
                     div(

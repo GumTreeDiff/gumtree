@@ -33,7 +33,7 @@ public class TreeDiffView {
 
     /** srcPath and dstPath are the paths of the files shown to the user. */
     public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, Diff diff, int id,
-                                String selectedMatcherId, String selectedGeneratorId) {
+                                String selectedMatcherId, String selectedGeneratorId, DomContent fileNavigation) {
         String returnTo = "/tree-diff/" + id;
         return html(
             Page.head(link().withRel("stylesheet").withHref("/dist/tree-diff.css")),
@@ -46,6 +46,7 @@ public class TreeDiffView {
                             legendEntry("moved", "moved"),
                             legendEntry("updated", "updated")
                         ).withClass("legend"),
+                        fileNavigation,
                         div(
                             button("↑ Prev").withId("previous-change").withType("button").withClass("btn")
                                     .withTitle("Previous change (p)"),
@@ -64,7 +65,7 @@ public class TreeDiffView {
                             Page.TOP, Page.BOTTOM,
                             new Page.Shortcut("Esc", "Clear the selected node"),
                             Page.SEARCH, Page.SEARCH_NEXT,
-                            Page.LIST, Page.QUIT),
+                            Page.NEXT_FILE, Page.PREVIOUS_FILE, Page.LIST, Page.QUIT),
                         Page.navigation(true)
                     ),
                     div(

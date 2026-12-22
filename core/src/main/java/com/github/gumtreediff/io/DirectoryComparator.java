@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DirectoryComparator {
 
@@ -53,7 +54,7 @@ public class DirectoryComparator {
     /** Similarity, in percents, of the modified files paired by {@link #detectRenames(int)}. */
     private final Map<Pair<File, File>, Integer> similarities = new HashMap<>();
 
-    private final Map<File, Boolean> binaryFiles = new HashMap<>();
+    private final Map<File, Boolean> binaryFiles = new ConcurrentHashMap<>();
 
     private boolean dirMode = true;
 

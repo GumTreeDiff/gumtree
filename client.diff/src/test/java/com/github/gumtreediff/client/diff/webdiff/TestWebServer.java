@@ -36,6 +36,7 @@ import java.nio.file.Path;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -94,6 +95,43 @@ class TestWebServer {
             assertThat(path, response.headers().firstValue("Content-Type").orElseThrow(), startsWith("text/html"));
             assertThat(path, response.body(), containsString("<html"));
         }
+    }
+
+    @Test
+    void linksToPreviousAndNextFiles() throws Exception {
+        String deleted = "href=\"/view/deleted?path=old.json\"";
+        String added = "href=\"/view/added?path=new.json\"";
+        for (String view : new String[] {"tree-diff", "text-diff", "edit-script"}) {
+            String modified = get("/" + view + "/0").body();
+            assertThat(modified, containsString("1 / 3"));
+            assertThat(modified, containsString("id=\"next-file\" " + deleted));
+            assertThat(modified, not(containsString("id=\"previous-file\"")));
+        }
+        String middle = get("/view/deleted?path=old.json").body();
+        assertThat(middle, containsString("id=\"previous-file\" href=\"/tree-diff/0\""));
+        assertThat(middle, containsString("id=\"next-file\" " + added));
+        String last = get("/view/added?path=new.json").body();
+        assertThat(last, containsString("id=\"previous-file\" " + deleted));
+        assertThat(last, not(containsString("id=\"next-file\"")));
+    }
+
+    @Test
+    void keepsTheViewInNextFile() throws Exception {
+        for (String name : new String[] {"b.json", "c.txt"}) {
+            Files.writeString(dir.resolve("src").resolve(name), "[1]");
+            Files.writeString(dir.resolve("dst").resolve(name), "[2]");
+        }
+        server.stop();
+        DirectoryComparator comparator = new DirectoryComparator(dir.resolve("src").toString(),
+                dir.resolve("dst").toString());
+        comparator.compare();
+        server = new WebDiff().createServer(comparator);
+        server.start(0);
+        for (String view : new String[] {"tree-diff", "text-diff", "edit-script"})
+            assertThat(get("/" + view + "/0").body(),
+                    containsString("id=\"next-file\" href=\"/" + view + "/1\""));
+        // No tree for a text file.
+        assertThat(get("/tree-diff/1").body(), containsString("id=\"next-file\" href=\"/text-diff/2\""));
     }
 
     @Test

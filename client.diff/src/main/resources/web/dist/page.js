@@ -293,7 +293,7 @@ function scrollArea() {
     return document.querySelector(".scroll-area") ?? window;
 }
 
-// q quits, l goes back to the file list, t / b scroll the page to its top / bottom
+// q quits, l goes back to the file list, N / P open the next / previous file, t / b scroll the page to its top / bottom
 // (editor pages handle t / b themselves), ? shows the shortcuts.
 document.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -304,6 +304,9 @@ document.addEventListener("keydown", event => {
     const actions = {
         q: () => window.location = "/quit",
         l: () => window.location = "/list",
+        // The links are missing on the last / first file.
+        N: () => document.getElementById("next-file")?.click(),
+        P: () => document.getElementById("previous-file")?.click(),
         // Instant: a smooth scroll would take seconds through a long edit script.
         t: () => scrollArea().scrollTo({ top: 0 }),
         b: () => scrollArea().scrollTo({ top: scrollArea() === window ? document.documentElement.scrollHeight

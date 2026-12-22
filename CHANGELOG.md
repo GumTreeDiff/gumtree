@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Webdiff has buttons and shortcuts (`N` and `P`) to go to the next and previous changed file without returning to the file list
 * Fix the JSON generator, which failed on `null`, nested the fields following an object or array inside it, and gave too short positions
 * Fix the positions of the YAML and srcML generators after an emoji, or any character that takes two Java chars
 * Fix `LineReader`, which gave a wrong column for the offset of a newline and did not count a lone `\r` as the end of a line
