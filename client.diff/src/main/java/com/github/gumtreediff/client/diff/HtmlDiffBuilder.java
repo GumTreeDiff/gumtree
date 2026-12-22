@@ -24,8 +24,6 @@ import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.actions.TreeClassifier;
 import com.github.gumtreediff.utils.SequenceAlgorithms;
 import com.github.gumtreediff.tree.Tree;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import java.io.*;
 import java.nio.charset.Charset;
@@ -62,7 +60,7 @@ public final class HtmlDiffBuilder {
 
     public void produce() throws IOException {
         TreeClassifier c = diff.createRootNodesClassifier();
-        Object2IntMap<Tree> mappingIds = new Object2IntOpenHashMap<>();
+        Map<Tree, Integer> mappingIds = new HashMap<>();
 
         int uId = 1;
         int mId = 1;
@@ -95,13 +93,13 @@ public final class HtmlDiffBuilder {
         TagIndex rtags = new TagIndex();
         for (Tree t: diff.dst.getRoot().preOrder()) {
             if (c.getMovedDsts().contains(t)) {
-                int dId = mappingIds.getInt(t);
+                int dId = mappingIds.get(t);
                 rtags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
                 rtags.addTags(t.getPos(), String.format(
                                 DST_MV_SPAN, "token mv", dId), t.getEndPos(), END_SPAN);
             }
             if (c.getUpdatedDsts().contains(t)) {
-                int dId = mappingIds.getInt(t);
+                int dId = mappingIds.get(t);
                 rtags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
                 rtags.addTags(t.getPos(), String.format(
                                 DST_MV_SPAN, "token upd", dId), t.getEndPos(), END_SPAN);

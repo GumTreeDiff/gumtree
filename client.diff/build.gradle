@@ -8,7 +8,6 @@ description = 'GumTree diff client.'
 dependencies {
 	implementation project(':core')
 	implementation project(':client')
-	implementation 'it.unimi.dsi:fastutil:8.5.19'
 	implementation 'com.fifesoft:rsyntaxtextarea:4.1.0'
 	implementation 'com.j2html:j2html:1.6.0'
 	// A small generator, to run the commands in the tests.
