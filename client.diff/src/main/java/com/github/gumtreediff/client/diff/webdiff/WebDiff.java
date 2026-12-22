@@ -23,6 +23,7 @@ package com.github.gumtreediff.client.diff.webdiff;
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.client.diff.AbstractDiffClient;
+import com.github.gumtreediff.client.diff.RenameOptions;
 import com.github.gumtreediff.gen.TreeGenerators;
 import com.github.gumtreediff.utils.Registry;
 import com.github.gumtreediff.io.DirectoryComparator;
@@ -31,6 +32,7 @@ import com.github.gumtreediff.matchers.Matchers;
 import com.github.gumtreediff.client.diff.webdiff.WebServer.Response;
 
 import j2html.tags.DomContent;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Option;
 
 import java.io.File;
@@ -45,7 +47,6 @@ import java.util.regex.Pattern;
 @Register(description = "Web diff client", priority = Registry.Priority.HIGH)
 public class WebDiff extends AbstractDiffClient {
     public static final int DEFAULT_PORT = 4567;
-    public static final int DEFAULT_RENAME_THRESHOLD = 50;
     private static final Pattern SETTINGS_RETURN_PATH =
             Pattern.compile("^/(tree-diff/\\d+|edit-script/\\d+)$");
 
@@ -55,37 +56,22 @@ public class WebDiff extends AbstractDiffClient {
     @Option(names = "--port", paramLabel = "<port>", description = "Server port (default: ${DEFAULT-VALUE}).")
     int port = DEFAULT_PORT;
 
-    @Option(names = "--no-renames", description = "Do not pair moved or renamed files automatically.")
-    boolean noRenames;
-
-    @Option(names = "--rename-threshold", paramLabel = "<percent>", description = "Minimum similarity, in "
-            + "percents, of the edited files paired as renamed (default: ${DEFAULT-VALUE}).")
-    int renameThreshold = DEFAULT_RENAME_THRESHOLD;
+    @Mixin
+    private RenameOptions renames;
 
     @Override
     protected void validate() {
         super.validate();
         if (port < 1 || port > 65535)
             throw usageError("Invalid port number: %d.", port);
-        if (renameThreshold < 1 || renameThreshold > 100)
-            throw usageError("Invalid rename threshold: %d, expected a percentage between 1 and 100.",
-                    renameThreshold);
+        renames.validate();
     }
 
     @Override
     public void run() throws IOException {
         selectedMatcherId = matcherId;
         selectedGeneratorId = command == null ? treeGeneratorId : null;
-        DirectoryComparator comparator = new DirectoryComparator(srcPath, dstPath);
-        comparator.compare();
-        if (!noRenames) {
-            try {
-                comparator.detectRenames(renameThreshold);
-            }
-            catch (IOException e) {
-                System.err.println("Could not detect renamed files: " + e.getMessage());
-            }
-        }
+        DirectoryComparator comparator = renames.compare(srcPath, dstPath);
         createServer(comparator).start(port);
         System.out.println(String.format("Starting server: %s:%d.", "http://127.0.0.1", port));
     }
