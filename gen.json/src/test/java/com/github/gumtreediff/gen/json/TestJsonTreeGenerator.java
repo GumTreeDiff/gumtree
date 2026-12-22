@@ -20,6 +20,8 @@
 package com.github.gumtreediff.gen.json;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.github.gumtreediff.gen.SyntaxException;
 import com.github.gumtreediff.tree.*;
@@ -41,6 +43,35 @@ public class TestJsonTreeGenerator {
         String input = "[1, 2, 3]";
         TreeContext ctx = new JsonTreeGenerator().generateFrom().string(input);
         assertEquals("Array", ctx.getRoot().getType().name);
+    }
+
+    @Test
+    public void testPositions() throws IOException {
+        String input = "{\"a\\\"\\\\\" : \"x\\ty\", \"b\": -1.50 , \"😀\": [true ,null], \"d\": {} }";
+        Tree root = new JsonTreeGenerator().generateFrom().string(input).getRoot();
+        List<String> texts = new ArrayList<>();
+        for (Tree t : root.preOrder())
+            texts.add(input.substring(t.getPos(), t.getEndPos()));
+        assertEquals(List.of(input,
+                "\"a\\\"\\\\\" : \"x\\ty\"", "\"a\\\"\\\\\"", "\"x\\ty\"",
+                "\"b\": -1.50", "\"b\"", "-1.50",
+                "\"😀\": [true ,null]", "\"😀\"", "[true ,null]", "true", "null",
+                "\"d\": {}", "\"d\"", "{}"), texts);
+    }
+
+    @Test
+    public void testFieldsAfterNestedValues() throws IOException {
+        String input = "{\"a\": {\"x\": 1}, \"b\": [2], \"c\": 3}";
+        Tree root = new JsonTreeGenerator().generateFrom().string(input).getRoot();
+        assertEquals(List.of("a", "b", "c"),
+                root.getChildren().stream().map(t -> t.getChild(0).getLabel()).toList());
+    }
+
+    @Test
+    public void testScalarRoot() throws IOException {
+        Tree root = new JsonTreeGenerator().generateFrom().string("12").getRoot();
+        assertEquals("12", root.getLabel());
+        assertEquals(2, root.getLength());
     }
 
     @Test

@@ -34,14 +34,17 @@ import static com.github.gumtreediff.tree.TypeSet.type;
 
 @Register(id = "json-jackson", accept = {"\\.json"}, priority = Registry.Priority.MAXIMUM)
 public class JsonTreeGenerator extends TreeGenerator {
+    private String text;
+
     private Stack<Tree> trees;
 
     @Override
     public TreeContext generate(Reader r) throws IOException {
         TreeContext ctx = new TreeContext();
         trees = new Stack<>();
+        text = r.readAllAsString();
         JsonFactory factory = JsonFactory.builder().build();
-        JsonParser p = factory.createParser(r);
+        JsonParser p = factory.createParser(text);
         try {
             JsonToken tk = p.nextToken();
             while (tk != null) {
@@ -59,54 +62,51 @@ public class JsonTreeGenerator extends TreeGenerator {
     }
 
     public void consumeToken(JsonToken tk, JsonParser p, TreeContext ctx) throws IOException {
-        JsonLocation loc = p.currentTokenLocation();
-        if (tk.id() == JsonTokenId.ID_START_OBJECT) {
-            Tree tree = ctx.createTree(type("Object"));
-            if (!trees.empty())
-                tree.setParentAndUpdateChildren(trees.peek());
-            else
-                ctx.setRoot(tree);
-            trees.push(tree);
-            tree.setPos((int) loc.getCharOffset());
-        }
-        else if (tk.id() == JsonTokenId.ID_END_OBJECT) {
-            Tree tree = trees.pop();
-            tree.setLength((int) loc.getCharOffset() - tree.getPos());
-        }
-        else if (tk.id() == JsonTokenId.ID_START_ARRAY) {
-            Tree tree = ctx.createTree(type("Array"));
-            if (!trees.empty())
-                tree.setParentAndUpdateChildren(trees.peek());
-            else
-                ctx.setRoot(tree);
-            trees.push(tree);
-            tree.setPos((int) loc.getCharOffset());
-        }
-        else if (tk.id() == JsonTokenId.ID_END_ARRAY) {
-            Tree tree = trees.pop();
-            tree.setLength((int) loc.getCharOffset() - tree.getPos());
-        }
-        else if (tk.id() == JsonTokenId.ID_FIELD_NAME) {
-            Tree synth = ctx.createTree(type("FieldDefinition"));
-            synth.setParentAndUpdateChildren(trees.peek());
-            synth.setPos((int) loc.getCharOffset());
-            trees.push(synth);
-
-            Tree tree = ctx.createTree(type("Field"), p.currentName());
-            tree.setParentAndUpdateChildren(synth);
-            tree.setPos((int) loc.getCharOffset());
-            tree.setLength(p.currentName().length());
-        }
-        else { // here the token is a value
-            Tree tree = ctx.createTree(type("Value"), p.getValueAsString());
-            tree.setParentAndUpdateChildren(trees.peek());
-            tree.setPos((int) loc.getCharOffset());
-            tree.setLength( p.getValueAsString().length());
-
-            if (trees.peek().getType().equals(type("FieldDefinition"))) {
-                Tree synth = trees.pop();
-                synth.setLength(tree.getEndPos() - synth.getPos());
+        int pos = (int) p.currentTokenLocation().getCharOffset();
+        switch (tk) {
+            case START_OBJECT -> trees.push(addTree(ctx, "Object", Tree.NO_LABEL, pos));
+            case START_ARRAY -> trees.push(addTree(ctx, "Array", Tree.NO_LABEL, pos));
+            case END_OBJECT, END_ARRAY -> endValue(trees.pop(), pos + 1);
+            case FIELD_NAME -> {
+                trees.push(addTree(ctx, "FieldDefinition", Tree.NO_LABEL, pos));
+                Tree field = addTree(ctx, "Field", p.currentName(), pos);
+                field.setLength(endOfString(pos) - pos);
+            }
+            default -> {
+                // Jackson reads a string lazily: its end is known only after getting its text.
+                Tree value = addTree(ctx, "Value", p.getText(), pos);
+                endValue(value, (int) p.currentLocation().getCharOffset());
             }
         }
+    }
+
+    private Tree addTree(TreeContext ctx, String type, String label, int pos) {
+        Tree tree = ctx.createTree(type(type), label);
+        tree.setPos(pos);
+        if (trees.empty())
+            ctx.setRoot(tree);
+        else
+            tree.setParentAndUpdateChildren(trees.peek());
+        return tree;
+    }
+
+    /** Ends a value, and the field definition it belongs to if any. */
+    private void endValue(Tree value, int end) {
+        value.setLength(end - value.getPos());
+        if (!trees.empty() && trees.peek().getType().equals(type("FieldDefinition"))) {
+            Tree definition = trees.pop();
+            definition.setLength(end - definition.getPos());
+        }
+    }
+
+    /**
+     * Finds the end of a field name, that Jackson does not give because it has already read the
+     * colon and the start of the value.
+     */
+    private int endOfString(int start) {
+        int end = start + 1;
+        while (text.charAt(end) != '"')
+            end += text.charAt(end) == '\\' ? 2 : 1;
+        return end + 1;
     }
 }

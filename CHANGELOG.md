@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Fix the JSON generator, which failed on `null`, nested the fields following an object or array inside it, and gave too short positions
 * Fix the positions of the YAML and srcML generators after an emoji, or any character that takes two Java chars
 * Fix `LineReader`, which gave a wrong column for the offset of a newline and did not count a lone `\r` as the end of a line
 * **Breaking:** `LineReader.positionFor(line, column)` is renamed to `offsetFor`, and invalid positions throw an `IllegalArgumentException` instead of returning -1
