@@ -43,11 +43,33 @@ final class FileNavigation {
     /** Page of a changed file, identified by its new version, or its old one when it is deleted. */
     private record Entry(File file, String path, String url) {}
 
+    private static final String DEFAULT_VIEW = "tree-diff";
+
+    private static final Set<String> VIEWS = Set.of(DEFAULT_VIEW, "text-diff", "edit-script");
+
     private FileNavigation() {}
+
+    /** The view given by the "view" parameter of a page, or the default one when missing or unknown. */
+    static String chosenView(String parameter) {
+        return parameter != null && VIEWS.contains(parameter) ? parameter : DEFAULT_VIEW;
+    }
+
+    /** Indicates if a modified file can be parsed, and so has a tree diff and an edit script. */
+    static boolean hasTree(Pair<File, File> pair) {
+        return TreeGenerators.getInstance().hasGeneratorForFile(pair.first.getAbsolutePath());
+    }
+
+    /** Adds the chosen view to the address of a page that does not have it, for its own file buttons. */
+    private static String withView(String url, String view) {
+        if (view.equals(DEFAULT_VIEW))
+            return url;
+        return url + (url.contains("?") ? "&" : "?") + "view=" + view;
+    }
 
     /**
      * Previous and next file buttons, around the position of the given file, or nothing when there
-     * is no other file. The modified files are opened in the given view when it applies to them.
+     * is no other file. The modified files are opened in the given view when it applies to them, and
+     * the other pages receive it so that it is used again after them.
      */
     static DomContent build(DirectoryComparator comparator, File current, String view) {
         List<Entry> entries = entries(comparator, view);
@@ -77,21 +99,22 @@ final class FileNavigation {
         for (int id = 0; id < modified.size(); id++)
             add(entries, comparator.getDst(), modified.get(id).second, modifiedUrl(comparator, id, view));
         for (Pair<File, File> pair : comparator.getMovedFiles())
-            addSingle(entries, comparator, comparator.getDst(), pair.second, "moved");
-        addSingles(entries, comparator, comparator.getDeletedFiles(), comparator.getSrc(), "deleted");
-        addSingles(entries, comparator, comparator.getAddedFiles(), comparator.getDst(), "added");
+            addSingle(entries, comparator, comparator.getDst(), pair.second, "moved", view);
+        addSingles(entries, comparator, comparator.getDeletedFiles(), comparator.getSrc(), "deleted", view);
+        addSingles(entries, comparator, comparator.getAddedFiles(), comparator.getDst(), "added", view);
         return entries;
     }
 
     private static void addSingles(List<Entry> entries, DirectoryComparator comparator, Set<File> files,
-                                   Path root, String side) {
+                                   Path root, String side, String view) {
         for (File file : files)
-            addSingle(entries, comparator, root, file, side);
+            addSingle(entries, comparator, root, file, side, view);
     }
 
     private static void addSingle(List<Entry> entries, DirectoryComparator comparator, Path root, File file,
-                                  String side) {
-        add(entries, root, file, singleUrl(comparator, side, file, WebDiff.displayPath(root, file)));
+                                  String side, String view) {
+        String url = singleUrl(comparator, side, file, WebDiff.displayPath(root, file));
+        add(entries, root, file, url == null ? null : withView(url, view));
     }
 
     private static void add(List<Entry> entries, Path root, File file, String url) {
@@ -100,17 +123,15 @@ final class FileNavigation {
     }
 
     /**
-     * Page of a modified file: the preferred view (tree-diff, text-diff or edit-script) when it
+     * Page of a modified file: the given view (tree-diff, text-diff or edit-script) when it
      * applies, the best one otherwise, or null for the binary files that no page shows.
      */
-    static String modifiedUrl(DirectoryComparator comparator, int id, String preferredView) {
+    static String modifiedUrl(DirectoryComparator comparator, int id, String view) {
         Pair<File, File> pair = comparator.getModifiedFiles().get(id);
         if (comparator.isBinary(pair.first) || comparator.isBinary(pair.second))
-            return ImageView.isImage(pair.first) && ImageView.isImage(pair.second) ? "/image-diff/" + id : null;
-        if (!TreeGenerators.getInstance().hasGeneratorForFile(pair.first.getAbsolutePath()))
-            return "/text-diff/" + id;
-        boolean applies = preferredView.equals("text-diff") || preferredView.equals("edit-script");
-        return "/" + (applies ? preferredView : "tree-diff") + "/" + id;
+            return ImageView.isImage(pair.first) && ImageView.isImage(pair.second)
+                    ? withView("/image-diff/" + id, view) : null;
+        return hasTree(pair) ? "/" + view + "/" + id : withView("/text-diff/" + id, view);
     }
 
     /**

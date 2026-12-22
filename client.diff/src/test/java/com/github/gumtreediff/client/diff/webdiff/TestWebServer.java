@@ -99,17 +99,19 @@ class TestWebServer {
 
     @Test
     void linksToPreviousAndNextFiles() throws Exception {
-        String deleted = "href=\"/view/deleted?path=old.json\"";
-        String added = "href=\"/view/added?path=new.json\"";
         for (String view : new String[] {"tree-diff", "text-diff", "edit-script"}) {
             String modified = get("/" + view + "/0").body();
             assertThat(modified, containsString("1 / 3"));
-            assertThat(modified, containsString("id=\"next-file\" " + deleted));
+            String chosen = view.equals("tree-diff") ? "" : "&amp;view=" + view;
+            assertThat(modified, containsString(
+                    "id=\"next-file\" href=\"/view/deleted?path=old.json" + chosen + "\""));
             assertThat(modified, not(containsString("id=\"previous-file\"")));
         }
+        String added = "href=\"/view/added?path=new.json\"";
         String middle = get("/view/deleted?path=old.json").body();
         assertThat(middle, containsString("id=\"previous-file\" href=\"/tree-diff/0\""));
         assertThat(middle, containsString("id=\"next-file\" " + added));
+        String deleted = "href=\"/view/deleted?path=old.json\"";
         String last = get("/view/added?path=new.json").body();
         assertThat(last, containsString("id=\"previous-file\" " + deleted));
         assertThat(last, not(containsString("id=\"next-file\"")));
@@ -117,7 +119,7 @@ class TestWebServer {
 
     @Test
     void keepsTheViewInNextFile() throws Exception {
-        for (String name : new String[] {"b.json", "c.txt"}) {
+        for (String name : new String[] {"b.json", "c.txt", "d.json"}) {
             Files.writeString(dir.resolve("src").resolve(name), "[1]");
             Files.writeString(dir.resolve("dst").resolve(name), "[2]");
         }
@@ -132,6 +134,18 @@ class TestWebServer {
                     containsString("id=\"next-file\" href=\"/" + view + "/1\""));
         // No tree for a text file.
         assertThat(get("/tree-diff/1").body(), containsString("id=\"next-file\" href=\"/text-diff/2\""));
+        assertThat(get("/text-diff/2").body(), containsString("id=\"next-file\" href=\"/tree-diff/3\""));
+        // The chosen view is used again after the files that do not have it.
+        for (String view : new String[] {"text-diff", "edit-script"}) {
+            assertThat(get("/" + view + "/1").body(),
+                    containsString("id=\"next-file\" href=\"/text-diff/2?view=" + view + "\""));
+            assertThat(get("/text-diff/2?view=" + view).body(),
+                    containsString("id=\"next-file\" href=\"/" + view + "/3\""));
+            assertThat(get("/view/deleted?path=old.json&view=" + view).body(),
+                    containsString("id=\"previous-file\" href=\"/" + view + "/3\""));
+        }
+        assertThat(get("/text-diff/2?view=unknown").body(),
+                containsString("id=\"next-file\" href=\"/tree-diff/3\""));
     }
 
     @Test

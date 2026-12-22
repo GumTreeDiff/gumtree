@@ -119,8 +119,11 @@ public class WebDiff extends AbstractDiffClient {
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
             String srcPath = displayPath(comparator.getSrc(), pair.first);
             String dstPath = displayPath(comparator.getDst(), pair.second);
+            // The text diff is a choice only for the files that have other views.
+            String view = FileNavigation.hasTree(pair) ? "text-diff"
+                    : FileNavigation.chosenView(request.param("view"));
             return Response.html(Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id,
-                    FileNavigation.build(comparator, pair.second, "text-diff"))));
+                    FileNavigation.build(comparator, pair.second, view))));
         });
         server.get("/edit-script/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));
@@ -150,7 +153,8 @@ public class WebDiff extends AbstractDiffClient {
                 return Response.error(404, "Unknown file.");
             String query = "?path=" + URLEncoder.encode(request.param("path"), StandardCharsets.UTF_8);
             return Response.html(Page.render(TextDiffView.buildSingle(file, singleHeader(comparator, side, file),
-                    side, "/file/" + side + query, FileNavigation.build(comparator, file, "tree-diff"))));
+                    side, "/file/" + side + query,
+                    FileNavigation.build(comparator, file, FileNavigation.chosenView(request.param("view"))))));
         });
         server.get("/image/:side", request -> {
             String side = request.pathParam("side");
@@ -159,7 +163,8 @@ public class WebDiff extends AbstractDiffClient {
                 return Response.error(404, "Unknown file.");
             String query = "?path=" + URLEncoder.encode(request.param("path"), StandardCharsets.UTF_8);
             return Response.html(Page.render(ImageView.buildSingle(file, singleHeader(comparator, side, file),
-                    "/raw/" + side + query, FileNavigation.build(comparator, file, "tree-diff"))));
+                    "/raw/" + side + query,
+                    FileNavigation.build(comparator, file, FileNavigation.chosenView(request.param("view"))))));
         });
         server.get("/image-diff/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));
@@ -167,7 +172,8 @@ public class WebDiff extends AbstractDiffClient {
             return Response.html(Page.render(ImageView.build(pair.first, pair.second,
                     displayPath(comparator.getSrc(), pair.first), displayPath(comparator.getDst(), pair.second),
                     "/raw/left/" + id, "/raw/right/" + id,
-                    FileNavigation.build(comparator, pair.second, "tree-diff"))));
+                    FileNavigation.build(comparator, pair.second,
+                            FileNavigation.chosenView(request.param("view"))))));
         });
         server.get("/file/:side", request -> {
             File file = deletedOrAddedFile(comparator, request.pathParam("side"), request.param("path"));
