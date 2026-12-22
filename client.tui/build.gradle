@@ -1,0 +1,17 @@
+plugins {
+    id 'java-conv'
+    id 'maven-conv'
+}
+
+description = 'GumTree terminal user interface.'
+
+dependencies {
+    implementation project(':core')
+    implementation project(':client')
+    implementation project(':client.diff')
+    implementation 'dev.tamboui:tamboui-tui:0.7.0'
+    // Talks to the terminal through the JDK's foreign function API, without native library.
+    runtimeOnly 'dev.tamboui:tamboui-panama-backend:0.7.0'
+    // A small generator, to compute the diffs in the tests.
+    testImplementation project(':gen.json')
+}

@@ -1,6 +1,7 @@
 include 'benchmark',
         'client',
         'client.diff',
+        'client.tui',
         'core',
         'dist',
         'gen.antlr4',

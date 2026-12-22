@@ -10,6 +10,7 @@ dependencies {
     implementation project(':core')
     implementation project(':client')
     implementation project(':client.diff')
+    implementation project(':client.tui')
     implementation project(':gen.cdt')
     implementation project(':gen.css')
     implementation project(':gen.groovy')
@@ -186,7 +187,7 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
                 throw new GradleException("Matcher index is missing '${clazz}'.")
         }
 
-        // Representatives of both client modules.
+        // Representatives of the client modules.
         def clientIndex = service('com.github.gumtreediff.client.Client')
         ['com.github.gumtreediff.client.ListClient',
          'com.github.gumtreediff.client.ParseClient',
@@ -195,7 +196,8 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
          'com.github.gumtreediff.client.diff.dotdiff.DotDiff',
          'com.github.gumtreediff.client.diff.HtmlDiff',
          'com.github.gumtreediff.client.diff.TextDiff',
-         'com.github.gumtreediff.client.diff.AnnotatedXmlDiff'].each { clazz ->
+         'com.github.gumtreediff.client.diff.AnnotatedXmlDiff',
+         'com.github.gumtreediff.client.tui.TuiDiff'].each { clazz ->
             if (!clientIndex.contains(clazz))
                 throw new GradleException("Client index is missing '${clazz}'.")
         }

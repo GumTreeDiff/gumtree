@@ -1,6 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Add `tuidiff`, which shows the diff of two files or folders in the terminal, and works with `git difftool -d`
 * **Breaking:** `WebDiff.DEFAULT_RENAME_THRESHOLD` moves to `RenameOptions.DEFAULT_THRESHOLD`
 * Webdiff has buttons and shortcuts (`N` and `P`) to go to the next and previous changed file without returning to the file list
 * Fix the JSON generator, which failed on `null`, nested the fields following an object or array inside it, and gave too short positions
