@@ -192,7 +192,6 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
         ['com.github.gumtreediff.client.ListClient',
          'com.github.gumtreediff.client.ParseClient',
          'com.github.gumtreediff.client.diff.webdiff.WebDiff',
-         'com.github.gumtreediff.client.diff.swingdiff.SwingDiff',
          'com.github.gumtreediff.client.diff.dotdiff.DotDiff',
          'com.github.gumtreediff.client.diff.HtmlDiff',
          'com.github.gumtreediff.client.diff.TextDiff',

@@ -116,8 +116,7 @@ public class Run implements Callable<Integer> {
 
     public static void main(String[] args) {
         int exitCode = execute(args);
-        // On success, keep running the threads that a client may have started (webdiff's server
-        // or swingdiff's window).
+        // On success, keep running the threads that a client may have started (webdiff's server).
         if (exitCode != 0)
             System.exit(exitCode);
     }
