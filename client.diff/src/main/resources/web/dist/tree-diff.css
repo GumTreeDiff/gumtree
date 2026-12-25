@@ -1,24 +1,167 @@
 /*
- * Classes of the changes in the tree diff view (editor decorations and legend),
- * colored by the palette defined in gumtree.css.
+ * Tree diff view: the merged trees above the code. A row has a cell per side. The change
+ * colors come from code-diff.css.
  */
 
-.deleted {
-	background-color: var(--gt-deleted);
+.tree-pane {
+	flex: none;
+	height: 55%;
+	min-height: 8rem;
+	max-height: 85%;
+	/* Dragged from its bottom right corner, the code takes the remaining height. */
+	resize: vertical;
 }
 
-.inserted {
-	background-color: var(--gt-inserted);
+.tree-headers {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
 }
 
-.moved {
-	background-color: var(--gt-moved);
+.tree-headers .pane-header {
+	min-width: 0;
 }
 
-.updated {
-	background-color: var(--gt-updated);
+#tree {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	font-family: var(--gt-font-code);
+	font-size: var(--gt-font-size-code);
+	font-variant-ligatures: none;
+	cursor: default;
 }
 
-.gumtree-selected {
-	background-color: var(--gt-selected);
+#tree {
+	outline: none;
+}
+
+/* Otherwise, the selected row shows the focus. */
+#tree:not([aria-activedescendant]):focus-visible {
+	outline: 2px solid var(--gt-primary);
+	outline-offset: -2px;
+}
+
+/* As high as all the rows, of which only the visible ones exist. */
+#tree-rows {
+	position: relative;
+}
+
+.tree-row {
+	position: absolute;
+	left: 0;
+	right: 0;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	white-space: pre;
+}
+
+.tree-row:hover {
+	background-color: var(--gt-stripe);
+}
+
+.tree-cell {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding-right: 0.5rem;
+	overflow: hidden;
+}
+
+.tree-cell + .tree-cell {
+	border-left: 1px solid var(--gt-border);
+}
+
+/* No node on this side. */
+.tree-cell.absent {
+	background-color: var(--gt-stripe);
+}
+
+.tree-toggle {
+	flex: none;
+	width: 1.4em;
+	text-align: center;
+	color: var(--gt-text-muted);
+}
+
+.tree-node {
+	flex: 0 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: 0 0.35em;
+	border-radius: 0.2em;
+}
+
+.tree-node .label {
+	font-weight: 600;
+}
+
+/* Changed along with its parent, which has the full color. */
+.tree-node.follows {
+	background-color: transparent;
+	box-shadow: inset 0.2em 0 var(--follows);
+}
+
+.tree-node.deleted { --follows: var(--gt-deleted); }
+.tree-node.inserted { --follows: var(--gt-inserted); }
+.tree-node.moved { --follows: var(--gt-moved); }
+
+/* Start of the code of a collapsed node. */
+.tree-excerpt {
+	/* Shortened before the type of the node. */
+	flex-shrink: 10000;
+	min-width: 0;
+	margin-left: 0.5em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--gt-text-muted);
+}
+
+/* Number of nodes and of changes hidden in a collapsed node. */
+.tree-hidden {
+	flex: none;
+	margin-left: 0.5em;
+	font-size: 0.85em;
+	color: var(--gt-text-muted);
+}
+
+/* The selection is shown around the nodes, which keep the color of their change. */
+.tree-row.selected, .tree-row.other {
+	background-color: color-mix(in srgb, var(--gt-selected) 35%, transparent);
+}
+
+.tree-row.selected {
+	box-shadow: inset 0 0 0 1px var(--gt-selected-mark);
+}
+
+/* Selected node in the code: a bar in the margin, and a frame around a change. */
+.selected-lines {
+	width: 4px !important;
+	margin-left: 3px;
+	background-color: var(--gt-selected-mark);
+}
+
+/*
+ * The frame. Monaco makes it as wide as the visible part of the code, and does
+ * not scroll it sideways: it is fitted to the text and follows it instead, with the variables
+ * set by tree-diff.js, and is cut where the text goes under the line numbers.
+ */
+.selected-frame {
+	left: calc(var(--code-left) + var(--frame-left) - var(--code-scroll) - 3px) !important;
+	width: calc(var(--frame-width) + 6px) !important;
+	clip-path: inset(0 0 0 max(0px, var(--code-scroll) - var(--frame-left) + 3px));
+	/* Inside its lines: the colors of the next ones would cover it. */
+	box-shadow: inset 0 0 0 2px var(--gt-selected-mark);
+	pointer-events: none;
+}
+
+#node-details {
+	flex: none;
+	padding: 0.25rem 0.6rem;
+	overflow: hidden;
+	font-size: 0.8rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	background-color: var(--gt-surface);
+	border-top: 1px solid var(--gt-border);
 }

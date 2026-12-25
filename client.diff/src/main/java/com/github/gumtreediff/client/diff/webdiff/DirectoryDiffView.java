@@ -94,7 +94,7 @@ public class DirectoryDiffView {
                         DomContent path = isRenamed ? renamedPath(srcRelPath, dstRelPath) : path(srcRelPath);
                         OptionalInt similarity = comparator.getSimilarity(file);
                         // The file name opens the best view available.
-                        String best = FileNavigation.modifiedUrl(comparator, id, "tree-diff");
+                        String best = FileNavigation.modifiedUrl(comparator, id, "code-diff");
                         return tr(
                             td(
                                 best == null ? path : a(path).withHref(best).withClass("file-link"),
@@ -117,16 +117,16 @@ public class DirectoryDiffView {
         }
 
         /**
-         * The views that apply to a modified file, the main one first and primary: tree diff, text
-         * diff and edit script for code, the text diff alone for other text files, the image diff
+         * The views that apply to a modified file, the main one first and primary: code diff, tree
+         * diff and text diff for code, the text diff alone for other text files, the image diff
          * for images, and the files as they are for other binary files.
          */
         private static DomContent views(int id, boolean hasTree, boolean hasText, boolean isImage) {
             if (hasTree && hasText)
                 return div(
-                    a("Tree diff").withHref("/tree-diff/" + id).withClasses("btn", "primary"),
-                    a("Text diff").withHref("/text-diff/" + id).withClass("btn"),
-                    a("Edit script").withHref("/edit-script/" + id).withClass("btn")
+                    a("Code diff").withHref("/code-diff/" + id).withClasses("btn", "primary"),
+                    a("Tree diff").withHref("/tree-diff/" + id).withClass("btn"),
+                    a("Text diff").withHref("/text-diff/" + id).withClass("btn")
                 ).withClass("btn-group");
             if (hasText)
                 return a("Text diff").withHref("/text-diff/" + id).withClasses("btn", "primary");

@@ -89,7 +89,7 @@ class TestWebServer {
 
     @Test
     void servesPages() throws Exception {
-        for (String path : new String[] {"/list", "/tree-diff/0", "/text-diff/0", "/edit-script/0"}) {
+        for (String path : new String[] {"/list", "/code-diff/0", "/tree-diff/0", "/text-diff/0"}) {
             HttpResponse<String> response = get(path);
             assertEquals(200, response.statusCode(), path);
             assertThat(path, response.headers().firstValue("Content-Type").orElseThrow(), startsWith("text/html"));
@@ -98,18 +98,25 @@ class TestWebServer {
     }
 
     @Test
+    void escapesLabelsInTreeData() throws Exception {
+        Files.writeString(dir.resolve("dst").resolve("a.json"), "{\"a\": \"</script>\"}");
+        String page = get("/tree-diff/0").body();
+        assertThat(page, containsString("\\u003c/script\\u003e"));
+    }
+
+    @Test
     void linksToPreviousAndNextFiles() throws Exception {
-        for (String view : new String[] {"tree-diff", "text-diff", "edit-script"}) {
+        for (String view : new String[] {"code-diff", "text-diff", "tree-diff"}) {
             String modified = get("/" + view + "/0").body();
             assertThat(modified, containsString("1 / 3"));
-            String chosen = view.equals("tree-diff") ? "" : "&amp;view=" + view;
+            String chosen = view.equals("code-diff") ? "" : "&amp;view=" + view;
             assertThat(modified, containsString(
                     "id=\"next-file\" href=\"/view/deleted?path=old.json" + chosen + "\""));
             assertThat(modified, not(containsString("id=\"previous-file\"")));
         }
         String added = "href=\"/view/added?path=new.json\"";
         String middle = get("/view/deleted?path=old.json").body();
-        assertThat(middle, containsString("id=\"previous-file\" href=\"/tree-diff/0\""));
+        assertThat(middle, containsString("id=\"previous-file\" href=\"/code-diff/0\""));
         assertThat(middle, containsString("id=\"next-file\" " + added));
         String deleted = "href=\"/view/deleted?path=old.json\"";
         String last = get("/view/added?path=new.json").body();
@@ -129,14 +136,14 @@ class TestWebServer {
         comparator.compare();
         server = new WebDiff().createServer(comparator);
         server.start(0);
-        for (String view : new String[] {"tree-diff", "text-diff", "edit-script"})
+        for (String view : new String[] {"code-diff", "text-diff", "tree-diff"})
             assertThat(get("/" + view + "/0").body(),
                     containsString("id=\"next-file\" href=\"/" + view + "/1\""));
         // No tree for a text file.
-        assertThat(get("/tree-diff/1").body(), containsString("id=\"next-file\" href=\"/text-diff/2\""));
-        assertThat(get("/text-diff/2").body(), containsString("id=\"next-file\" href=\"/tree-diff/3\""));
+        assertThat(get("/code-diff/1").body(), containsString("id=\"next-file\" href=\"/text-diff/2\""));
+        assertThat(get("/text-diff/2").body(), containsString("id=\"next-file\" href=\"/code-diff/3\""));
         // The chosen view is used again after the files that do not have it.
-        for (String view : new String[] {"text-diff", "edit-script"}) {
+        for (String view : new String[] {"text-diff", "tree-diff"}) {
             assertThat(get("/" + view + "/1").body(),
                     containsString("id=\"next-file\" href=\"/text-diff/2?view=" + view + "\""));
             assertThat(get("/text-diff/2?view=" + view).body(),
@@ -145,7 +152,7 @@ class TestWebServer {
                     containsString("id=\"previous-file\" href=\"/" + view + "/3\""));
         }
         assertThat(get("/text-diff/2?view=unknown").body(),
-                containsString("id=\"next-file\" href=\"/tree-diff/3\""));
+                containsString("id=\"next-file\" href=\"/code-diff/3\""));
     }
 
     @Test
@@ -183,8 +190,8 @@ class TestWebServer {
 
     @Test
     void answersNotFoundForUnknownFiles() throws Exception {
-        assertEquals(404, get("/tree-diff/42").statusCode());
-        assertEquals(404, get("/tree-diff/abc").statusCode());
+        assertEquals(404, get("/code-diff/42").statusCode());
+        assertEquals(404, get("/code-diff/abc").statusCode());
         assertEquals(404, get("/nowhere").statusCode());
     }
 

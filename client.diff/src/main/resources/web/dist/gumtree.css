@@ -27,7 +27,6 @@
  *   file list  .cards, .card (.deleted, .added, .moved, .empty), .count, .empty-note, .pair-hint,
  *              table.files, td.actions, a.file-link, .file-path (.dir, .name, .change), .arrow, .badge,
  *              tr.draggable-file (.handle), tr.drag-over
- *   edit script pre.edit-script inside a .pane, .scroll-area (element scrolled by t / b)
  *   image      .image-area (img.image, .image-info with .dimensions) inside a .pane
  * Colors and sizes are variables, with light and dark values: the theme follows
  * the system, unless the theme button forces it (data-theme on the root element).
@@ -95,7 +94,7 @@ h1, h2 {
 }
 
 /*
- * Colors of the changes, used by the tree diff (tree-diff.css), the text diff and the file list.
+ * Colors of the changes, used by the code and tree diffs (code-diff.css), the text diff and the file list.
  * They are solid, not transparent, because changed nodes are nested and
  * transparent colors would add up.
  */
@@ -744,17 +743,4 @@ tr.drag-over td {
 	margin: 0;
 	font-size: 0.8rem;
 	color: var(--gt-text-muted);
-}
-
-/* Edit script view: the script in a pane, scrolling inside it. */
-
-pre.edit-script {
-	flex: 1;
-	min-height: 0;
-	margin: 0;
-	padding: 0.5rem;
-	overflow: auto;
-	font-family: var(--gt-font-code);
-	font-size: var(--gt-font-size-code);
-	font-variant-ligatures: none;
 }

@@ -123,6 +123,20 @@ final class Page {
         ).withClass("brand");
     }
 
+    /** Legend of the change colors, leading a toolbar. */
+    static DomContent changeLegend() {
+        return div(
+            legendEntry("deleted", "deleted"),
+            legendEntry("inserted", "added"),
+            legendEntry("moved", "moved"),
+            legendEntry("updated", "updated")
+        ).withClass("legend");
+    }
+
+    private static DomContent legendEntry(String kind, String label) {
+        return span(span().withClasses("swatch", kind), text(label));
+    }
+
     /** Bar of controls at the top of a page, right-aligned except for a leading .legend or .brand. */
     static DomContent toolbar(DomContent... items) {
         return nav(items).withClass("toolbar");
@@ -197,11 +211,6 @@ final class Page {
      * returnTo. The button shows the non-default diff settings, which the dialog can reset at once.
      */
     static DomContent settings(String matcherId, String generatorId, String returnTo) {
-        return settings(matcherId, generatorId, returnTo, false);
-    }
-
-    /** Same as {@link #settings(String, String, String)}, also choosing the change colors when diffColors is true. */
-    static DomContent settings(String matcherId, String generatorId, String returnTo, boolean diffColors) {
         List<String> custom = new ArrayList<>();
         if (matcherId != null)
             custom.add(matcherId);
@@ -211,7 +220,7 @@ final class Page {
             settingsButton(custom, "Display and diff settings"),
             dialog(
                 h2("Settings"),
-                displaySettings(diffColors),
+                displaySettings(true),
                 section(
                     h3("Diff"),
                     form(

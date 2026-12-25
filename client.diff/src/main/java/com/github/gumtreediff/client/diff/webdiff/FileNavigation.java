@@ -43,9 +43,9 @@ final class FileNavigation {
     /** Page of a changed file, identified by its new version, or its old one when it is deleted. */
     private record Entry(File file, String path, String url) {}
 
-    private static final String DEFAULT_VIEW = "tree-diff";
+    private static final String DEFAULT_VIEW = "code-diff";
 
-    private static final Set<String> VIEWS = Set.of(DEFAULT_VIEW, "text-diff", "edit-script");
+    private static final Set<String> VIEWS = Set.of(DEFAULT_VIEW, "tree-diff", "text-diff");
 
     private FileNavigation() {}
 
@@ -54,7 +54,7 @@ final class FileNavigation {
         return parameter != null && VIEWS.contains(parameter) ? parameter : DEFAULT_VIEW;
     }
 
-    /** Indicates if a modified file can be parsed, and so has a tree diff and an edit script. */
+    /** Indicates if a modified file can be parsed, and so has a code diff and a tree diff. */
     static boolean hasTree(Pair<File, File> pair) {
         return TreeGenerators.getInstance().hasGeneratorForFile(pair.first.getAbsolutePath());
     }
@@ -123,7 +123,7 @@ final class FileNavigation {
     }
 
     /**
-     * Page of a modified file: the given view (tree-diff, text-diff or edit-script) when it
+     * Page of a modified file: the given view (code-diff, tree-diff or text-diff) when it
      * applies, the best one otherwise, or null for the binary files that no page shows.
      */
     static String modifiedUrl(DirectoryComparator comparator, int id, String view) {

@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
 public class WebDiff extends AbstractDiffClient {
     public static final int DEFAULT_PORT = 4567;
     private static final Pattern SETTINGS_RETURN_PATH =
-            Pattern.compile("^/(tree-diff/\\d+|edit-script/\\d+)$");
+            Pattern.compile("^/(code-diff|tree-diff)/\\d+$");
 
     private volatile String selectedMatcherId;
     private volatile String selectedGeneratorId;
@@ -85,8 +85,21 @@ public class WebDiff extends AbstractDiffClient {
     public WebServer createServer(final DirectoryComparator comparator) {
         WebServer server = new WebServer("/web");
         server.get("/", request ->
-                Response.redirect(comparator.isDirMode() ? "/list" : "/tree-diff/0"));
+                Response.redirect(comparator.isDirMode() ? "/list" : "/code-diff/0"));
         server.get("/list", request -> Response.html(Page.render(DirectoryDiffView.build(comparator))));
+        server.get("/code-diff/:id", request -> {
+            int id = Integer.parseInt(request.pathParam("id"));
+            Pair<File, File> pair = comparator.getModifiedFiles().get(id);
+            String srcPath = displayPath(comparator.getSrc(), pair.first);
+            String dstPath = displayPath(comparator.getDst(), pair.second);
+            String matcherId = selectedMatcherId;
+            String generatorId = selectedGeneratorId;
+            Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
+                    matcherId, generatorId);
+            return Response.html(Page.render(CodeDiffView.build(pair.first, pair.second, srcPath, dstPath,
+                    diff, id, matcherId, generatorId,
+                    FileNavigation.build(comparator, pair.second, "code-diff"))));
+        });
         server.get("/tree-diff/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));
             Pair<File, File> pair = comparator.getModifiedFiles().get(id);
@@ -110,19 +123,6 @@ public class WebDiff extends AbstractDiffClient {
                     : FileNavigation.chosenView(request.param("view"));
             return Response.html(Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id,
                     FileNavigation.build(comparator, pair.second, view))));
-        });
-        server.get("/edit-script/:id", request -> {
-            int id = Integer.parseInt(request.pathParam("id"));
-            Pair<File, File> pair = comparator.getModifiedFiles().get(id);
-            String srcPath = displayPath(comparator.getSrc(), pair.first);
-            String dstPath = displayPath(comparator.getDst(), pair.second);
-            String matcherId = selectedMatcherId;
-            String generatorId = selectedGeneratorId;
-            Diff diff = getWebDiff(pair.first.getAbsolutePath(), pair.second.getAbsolutePath(),
-                    matcherId, generatorId);
-            return Response.html(Page.render(EditScriptView.build(pair.first, pair.second, srcPath, dstPath,
-                    diff, matcherId, generatorId, id,
-                    FileNavigation.build(comparator, pair.second, "edit-script"))));
         });
         server.get("/left/:id", request -> {
             int id = Integer.parseInt(request.pathParam("id"));

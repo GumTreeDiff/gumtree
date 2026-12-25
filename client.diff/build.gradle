@@ -10,6 +10,7 @@ dependencies {
 	implementation project(':client')
 	implementation 'com.fifesoft:rsyntaxtextarea:4.1.0'
 	implementation 'com.j2html:j2html:1.6.0'
+	implementation 'com.google.code.gson:gson:2.15.0'
 	// A small generator, to run the commands in the tests.
 	testImplementation project(':gen.json')
 }

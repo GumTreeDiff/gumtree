@@ -307,7 +307,7 @@ document.addEventListener("keydown", event => {
         // The links are missing on the last / first file.
         N: () => document.getElementById("next-file")?.click(),
         P: () => document.getElementById("previous-file")?.click(),
-        // Instant: a smooth scroll would take seconds through a long edit script.
+        // Instant: a smooth scroll would take seconds through a long tree.
         t: () => scrollArea().scrollTo({ top: 0 }),
         b: () => scrollArea().scrollTo({ top: scrollArea() === window ? document.documentElement.scrollHeight
             : scrollArea().scrollHeight }),

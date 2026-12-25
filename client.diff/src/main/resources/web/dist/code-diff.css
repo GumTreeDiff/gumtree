@@ -1,0 +1,24 @@
+/*
+ * Classes of the changes in the code and tree diff views (editor decorations, tree rows and legend),
+ * colored by the palette defined in gumtree.css.
+ */
+
+.deleted {
+	background-color: var(--gt-deleted);
+}
+
+.inserted {
+	background-color: var(--gt-inserted);
+}
+
+.moved {
+	background-color: var(--gt-moved);
+}
+
+.updated {
+	background-color: var(--gt-updated);
+}
+
+.gumtree-selected {
+	background-color: var(--gt-selected);
+}
