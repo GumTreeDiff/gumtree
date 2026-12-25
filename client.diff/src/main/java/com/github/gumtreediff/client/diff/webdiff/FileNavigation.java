@@ -79,9 +79,9 @@ final class FileNavigation {
         if (entries.size() < 2 || index == entries.size())
             return null;
         return div(
-            link("← Prev file", "previous-file", "Previous file (P)", index > 0 ? entries.get(index - 1) : null),
+            link("←", "previous-file", "Previous file (P)", index > 0 ? entries.get(index - 1) : null),
             span((index + 1) + " / " + entries.size()).withClasses("btn", "position"),
-            link("Next file →", "next-file", "Next file (N)",
+            link("→", "next-file", "Next file (N)",
                     index < entries.size() - 1 ? entries.get(index + 1) : null)
         ).withClasses("btn-group", "file-navigation");
     }
@@ -89,8 +89,9 @@ final class FileNavigation {
     /** A button opening an entry, disabled when it is null. */
     private static DomContent link(String label, String id, String title, Entry entry) {
         if (entry == null)
-            return span(label).withClass("btn").attr("aria-disabled", "true");
-        return a(label).withId(id).withHref(entry.url()).withClass("btn").withTitle(title + ": " + entry.path());
+            return span(label).withClass("btn").attr("aria-disabled", "true").withTitle(title);
+        return a(label).withId(id).withHref(entry.url()).withClass("btn").withTitle(title + ": " + entry.path())
+                .attr("aria-label", title + ": " + entry.path());
     }
 
     private static List<Entry> entries(DirectoryComparator comparator, String view) {
