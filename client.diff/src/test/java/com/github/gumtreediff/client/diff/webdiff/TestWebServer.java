@@ -98,6 +98,17 @@ class TestWebServer {
     }
 
     @Test
+    void linksTheViewsOfAFile() throws Exception {
+        for (String view : new String[] {"code-diff", "tree-diff", "text-diff"}) {
+            String page = get("/" + view + "/0").body();
+            for (String other : new String[] {"code-diff", "tree-diff", "text-diff"})
+                assertThat(page, containsString("href=\"/" + other + "/0\""));
+            assertThat(page, containsString("aria-current=\"page\""));
+        }
+        assertThat(get("/view/deleted?path=old.json").body(), not(containsString("aria-current")));
+    }
+
+    @Test
     void escapesLabelsInTreeData() throws Exception {
         Files.writeString(dir.resolve("dst").resolve("a.json"), "{\"a\": \"</script>\"}");
         String page = get("/tree-diff/0").body();

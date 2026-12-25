@@ -42,6 +42,7 @@ public class CodeDiffView {
                 div(
                     Page.toolbar(
                         Page.changeLegend(),
+                        Page.views(id, "code-diff"),
                         fileNavigation,
                         div(
                             button("↑ Prev").withId("previous-change").withType("button").withClass("btn")

@@ -1,7 +1,7 @@
 # Changelog of GumTree
 
 ## Unreleased
-* Webdiff has a new tree diff, which shows both syntax trees side by side with the mapped nodes on the same row, linked to the code
+* Webdiff has a new tree diff, which shows both syntax trees side by side with the mapped nodes on the same row, linked to the code. Buttons switch between the views of a file
 * **Breaking:** The former tree diff of webdiff is renamed code diff (`/code-diff`, `CodeDiffView`), and its edit script view is removed (`textdiff` prints the edit script)
 * Swingdiff opens the diff of two files directly, pairs renamed files like webdiff, reports the files it cannot show, and no longer freezes while computing a diff
 * Fix swingdiff, whose trees stopped following each other after a deselection, and which could not reopen a closed diff

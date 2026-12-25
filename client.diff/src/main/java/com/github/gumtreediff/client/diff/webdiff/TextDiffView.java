@@ -28,11 +28,15 @@ import static j2html.TagCreator.*;
 
 public class TextDiffView {
 
-    /** srcPath and dstPath are the paths of the files shown to the user. */
+    /**
+     * srcPath and dstPath are the paths of the files shown to the user, and hasTree tells whether
+     * the files have the other views.
+     */
     public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, int id,
-                                DomContent fileNavigation) {
+                                boolean hasTree, DomContent fileNavigation) {
         return build(Page.paneHeader(srcPath, dstPath, srcFile, dstFile), srcFile.getName(),
-                "left: { url: \"/left/" + id + "\" }, right: { url: \"/right/" + id + "\" }", fileNavigation);
+                "left: { url: \"/left/" + id + "\" }, right: { url: \"/right/" + id + "\" }",
+                hasTree ? Page.views(id, "text-diff") : null, fileNavigation);
     }
 
     /**
@@ -42,16 +46,17 @@ public class TextDiffView {
     public static HtmlTag buildSingle(File file, DomContent header, String kind, String url,
                                       DomContent fileNavigation) {
         return build(header, file.getName(),
-                "single: { kind: \"" + jsString(kind) + "\", url: \"" + jsString(url) + "\" }", fileNavigation);
+                "single: { kind: \"" + jsString(kind) + "\", url: \"" + jsString(url) + "\" }", null, fileNavigation);
     }
 
     /** sources is the rest of the page's config object: the urls of the files to show. */
-    private static HtmlTag build(DomContent header, String fileName, String sources, DomContent fileNavigation) {
+    private static HtmlTag build(DomContent header, String fileName, String sources, DomContent views,
+                                 DomContent fileNavigation) {
         return html(
             Page.head(),
             body(
                 div(
-                    Page.toolbar(fileNavigation, Page.settings(true), Page.theme(),
+                    Page.toolbar(views, fileNavigation, Page.settings(true), Page.theme(),
                             Page.help(Page.SEARCH, Page.SEARCH_NEXT, Page.NEXT_FILE, Page.PREVIOUS_FILE, Page.LIST, Page.QUIT),
                             Page.navigation(true)),
                     div(

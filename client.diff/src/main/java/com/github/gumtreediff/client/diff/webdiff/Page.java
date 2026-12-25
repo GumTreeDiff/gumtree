@@ -142,6 +142,20 @@ final class Page {
         return nav(items).withClass("toolbar");
     }
 
+    /** Links between the views of a modified file, given the current one (code-diff, tree-diff or text-diff). */
+    static DomContent views(int id, String current) {
+        return div(
+            view("Code", "code-diff", id, current),
+            view("Tree", "tree-diff", id, current),
+            view("Text", "text-diff", id, current)
+        ).withClasses("btn-group", "views");
+    }
+
+    private static DomContent view(String label, String view, int id, String current) {
+        return a(label).withHref("/" + view + "/" + id).withClass("btn").withTitle(label + " diff")
+                .condAttr(view.equals(current), "aria-current", "page");
+    }
+
     /** Back to the file list (when back is true) and Quit buttons. */
     static DomContent navigation(boolean back) {
         return div(

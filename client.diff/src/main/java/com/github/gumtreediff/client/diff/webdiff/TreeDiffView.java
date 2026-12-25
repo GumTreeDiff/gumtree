@@ -46,6 +46,7 @@ public class TreeDiffView {
                 div(
                     Page.toolbar(
                         Page.changeLegend(),
+                        Page.views(id, "tree-diff"),
                         fileNavigation,
                         div(
                             button("↑ Prev").withId("previous-change").withType("button").withClass("btn")

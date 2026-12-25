@@ -21,7 +21,7 @@
  * Style shared by the webdiff pages. Classes:
  *   layout     .page (.fill: fills the window), .toolbar, .file-navigation, .panes, .pane (.pane-header, .editor)
  *   toolbar    .brand (svg.logo, h1), .legend
- *   controls   .btn (.primary, .danger, .position, aria-disabled, .note inside), .btn-group,
+ *   controls   .btn (.primary, .danger, .position, aria-disabled, .note inside), .btn-group (.views, aria-current),
  *              .switch (role="switch" button with a .track), .legend, .swatch
  *   dialogs    dialog (with h2, sections with h3, dl of kbd shortcuts, labels, .hint, .actions)
  *   file list  .cards, .card (.deleted, .added, .moved, .empty), .count, .empty-note, .pair-hint,
@@ -256,6 +256,14 @@ h1, h2 {
 	opacity: 0.6;
 	cursor: default;
 	pointer-events: none;
+}
+
+/* The current view, among the views of a file. */
+.views .btn[aria-current] {
+	font-weight: 600;
+	color: var(--gt-on-color);
+	background-color: var(--gt-primary);
+	border-color: var(--gt-primary);
 }
 
 /* Set apart from the controls of the current file, like the previous and next change buttons. */

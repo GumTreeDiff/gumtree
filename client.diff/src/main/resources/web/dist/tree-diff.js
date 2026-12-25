@@ -325,11 +325,25 @@ function setupCode(editors) {
         style.setProperty("--frame-width", (right - left) * width + "px");
     };
 
+    // Where a node missing on a side would be: after the closest previous node that is on both
+    // sides, or at the start of its parent.
+    const missingPosition = (side, row) => {
+        for (let i = row.index - 1; i >= 0; i--) {
+            const previous = rows[i];
+            if (previous.nodes[0] === null || previous.nodes[1] === null) continue;
+            const node = previous.nodes[side];
+            return models[side].getPositionAt(previous.end > row.index ? node.from : node.to);
+        }
+        return models[side].getPositionAt(0);
+    };
+
     const selections = editors.map(editor => editor.createDecorationsCollection());
     showInCode = (row, scroll) => selections.forEach((selection, side) => {
         const node = row === null ? null : nodesOf(row)[side];
         if (node === null) {
             selection.clear();
+            if (row !== null && (scroll === true || scroll === side))
+                editors[side].revealLineInCenterIfOutsideViewport(missingPosition(side, row).lineNumber);
             return;
         }
         let nodeRange = range(side, node);

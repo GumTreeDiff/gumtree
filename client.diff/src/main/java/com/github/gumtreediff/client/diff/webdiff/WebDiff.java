@@ -119,9 +119,10 @@ public class WebDiff extends AbstractDiffClient {
             String srcPath = displayPath(comparator.getSrc(), pair.first);
             String dstPath = displayPath(comparator.getDst(), pair.second);
             // The text diff is a choice only for the files that have other views.
-            String view = FileNavigation.hasTree(pair) ? "text-diff"
+            boolean hasTree = FileNavigation.hasTree(pair);
+            String view = hasTree ? "text-diff"
                     : FileNavigation.chosenView(request.param("view"));
-            return Response.html(Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id,
+            return Response.html(Page.render(TextDiffView.build(pair.first, pair.second, srcPath, dstPath, id, hasTree,
                     FileNavigation.build(comparator, pair.second, view))));
         });
         server.get("/left/:id", request -> {
