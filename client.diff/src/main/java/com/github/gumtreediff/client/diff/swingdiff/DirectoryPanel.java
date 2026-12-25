@@ -19,135 +19,132 @@
 
 package com.github.gumtreediff.client.diff.swingdiff;
 
-import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.client.diff.AbstractDiffClient;
-import com.github.gumtreediff.gen.TreeGenerators;
 import com.github.gumtreediff.io.DirectoryComparator;
 import com.github.gumtreediff.utils.Pair;
 
-import javax.swing.*;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
-import java.awt.*;
+import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.KeyStroke;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Collection;
+import java.util.OptionalInt;
+import java.util.Vector;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
-public class DirectoryPanel extends JPanel implements ListSelectionListener {
-    private final DirectoryComparator comparator;
-    private final JList<Pair<File, File>> listModified;
-    private final AbstractDiffClient client;
+/**
+ * The changed files of two compared folders. A double click or the Enter key opens a modified file.
+ */
+public class DirectoryPanel extends JPanel {
+    private static final long serialVersionUID = 1L;
 
-    public DirectoryPanel(String src, String dst, AbstractDiffClient client) {
-        super(new GridLayout(3, 1));
-        this.client = client;
-        this.comparator = new DirectoryComparator(src, dst);
-        comparator.compare();
+    static final String OPEN_ACTION = "open";
 
-        Pair<File, File>[] modifiedFilesArray = new Pair[comparator.getModifiedFiles().size()];
-        comparator.getModifiedFiles().toArray(modifiedFilesArray);
-        listModified = new JList<>(modifiedFilesArray);
-        listModified.setCellRenderer(new PairFileCellRenderer());
-        listModified.addListSelectionListener(this);
-        listModified.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane panModified = new JScrollPane(listModified);
-        this.add(panModified);
+    private static final Color ADDED_COLOR = new Color(0, 128, 0);
+    private static final Color DELETED_COLOR = new Color(190, 0, 0);
 
-        File[] addedFilesArray = new File[comparator.getAddedFiles().size()];
-        comparator.getAddedFiles().toArray(addedFilesArray);
-        JList<File> listAdded = new JList<>(addedFilesArray);
-        listAdded.setSelectionModel(new DisabledItemSelectionModel());
-        listAdded.setBackground(new Color(0, 255, 0, 128));
-        listAdded.setCellRenderer(new FileCellRenderer(comparator.getDst()));
-        JScrollPane panAdded = new JScrollPane(listAdded);
-        this.add(panAdded);
+    private final transient DirectoryComparator comparator;
 
-        File[] deletedFilesArray = new File[comparator.getDeletedFiles().size()];
-        comparator.getDeletedFiles().toArray(deletedFilesArray);
-        JList<File> listDeleted = new JList<>(deletedFilesArray);
-        listDeleted.setBackground(new Color(255, 0, 0, 128));
-        listDeleted.setCellRenderer(new FileCellRenderer(comparator.getSrc()));
-        listDeleted.setSelectionModel(new DisabledItemSelectionModel());
-        JScrollPane panDeleted = new JScrollPane(listDeleted);
-        this.add(panDeleted);
+    /**
+     * Creates the panel.
+     *
+     * @param comparator the folders, already compared
+     * @param opener called with the modified files to open
+     */
+    public DirectoryPanel(DirectoryComparator comparator, Consumer<Pair<File, File>> opener) {
+        super(new GridLayout(0, 1));
+        this.comparator = comparator;
 
-        this.setPreferredSize(new Dimension(1024, 768));
+        if (!comparator.getModifiedFiles().isEmpty())
+            openOnDemand(addList("Modified", comparator.getModifiedFiles(), this::modifiedLabel, null), opener);
+        if (!comparator.getMovedFiles().isEmpty())
+            addList("Moved", comparator.getMovedFiles(), this::pairLabel, null);
+        if (!comparator.getAddedFiles().isEmpty())
+            addList("Added", comparator.getAddedFiles(),
+                    file -> relativePath(comparator.getDst(), file), ADDED_COLOR);
+        if (!comparator.getDeletedFiles().isEmpty())
+            addList("Deleted", comparator.getDeletedFiles(),
+                    file -> relativePath(comparator.getSrc(), file), DELETED_COLOR);
+        if (getComponentCount() == 0)
+            add(new JLabel("No changed files", SwingConstants.CENTER));
+
+        setPreferredSize(new Dimension(1024, 768));
     }
 
-    @Override
-    public void valueChanged(ListSelectionEvent e) {
-        if (e.getValueIsAdjusting())
-            return;
+    private <T> JList<T> addList(String title, Collection<T> files, Function<T, String> label, Color color) {
+        JList<T> list = new JList<>(new Vector<>(files));
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        list.setCellRenderer(new DefaultListCellRenderer() {
+            private static final long serialVersionUID = 1L;
 
-        Pair<File, File> files = listModified.getSelectedValue();
-        
-        if (!TreeGenerators.getInstance().hasGeneratorForFile(files.first.getAbsolutePath()))
-            return;
-        Diff diff = null;
-        try {
-            diff = client.getDiff(files.first.getAbsolutePath(), files.second.getAbsolutePath());
-        } catch (IOException ex) {
-            ex.printStackTrace();
-        }
-        final Diff theDiff = diff;
-        if (diff == null)
-            return;
+            @Override
+            @SuppressWarnings("unchecked")
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                setText(label.apply((T) value));
+                if (color != null && !isSelected)
+                    setForeground(color);
+                return this;
+            }
+        });
+        JScrollPane pane = new JScrollPane(list);
+        pane.setBorder(BorderFactory.createTitledBorder(title + " (" + files.size() + ")"));
+        add(pane);
+        return list;
+    }
 
-        javax.swing.SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Diff");
-            frame.add(new MappingsPanel(files.first.getAbsolutePath(), files.second.getAbsolutePath(), theDiff));
-            frame.pack();
-            frame.setVisible(true);
+    private static <T> void openOnDemand(JList<T> list, Consumer<T> opener) {
+        list.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), OPEN_ACTION);
+        list.getActionMap().put(OPEN_ACTION, new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                T selected = list.getSelectedValue();
+                if (selected != null)
+                    opener.accept(selected);
+            }
+        });
+        list.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int index = list.locationToIndex(e.getPoint());
+                // A click below the last file is given the index of this file.
+                if (e.getClickCount() == 2 && index >= 0
+                        && list.getCellBounds(index, index).contains(e.getPoint()))
+                    opener.accept(list.getModel().getElementAt(index));
+            }
         });
     }
 
-    private class PairFileCellRenderer extends DefaultListCellRenderer {
-        public Component getListCellRendererComponent(
-                JList<?> list,
-                Object value,
-                int index,
-                boolean isSelected,
-                boolean cellHasFocus) {
-            Component res = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-            Pair<File, File> files = (Pair<File, File>) value;
-            String fileName = comparator.getSrc().toAbsolutePath()
-                    .relativize(files.first.toPath().toAbsolutePath()).toString();
-            setText((fileName));
-            return res;
-        }
+    private String modifiedLabel(Pair<File, File> files) {
+        OptionalInt similarity = comparator.getSimilarity(files);
+        return pairLabel(files) + (similarity.isPresent() ? " (" + similarity.getAsInt() + "%)" : "");
     }
 
-    private class FileCellRenderer extends DefaultListCellRenderer {
-        private Path root;
-
-        public FileCellRenderer(Path root) {
-            this.root = root;
-        }
-
-        public Component getListCellRendererComponent(
-                JList<?> list,
-                Object value,
-                int index,
-                boolean isSelected,
-                boolean cellHasFocus) {
-            Component res = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-            File file = (File) value;
-            String fileName = root.toAbsolutePath()
-                    .relativize(file.toPath().toAbsolutePath()).toString();
-            setText((fileName));
-            return res;
-        }
+    private String pairLabel(Pair<File, File> files) {
+        String src = relativePath(comparator.getSrc(), files.first);
+        String dst = relativePath(comparator.getDst(), files.second);
+        return src.equals(dst) ? src : src + " → " + dst;
     }
 
-    private class DisabledItemSelectionModel extends DefaultListSelectionModel {
-        @Override
-        public void setSelectionInterval(int index0, int index1) {
-            super.setSelectionInterval(-1, -1);
-        }
-
-        @Override
-        public void addSelectionInterval(int index0, int index1)  {
-            super.setSelectionInterval(-1, -1);
-        }
+    private static String relativePath(Path root, File file) {
+        return root.toAbsolutePath().relativize(file.toPath().toAbsolutePath()).toString();
     }
 }

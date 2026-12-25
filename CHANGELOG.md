@@ -1,6 +1,9 @@
 # Changelog of GumTree
 
 ## Unreleased
+* Swingdiff opens the diff of two files directly, pairs renamed files like webdiff, reports the files it cannot show, and no longer freezes while computing a diff
+* Fix swingdiff, whose trees stopped following each other after a deselection, and which could not reopen a closed diff
+* **Breaking:** Remove `SwingTree`, a tree viewer that no command used. `DirectoryPanel` takes a `DirectoryComparator` and a function opening the files
 * Add `tuidiff`, which shows the diff of two files or folders in the terminal, and works with `git difftool -d`
 * **Breaking:** `WebDiff.DEFAULT_RENAME_THRESHOLD` moves to `RenameOptions.DEFAULT_THRESHOLD`
 * Webdiff has buttons and shortcuts (`N` and `P`) to go to the next and previous changed file without returning to the file list

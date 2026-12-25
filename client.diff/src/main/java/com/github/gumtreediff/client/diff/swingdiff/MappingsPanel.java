@@ -175,11 +175,11 @@ public class MappingsPanel extends JPanel implements TreeSelectionListener {
         if (inProcess) // Avoid firing two events in case of move and update
             return;
 
-        inProcess = true;
-
         JTree jTree = (JTree) e.getSource();
         if (jTree.getSelectionPath() == null)
             return;
+
+        inProcess = true;
 
         Tree sel = (Tree) ((DefaultMutableTreeNode) jTree.getLastSelectedPathComponent()).getUserObject();
         RSyntaxTextArea selJTextArea;
