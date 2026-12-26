@@ -19,53 +19,54 @@
 
 package com.github.gumtreediff.actions;
 
-import com.github.gumtreediff.actions.model.*;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.tree.Tree;
+import com.github.gumtreediff.utils.SequenceAlgorithms;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
 
 /**
  * A script generator, based upon the simplified Chawathe script generator,
- * that replaces moved and updated nodes by inserted and deleted nodes.
+ * that only uses insertions and deletions. A node that would be moved or updated
+ * is deleted and inserted instead, along with its whole subtree.
  *
  * @see SimplifiedChawatheScriptGenerator
  */
 public class InsertDeleteChawatheScriptGenerator implements EditScriptGenerator {
-    private EditScript actions;
-    private MappingStore origMappings;
-
     @Override
     public EditScript computeActions(MappingStore ms) {
-        this.origMappings = ms;
-        this.actions = new SimplifiedChawatheScriptGenerator().computeActions(ms);
-        return removeMovesAndUpdates();
+        return new SimplifiedChawatheScriptGenerator().computeActions(keepUnchangedNodes(ms));
     }
 
-    private EditScript removeMovesAndUpdates() {
-        EditScript actionsCpy = new EditScript();
-        for (Action a: actions) {
-            if (a instanceof Update) {
-                Tree src = a.getNode();
-                Tree dst = origMappings.getDstForSrc(src);
-                actionsCpy.add(new Insert(
-                        dst,
-                        dst.getParent(),
-                        dst.isRoot() ? 0 : dst.positionInParent()));
-                actionsCpy.add(new Delete(a.getNode()));
-            }
-            else if (a instanceof Move) {
-                Move m = (Move) a;
-                Tree src = a.getNode();
-                Tree dst = origMappings.getDstForSrc(src);
-                actionsCpy.add(new TreeInsert(
-                        dst,
-                        dst.getParent(),
-                        m.getPosition()));
-                actionsCpy.add(new TreeDelete(a.getNode()));
-            }
-            else
-                actionsCpy.add(a);
-        }
+    /**
+     * The mappings that need neither a move nor an update: the nodes are the same, their parents
+     * are kept too, and they are in the same order as their kept siblings.
+     */
+    private static MappingStore keepUnchangedNodes(MappingStore ms) {
+        MappingStore kept = new MappingStore(ms.src, ms.dst);
+        if (!isUnchanged(ms, ms.src, ms.dst))
+            return kept;
 
-        return actionsCpy;
+        kept.addMapping(ms.src, ms.dst);
+        Deque<Tree> parents = new ArrayDeque<>();
+        parents.add(ms.src);
+        while (!parents.isEmpty()) {
+            Tree parent = parents.remove();
+            List<Tree> srcs = parent.getChildren();
+            List<Tree> dsts = kept.getDstForSrc(parent).getChildren();
+            for (int[] match : SequenceAlgorithms.longestCommonSubsequence(srcs, dsts,
+                    (src, dst) -> isUnchanged(ms, src, dst))) {
+                Tree src = srcs.get(match[0]);
+                kept.addMapping(src, dsts.get(match[1]));
+                parents.add(src);
+            }
+        }
+        return kept;
+    }
+
+    private static boolean isUnchanged(MappingStore ms, Tree src, Tree dst) {
+        return ms.getDstForSrc(src) == dst && src.hasSameTypeAndLabel(dst);
     }
 }

@@ -27,6 +27,8 @@ import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Pair;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -157,10 +159,30 @@ public class TestActionGenerator {
 
         EditScript actions = new InsertDeleteChawatheScriptGenerator().computeActions(ms);
 
-        assertEquals(14, actions.size());
-        // The root is updated.
-        assertEquals(new Insert(dst, null, 0), actions.get(0));
-        assertEquals(new Delete(src), actions.get(1));
+        // The label of the root changes: nothing can be kept without an update.
+        assertEquals(List.of(new TreeInsert(dst, null, 0), new TreeDelete(src)), actions.asList());
+    }
+
+    @Test
+    public void testInsertDeleteReplacesMovesAndUpdates() {
+        Tree src = node("o", node("a"), node("b", node("c")), node("d", "1"));
+        Tree dst = node("o", node("b", node("c"), node("a")), node("d", "2"));
+        MappingStore ms = new MappingStore(src, dst);
+        ms.addMapping(src, dst);
+        ms.addMapping(src.getChild(0), dst.getChild("0.1"));
+        ms.addMapping(src.getChild(1), dst.getChild(0));
+        ms.addMapping(src.getChild("1.0"), dst.getChild("0.0"));
+        ms.addMapping(src.getChild(2), dst.getChild(1));
+
+        EditScript actions = new InsertDeleteChawatheScriptGenerator().computeActions(ms);
+
+        assertEquals(4, actions.size());
+        assertThat(actions, hasItems(
+                new Delete(src.getChild(0)),
+                new Insert(dst.getChild("0.1"), src.getChild(1), 1),
+                new Delete(src.getChild(2)),
+                new Insert(dst.getChild(1), src, 2)
+        ));
     }
 
     @Test
@@ -199,16 +221,8 @@ public class TestActionGenerator {
 
 
         actions = new InsertDeleteChawatheScriptGenerator().computeActions(ms);
-        assertEquals(7, actions.size());
-        assertThat(actions, hasItems(
-                new Insert(dst, null, 0),
-                new TreeDelete(src),
-                new TreeInsert(dst.getChild(0), dst, 0),
-                new Insert(dst.getChild("0.1.1"), src.getChild("1"), 1),
-                new Delete(src.getChild("1.1")),
-                new Delete(src.getChild("1.3")),
-                new Insert(dst.getChild("0.1.1"), src.getChild(1), 1)
-        ));
+        // The root moves: nothing can be kept without a move.
+        assertEquals(List.of(new TreeInsert(dst, null, 0), new TreeDelete(src)), actions.asList());
     }
 
     @Test

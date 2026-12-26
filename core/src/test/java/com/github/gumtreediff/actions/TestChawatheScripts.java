@@ -95,10 +95,13 @@ public class TestChawatheScripts {
             assertEquals(count(nodesOf(script, type)), count(nodesOf(simplified, type)), type.getSimpleName());
     }
 
-    /**
-     * Its scripts cannot be replayed: a move becomes the deletion and the insertion of a whole
-     * subtree, even when other actions handle some nodes of this subtree.
-     */
+    @ParameterizedTest(name = "{0} on {1}")
+    @MethodSource(MatcherCases.ALL)
+    void insertDeleteTurnsTheSourceIntoTheDestination(String matcherId, String fixture,
+            Supplier<Pair<Tree, Tree>> trees) {
+        assertReplayGivesTheDestination(new InsertDeleteChawatheScriptGenerator(), match(matcherId, trees));
+    }
+
     @ParameterizedTest(name = "{0} on {1}")
     @MethodSource(MatcherCases.ALL)
     void insertDeleteOnlyInsertsAndDeletes(String matcherId, String fixture, Supplier<Pair<Tree, Tree>> trees) {

@@ -19,6 +19,7 @@
 * Fix `gumtree-classic` and `gumtree-hybrid`, which could map a node twice
 * The matchers no longer map two roots of different types, such as those of an empty and a non-empty Python file
 * Fix the edit script, which missed the update or the move of the root, and some deletions when the roots are not mapped
+* Fix `InsertDeleteChawatheScriptGenerator`, whose scripts could insert or delete a node twice
 * Fix `textdiff` crashing in JSON and XML when a whole tree is inserted as the root
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
 * Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-mutual`, `gumtree-pq` and `gumtree-hybrid` although they use it
