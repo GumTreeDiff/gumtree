@@ -19,6 +19,7 @@
 
 package com.github.gumtreediff.io;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -31,21 +32,35 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TestDirectoryComparator {
-    @Test
-    public void testDirectoryComparatorOnTwoFiles() {
-        DirectoryComparator cmp = new DirectoryComparator("src/test/resources/diff/left/modified",
-                "src/test/resources/diff/right/added");
-        cmp.compare();
-        assertTrue(cmp.getModifiedFiles().size() == 1);
-        assertTrue(cmp.getModifiedFiles().get(0).first.getName().equals("modified"));
-        assertTrue(cmp.getModifiedFiles().get(0).second.getName().equals("added"));
+    @TempDir
+    Path dir;
+
+    private Path left;
+
+    private Path right;
+
+    @BeforeEach
+    public void setUp() throws IOException {
+        left = Files.createDirectory(dir.resolve("left"));
+        right = Files.createDirectory(dir.resolve("right"));
     }
 
     @Test
-    public void testDirectoryComparatorOnTwoFolders() {
-        DirectoryComparator cmp = new DirectoryComparator("src/test/resources/diff/left",
-                "src/test/resources/diff/right");
+    public void testDirectoryComparatorOnTwoFiles() throws IOException {
+        Path src = left.resolve("before");
+        Path dst = right.resolve("after");
+        write(src, "before");
+        write(dst, "after");
+        DirectoryComparator cmp = new DirectoryComparator(src.toString(), dst.toString());
         cmp.compare();
+        assertTrue(cmp.getModifiedFiles().size() == 1);
+        assertTrue(cmp.getModifiedFiles().get(0).first.getName().equals("before"));
+        assertTrue(cmp.getModifiedFiles().get(0).second.getName().equals("after"));
+    }
+
+    @Test
+    public void testDirectoryComparatorOnTwoFolders() throws IOException {
+        DirectoryComparator cmp = compareFolders();
         assertTrue(cmp.getModifiedFiles().size() == 1);
         assertTrue(cmp.getModifiedFiles().get(0).first.getName().equals("modified"));
         assertTrue(cmp.getModifiedFiles().get(0).second.getName().equals("modified"));
@@ -54,34 +69,27 @@ public class TestDirectoryComparator {
     }
 
     @Test
-    public void testDirectoryComparatorOnNonExistentFiles() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            DirectoryComparator cmp = new DirectoryComparator("foo",
-                    "src/test/resources/diff/left/modified");
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            DirectoryComparator cmp = new DirectoryComparator(
-                    "src/test/resources/diff/left/modified", "foo");
-        });
+    public void testDirectoryComparatorOnNonExistentFiles() throws IOException {
+        Path file = left.resolve("file");
+        write(file, "content");
+        String missing = left.resolve("missing").toString();
+        assertThrows(IllegalArgumentException.class, () -> new DirectoryComparator(missing, file.toString()));
+        assertThrows(IllegalArgumentException.class, () -> new DirectoryComparator(file.toString(), missing));
     }
 
     @Test
-    public void testDirectoryComparatorOnFileAndFolder() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            DirectoryComparator cmp = new DirectoryComparator("src/test/resources",
-                    "src/test/resources/diff/left/modified");
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            DirectoryComparator cmp = new DirectoryComparator("src/test/resources/diff/left/modified",
-                    "src/test/resources");
-        });
+    public void testDirectoryComparatorOnFileAndFolder() throws IOException {
+        Path file = left.resolve("file");
+        write(file, "content");
+        assertThrows(IllegalArgumentException.class,
+                () -> new DirectoryComparator(right.toString(), file.toString()));
+        assertThrows(IllegalArgumentException.class,
+                () -> new DirectoryComparator(file.toString(), right.toString()));
     }
 
     @Test
-    public void testPairAndUnpairFiles() {
-        DirectoryComparator cmp = new DirectoryComparator("src/test/resources/diff/left",
-                "src/test/resources/diff/right");
-        cmp.compare();
+    public void testPairAndUnpairFiles() throws IOException {
+        DirectoryComparator cmp = compareFolders();
         assertEquals(1, cmp.getModifiedFiles().size());
         assertEquals(2, cmp.getDeletedFiles().size());
         assertEquals(2, cmp.getAddedFiles().size());
@@ -105,10 +113,8 @@ public class TestDirectoryComparator {
     }
 
     @Test
-    public void testPairFilesInvalidArguments() {
-        DirectoryComparator cmp = new DirectoryComparator("src/test/resources/diff/left",
-                "src/test/resources/diff/right");
-        cmp.compare();
+    public void testPairFilesInvalidArguments() throws IOException {
+        DirectoryComparator cmp = compareFolders();
 
         File validDeleted = cmp.getDeletedFiles().iterator().next();
         File validAdded = cmp.getAddedFiles().iterator().next();
@@ -124,9 +130,7 @@ public class TestDirectoryComparator {
     }
 
     @Test
-    public void testFilesAreSortedAndHiddenFilesSkipped(@TempDir Path dir) throws IOException {
-        Path left = dir.resolve("left");
-        Path right = dir.resolve("right");
+    public void testFilesAreSortedAndHiddenFilesSkipped() throws IOException {
         for (String file : List.of("c", "a", "b/z", "b/y", ".hidden", ".git/config"))
             write(left.resolve(file), "left");
         for (String file : List.of("c", "a", "b/z", "b/y", "f", "e", "d/x", ".hidden"))
@@ -147,6 +151,21 @@ public class TestDirectoryComparator {
                 cmp.getDeletedFiles().stream().map(file -> relative(left, file)).toList());
         assertEquals(List.of("d/x", "e", "f"),
                 cmp.getAddedFiles().stream().map(file -> relative(right, file)).toList());
+    }
+
+    /** Compares two folders with a modified file, two deleted ones, two added ones and an unchanged one. */
+    private DirectoryComparator compareFolders() throws IOException {
+        write(left.resolve("same"), "same");
+        write(right.resolve("same"), "same");
+        write(left.resolve("modified"), "before");
+        write(right.resolve("modified"), "after");
+        write(left.resolve("deleted"), "deleted");
+        write(right.resolve("added"), "added");
+        write(left.resolve("renamedLeft"), "");
+        write(right.resolve("renamedRight"), "");
+        DirectoryComparator cmp = new DirectoryComparator(left.toString(), right.toString());
+        cmp.compare();
+        return cmp;
     }
 
     private static void write(Path file, String content) throws IOException {
