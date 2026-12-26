@@ -116,20 +116,18 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
                 z.insertChild(w, k);
             } else {
                 w = cpyMappings.getSrcForDst(x);
-                if (!x.equals(origDst)) { // TODO => x != origDst // Case of the root
-                    Tree v = w.getParent();
-                    if (!w.getLabel().equals(x.getLabel())) {
-                        actions.add(new Update(copyToOrig.get(w), x.getLabel()));
-                        w.setLabel(x.getLabel());
-                    }
-                    if (!z.equals(v)) {
-                        int k = findPos(x);
-                        Action mv = new Move(copyToOrig.get(w), copyToOrig.get(z), k);
-                        actions.add(mv);
-                        int oldk = w.positionInParent();
-                        w.getParent().getChildren().remove(oldk);
-                        z.insertChild(w, k);
-                    }
+                Tree v = w.getParent();
+                if (!w.getLabel().equals(x.getLabel())) {
+                    actions.add(new Update(copyToOrig.get(w), x.getLabel()));
+                    w.setLabel(x.getLabel());
+                }
+                if (!z.equals(v)) {
+                    int k = findPos(x);
+                    Action mv = new Move(copyToOrig.get(w), copyToOrig.get(z), k);
+                    actions.add(mv);
+                    int oldk = w.positionInParent();
+                    w.getParent().getChildren().remove(oldk);
+                    z.insertChild(w, k);
                 }
             }
 
@@ -138,7 +136,8 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
             alignChildren(w, x);
         }
 
-        for (Tree w : cpySrc.postOrder())
+        // From the fake root: subtrees may have moved out of the source root.
+        for (Tree w : srcFakeRoot.postOrder())
             if (!cpyMappings.isSrcMapped(w))
                 actions.add(new Delete(copyToOrig.get(w)));
 

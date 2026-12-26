@@ -22,6 +22,9 @@ package com.github.gumtreediff.io;
 
 import com.github.gumtreediff.actions.ChawatheScriptGenerator;
 import com.github.gumtreediff.actions.EditScript;
+import com.github.gumtreediff.actions.SimplifiedChawatheScriptGenerator;
+import com.github.gumtreediff.actions.model.Move;
+import com.github.gumtreediff.actions.model.TreeInsert;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Pair;
@@ -31,6 +34,7 @@ import com.github.gumtreediff.tree.TreeContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -164,5 +168,32 @@ public class TestActionIoUtils {
         assertThat(ActionsIoUtils.toXml(tc1, es, ms).toString(), containsString("<actions>\n" +
                         "  <update-node tree=\"0: foo [1,11]\" label=\"bar\"/>\n" +
                         "</actions>\n"));
+    }
+
+    @Test
+    public void testActionsWithoutParent() throws Exception {
+        Tree src = node("a", node("b", node("c")));
+        Tree dst = node("b", node("c"));
+        MappingStore ms = new MappingStore(src, dst);
+        EditScript insertTree = new SimplifiedChawatheScriptGenerator().computeActions(ms);
+        assertEquals(new TreeInsert(dst, null, 0), insertTree.get(0));
+        assertRootActionIsWritten("insert-tree", insertTree, ms);
+
+        ms.addMapping(src.getChild(0), dst);
+        ms.addMapping(src.getChild("0.0"), dst.getChild(0));
+        EditScript move = new SimplifiedChawatheScriptGenerator().computeActions(ms);
+        assertEquals(new Move(src.getChild(0), null, 0), move.get(0));
+        assertRootActionIsWritten("move-tree", move, ms);
+    }
+
+    /** As for the insertion of a single root, there is no parent and no position. */
+    private static void assertRootActionIsWritten(String name, EditScript script, MappingStore ms)
+            throws Exception {
+        assertThat(ActionsIoUtils.toText(null, script, ms).toString(),
+                containsString(name + "\n---\nb [0,0]\n    c [0,0]\nto\nroot\nat 0\n"));
+        assertThat(ActionsIoUtils.toJson(null, script, ms).toString(), containsString(
+                "      \"action\": \"" + name + "\",\n      \"tree\": \"b [0,0]\"\n    }"));
+        assertThat(ActionsIoUtils.toXml(null, script, ms).toString(),
+                containsString("<" + name + " tree=\"b [0,0]\"/>"));
     }
 }

@@ -18,6 +18,8 @@
 * Fix the matchers crashing when a whole file is copied several times in the other version
 * Fix `gumtree-classic` and `gumtree-hybrid`, which could map a node twice
 * The matchers no longer map two roots of different types, such as those of an empty and a non-empty Python file
+* Fix the edit script, which missed the update or the move of the root, and some deletions when the roots are not mapped
+* Fix `textdiff` crashing in JSON and XML when a whole tree is inserted as the root
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
 * Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-mutual`, `gumtree-pq` and `gumtree-hybrid` although they use it
 * Fix the edit script generator and the webdiff label highlighting running out of memory on long sequences: they use Myers' LCS algorithm, in linear space

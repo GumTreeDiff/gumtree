@@ -216,24 +216,21 @@ public final class ActionsIoUtils {
         @Override
         public void insertAction(Insert action, Tree node, Tree parent, int index) throws Exception {
             start(action, node);
-            writer.writeAttribute("parent", parent.toString());
-            writer.writeAttribute("at", Integer.toString(index));
+            writeTarget(parent, index);
             end(node);
         }
 
         @Override
         public void insertTreeAction(TreeInsert action, Tree node, Tree parent, int index) throws Exception {
             start(action, node);
-            writer.writeAttribute("parent", parent.toString());
-            writer.writeAttribute("at", Integer.toString(index));
+            writeTarget(parent, index);
             end(node);
         }
 
         @Override
         public void moveAction(Move action, Tree src, Tree dst, int index) throws XMLStreamException {
             start(action, src);
-            writer.writeAttribute("parent", dst.toString());
-            writer.writeAttribute("at", Integer.toString(index));
+            writeTarget(dst, index);
             end(src);
         }
 
@@ -259,6 +256,14 @@ public final class ActionsIoUtils {
         @Override
         public void endActions() throws XMLStreamException {
             writer.writeEndElement();
+        }
+
+        /** Nothing is written for an action on the root, which has no parent. */
+        private void writeTarget(Tree parent, int index) throws XMLStreamException {
+            if (parent == null)
+                return;
+            writer.writeAttribute("parent", parent.toString());
+            writer.writeAttribute("at", Integer.toString(index));
         }
 
         private void start(Action action, Tree src) throws XMLStreamException {
@@ -405,24 +410,21 @@ public final class ActionsIoUtils {
         @Override
         public void insertAction(Insert action, Tree node, Tree parent, int index) throws IOException {
             start(action, node);
-            writer.name("parent").value(parent.toString());
-            writer.name("at").value(index);
+            writeTarget(parent, index);
             end(node);
         }
 
         @Override
         public void insertTreeAction(TreeInsert action, Tree node, Tree parent, int index) throws IOException {
             start(action, node);
-            writer.name("parent").value(parent.toString());
-            writer.name("at").value(index);
+            writeTarget(parent, index);
             end(node);
         }
 
         @Override
         public void moveAction(Move action, Tree src, Tree dst, int index) throws IOException {
             start(action, src);
-            writer.name("parent").value(dst.toString());
-            writer.name("at").value(index);
+            writeTarget(dst, index);
             end(src);
         }
 
@@ -443,6 +445,14 @@ public final class ActionsIoUtils {
         public void deleteTreeAction(TreeDelete action, Tree node) throws IOException {
             start(action, node);
             end(node);
+        }
+
+        /** Nothing is written for an action on the root, which has no parent. */
+        private void writeTarget(Tree parent, int index) throws IOException {
+            if (parent == null)
+                return;
+            writer.name("parent").value(parent.toString());
+            writer.name("at").value(index);
         }
 
         private void start(Action action, Tree src) throws IOException {

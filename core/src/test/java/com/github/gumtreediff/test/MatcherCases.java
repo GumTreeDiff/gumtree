@@ -83,6 +83,11 @@ public final class MatcherCases {
                 node("a", node("o", node("k")), node("a", node("o", node("k")))), node("o", node("k"))));
         fixtures.put("root-types", () -> new Pair<>(node("o", node("k", "a"), node("v")),
                 node("a", node("k", "a"), node("v"))));
+        fixtures.put("root-labels", () -> new Pair<>(node("o", "a"), node("o", "b")));
+        // The roots are not mapped, and a node is deleted inside a subtree that moves.
+        fixtures.put("root-types-deletion", () -> new Pair<>(
+                node("o", node("p", node("k", "a"), node("k", "b"), node("v", "c"))),
+                node("a", node("p", node("k", "a"), node("k", "b")))));
         // The Zhang-Shasha algorithm maps the matched nodes to others: found from random trees.
         fixtures.put("last-chance-classic", () -> new Pair<>(
                 node("t3", "l2", node("t1", "l3",

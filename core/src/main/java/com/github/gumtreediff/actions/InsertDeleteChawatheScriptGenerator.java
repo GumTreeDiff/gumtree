@@ -49,7 +49,7 @@ public class InsertDeleteChawatheScriptGenerator implements EditScriptGenerator 
                 actionsCpy.add(new Insert(
                         dst,
                         dst.getParent(),
-                        dst.positionInParent()));
+                        dst.isRoot() ? 0 : dst.positionInParent()));
                 actionsCpy.add(new Delete(a.getNode()));
             }
             else if (a instanceof Move) {

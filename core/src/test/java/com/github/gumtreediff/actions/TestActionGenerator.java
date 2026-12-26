@@ -68,62 +68,64 @@ public class TestActionGenerator {
         ms.addMapping(src.getChild(4), dst.getChild(3));
         ms.addMapping(src.getChild("4.0"), dst.getChild("3.0.0.0"));
         EditScript actions = new SimplifiedChawatheScriptGenerator().computeActions(ms);
-        assertEquals(9, actions.size());
+        assertEquals(10, actions.size());
 
-        Action a = actions.get(0);
+        assertEquals(new Update(src, "z"), actions.get(0));
+
+        Action a = actions.get(1);
         assertTrue(a instanceof Insert);
         Insert i = (Insert) a;
         assertEquals("h", i.getNode().getLabel());
         assertEquals("a", i.getParent().getLabel());
         assertEquals(2, i.getPosition());
 
-        a = actions.get(1);
+        a = actions.get(2);
         assertTrue(a instanceof TreeInsert);
         TreeInsert ti = (TreeInsert) a;
         assertEquals("x", ti.getNode().getLabel());
         assertEquals("a", ti.getParent().getLabel());
         assertEquals(3, ti.getPosition());
 
-        a = actions.get(2);
+        a = actions.get(3);
         assertTrue(a instanceof Move);
         Move m = (Move) a;
         assertEquals("e", m.getNode().getLabel());
         assertEquals("h", m.getParent().getLabel());
         assertEquals(0, m.getPosition());
 
-        a = actions.get(3);
+        a = actions.get(4);
         assertTrue(a instanceof Insert);
         Insert i2 = (Insert) a;
         assertEquals("u", i2.getNode().getLabel());
         assertEquals("j", i2.getParent().getLabel());
         assertEquals(0, i2.getPosition());
 
-        a = actions.get(4);
+        a = actions.get(5);
         assertTrue(a instanceof Update);
         Update u = (Update) a;
         assertEquals("f", u.getNode().getLabel());
         assertEquals("y", u.getValue());
 
-        a = actions.get(5);
+        a = actions.get(6);
         assertTrue(a instanceof Insert);
         Insert i3 = (Insert) a;
         assertEquals("v", i3.getNode().getLabel());
         assertEquals("u", i3.getParent().getLabel());
         assertEquals(0, i3.getPosition());
 
-        a = actions.get(6);
+        a = actions.get(7);
         assertTrue(a instanceof Move);
         Move m2 = (Move) a;
         assertEquals("k", m2.getNode().getLabel());
         assertEquals("v", m2.getParent().getLabel());
         assertEquals(0, m2.getPosition());
 
-        a = actions.get(7);
+        a = actions.get(8);
         assertTrue(a instanceof TreeDelete);
         TreeDelete td = (TreeDelete) a;
         assertEquals("g", td.getNode().getLabel());
 
-        a = actions.get(8);
+        a = actions.get(9);
         assertTrue(a instanceof Delete);
         Delete d = (Delete) a;
         assertEquals("i", d.getNode().getLabel());
@@ -155,7 +157,10 @@ public class TestActionGenerator {
 
         EditScript actions = new InsertDeleteChawatheScriptGenerator().computeActions(ms);
 
-        assertEquals(12, actions.size());
+        assertEquals(14, actions.size());
+        // The root is updated.
+        assertEquals(new Insert(dst, null, 0), actions.get(0));
+        assertEquals(new Delete(src), actions.get(1));
     }
 
     @Test

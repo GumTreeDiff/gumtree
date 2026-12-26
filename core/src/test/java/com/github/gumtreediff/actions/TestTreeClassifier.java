@@ -51,9 +51,9 @@ public class TestTreeClassifier {
         EditScript actions = new SimplifiedChawatheScriptGenerator().computeActions(ms);
         Diff diff = new Diff(context(src), context(dst), ms, actions);
         TreeClassifier c = diff.createAllNodeClassifier();
-        assertThat(c.getUpdatedSrcs(), hasSize(1));
+        assertThat(c.getUpdatedSrcs(), hasSize(2));
         assertThat(c.getUpdatedSrcs(), hasItems(
-                src.getChild("0.0")));
+                src, src.getChild("0.0")));
         assertThat(c.getDeletedSrcs(), hasSize(3));
         assertThat(c.getDeletedSrcs(), hasItems(
                 src.getChild("2"), src.getChild("2.0"), src.getChild("3")));
@@ -63,9 +63,9 @@ public class TestTreeClassifier {
         assertThat(c.getInsertedDsts(), hasSize(5));
         assertThat(c.getInsertedDsts(), hasItems(dst.getChild("2"),
                 dst.getChild("3.0"), dst.getChild("1"), dst.getChild("2.0"), dst.getChild("3.0.0")));
-        assertThat(c.getUpdatedDsts(), hasSize(1));
+        assertThat(c.getUpdatedDsts(), hasSize(2));
         assertThat(c.getUpdatedDsts(), hasItems(
-                dst.getChild("1.0.0")));
+                dst, dst.getChild("1.0.0")));
         assertThat(c.getMovedDsts(), hasSize(3));
         assertThat(c.getMovedDsts(), hasItems(
                 dst.getChild("1.0"), dst.getChild("1.0.0"), dst.getChild("3.0.0.0")));
@@ -88,9 +88,9 @@ public class TestTreeClassifier {
         EditScript actions = new SimplifiedChawatheScriptGenerator().computeActions(ms);
         Diff diff = new Diff(context(src), context(dst), ms, actions);
         TreeClassifier c = diff.createRootNodesClassifier();
-        assertThat(c.getUpdatedSrcs(), hasSize(1));
+        assertThat(c.getUpdatedSrcs(), hasSize(2));
         assertThat(c.getUpdatedSrcs(), hasItems(
-                src.getChild("0.0")));
+                src, src.getChild("0.0")));
         assertThat(c.getDeletedSrcs(), hasSize(2));
         assertThat(c.getDeletedSrcs(), hasItems(
                 src.getChild("2"), src.getChild("3")));
@@ -100,9 +100,9 @@ public class TestTreeClassifier {
         assertThat(c.getInsertedDsts(), hasSize(4));
         assertThat(c.getInsertedDsts(), hasItems(dst.getChild("2"),
                 dst.getChild("3.0"), dst.getChild("1"), dst.getChild("3.0.0")));
-        assertThat(c.getUpdatedDsts(), hasSize(1));
+        assertThat(c.getUpdatedDsts(), hasSize(2));
         assertThat(c.getUpdatedDsts(), hasItems(
-                dst.getChild("1.0.0")));
+                dst, dst.getChild("1.0.0")));
         assertThat(c.getMovedDsts(), hasSize(2));
         assertThat(c.getMovedDsts(), hasItems(
                 dst.getChild("1.0"), dst.getChild("3.0.0.0")));
