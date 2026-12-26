@@ -79,9 +79,9 @@ public class TestGumtreeMatcher {
         matcher.setMinPriority(1);
         MappingStore ms2 = matcher.match(t1, t2);
         assertEquals(3, ms2.size());
-        assertTrue(ms1.has(t1.getChild(1), t2.getChild(0)));
-        assertTrue(ms1.has(t1.getChild("1.0"), t2.getChild("0.0")));
-        assertTrue(ms1.has(t1.getChild("1.1"), t2.getChild("0.1")));
+        assertTrue(ms2.has(t1.getChild(1), t2.getChild(0)));
+        assertTrue(ms2.has(t1.getChild("1.0"), t2.getChild("0.0")));
+        assertTrue(ms2.has(t1.getChild("1.1"), t2.getChild("0.1")));
     }
 
     @Test

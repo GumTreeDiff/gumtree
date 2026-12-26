@@ -118,7 +118,7 @@ public class TestActionGenerator {
         Move m2 = (Move) a;
         assertEquals("k", m2.getNode().getLabel());
         assertEquals("v", m2.getParent().getLabel());
-        assertEquals(0, m.getPosition());
+        assertEquals(0, m2.getPosition());
 
         a = actions.get(7);
         assertTrue(a instanceof TreeDelete);
