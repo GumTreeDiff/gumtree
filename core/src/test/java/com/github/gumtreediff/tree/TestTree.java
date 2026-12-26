@@ -21,14 +21,19 @@
 package com.github.gumtreediff.tree;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
 import com.github.gumtreediff.test.SampleTrees;
 import org.junit.jupiter.api.Test;
 
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.IntStream;
 
 import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.*;
@@ -261,23 +266,20 @@ public class TestTree {
     }
 
     @Test
-    public void testTypeThreading() throws InterruptedException {
-        int n = 20;
-        ExecutorService exec = Executors.newFixedThreadPool(n);
-        List<Type> types = new ArrayList<>();
+    public void testTypeThreading() throws Exception {
+        int threads = 20;
+        // New names: the threads must compete to create the types, not only read them.
+        List<String> names = IntStream.range(0, 1_000).mapToObj(i -> "testTypeThreading" + i).toList();
+        CyclicBarrier start = new CyclicBarrier(threads);
+        Callable<List<Type>> createTypes = () -> {
+            start.await();
+            return names.stream().map(TypeSet::type).toList();
+        };
 
-        for (int i = 0; i < n; i++) {
-            exec.submit(() -> {
-                types.add(TypeSet.type("foo"));
-            });
-        }
-
-        exec.awaitTermination(1, java.util.concurrent.TimeUnit.SECONDS);
-
-        for (Type t1 : types) {
-            for (Type t2: types) {
-                assertSame(t1, t2);
-            }
+        try (ExecutorService exec = Executors.newFixedThreadPool(threads)) {
+            for (Future<List<Type>> types : exec.invokeAll(Collections.nCopies(threads, createTypes)))
+                for (int i = 0; i < names.size(); i++)
+                    assertSame(TypeSet.type(names.get(i)), types.get().get(i));
         }
     }
 }
