@@ -28,9 +28,23 @@ import java.util.List;
 import com.github.gumtreediff.test.TreeLoader;
 import org.junit.jupiter.api.Test;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static com.github.gumtreediff.tree.TreeMetricComputer.BASE;
 
 public class TestTreeUtils {
+    private static Tree getBigTree() {
+        return node("0", "a",
+                node("1", "b", node("2", "c"), node("2", "d")),
+                node("1", "e"),
+                node("1", "f",
+                        node("2", "g",
+                                node("3", "h",
+                                        node("4", "i"),
+                                        node("4", "j"),
+                                        node("4", "k"))),
+                        node("2", "l", node("3", "m"))));
+    }
+
     @Test
     public void testPostOrderNumbering() {
         Tree root = TreeLoader.getDummySrc();
@@ -151,7 +165,7 @@ public class TestTreeUtils {
 
     @Test
     public void testPostOrder3() {
-        Tree big = TreeLoader.getDummyBig();
+        Tree big = getBigTree();
         List<Tree> lst = TreeUtils.postOrder(big);
         Iterator<Tree> it = TreeUtils.postOrderIterator(big);
         compareListIterator(lst, it);
@@ -169,7 +183,7 @@ public class TestTreeUtils {
     public void testBfsList() {
         Tree src = TreeLoader.getDummySrc();
         Tree dst = TreeLoader.getDummyDst();
-        Tree big = TreeLoader.getDummyBig();
+        Tree big = getBigTree();
         compareListIterator(TreeUtils.breadthFirstIterator(src), "a", "b", "e", "c", "d");
         compareListIterator(TreeUtils.breadthFirstIterator(dst), "a", "f", "i", "b", "j", "c", "d", "h");
         compareListIterator(TreeUtils.breadthFirstIterator(big), "a", "b", "e", "f", "c",
@@ -180,7 +194,7 @@ public class TestTreeUtils {
     public void testPreOrderList() {
         Tree src = TreeLoader.getDummySrc();
         Tree dst = TreeLoader.getDummyDst();
-        Tree big = TreeLoader.getDummyBig();
+        Tree big = getBigTree();
         compareListIterator(TreeUtils.preOrderIterator(src), "a", "b", "c", "d", "e");
         compareListIterator(TreeUtils.preOrderIterator(dst), "a", "f", "b", "c", "d", "h", "i", "j");
         compareListIterator(TreeUtils.preOrderIterator(big), "a", "b", "c", "d", "e",

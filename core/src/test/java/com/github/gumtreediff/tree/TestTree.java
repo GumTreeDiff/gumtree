@@ -36,7 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TestTree {
     @Test
     public void testSearchSubtree() {
-        Tree root = TreeLoader.getSubtreeSrc();
+        Tree root = node("root",
+                node("a", node("b"), node("c", "foo")),
+                node("d", node("a", node("b"), node("c", "foo"))));
         Tree subtree = node("a", node("b"), node("c", "foo"));
         List<Tree> results = root.searchSubtree(subtree);
         assertEquals(2, results.size());

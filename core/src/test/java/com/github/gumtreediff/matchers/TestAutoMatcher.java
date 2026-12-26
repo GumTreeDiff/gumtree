@@ -22,7 +22,6 @@ package com.github.gumtreediff.matchers;
 import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.utils.Pair;
 import org.junit.jupiter.api.Test;
 
@@ -32,9 +31,9 @@ public class TestAutoMatcher {
 
     @Test
     public void testAutoMatcherKeepsTheLowestCost() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getGumtreePair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         double lowest = Double.MAX_VALUE;
         for (GumtreeProperties properties : AutoMatchers.propertiesForSimple()) {
             Matcher matcher = new CompositeMatchers.MutualGumtree();

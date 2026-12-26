@@ -33,12 +33,12 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TestDirectoryComparator {
     @Test
     public void testDirectoryComparatorOnTwoFiles() {
-        DirectoryComparator cmp = new DirectoryComparator("src/test/resources/action_v0.xml",
-                "src/test/resources/action_v1.xml");
+        DirectoryComparator cmp = new DirectoryComparator("src/test/resources/diff/left/modified",
+                "src/test/resources/diff/right/added");
         cmp.compare();
         assertTrue(cmp.getModifiedFiles().size() == 1);
-        assertTrue(cmp.getModifiedFiles().get(0).first.getName().equals("action_v0.xml"));
-        assertTrue(cmp.getModifiedFiles().get(0).second.getName().equals("action_v1.xml"));
+        assertTrue(cmp.getModifiedFiles().get(0).first.getName().equals("modified"));
+        assertTrue(cmp.getModifiedFiles().get(0).second.getName().equals("added"));
     }
 
     @Test
@@ -57,11 +57,11 @@ public class TestDirectoryComparator {
     public void testDirectoryComparatorOnNonExistentFiles() {
         assertThrows(IllegalArgumentException.class, () -> {
             DirectoryComparator cmp = new DirectoryComparator("foo",
-                    "src/test/resources/action_v0.xml");
+                    "src/test/resources/diff/left/modified");
         });
         assertThrows(IllegalArgumentException.class, () -> {
             DirectoryComparator cmp = new DirectoryComparator(
-                    "src/test/resources/action_v0.xml", "foo");
+                    "src/test/resources/diff/left/modified", "foo");
         });
     }
 
@@ -69,10 +69,10 @@ public class TestDirectoryComparator {
     public void testDirectoryComparatorOnFileAndFolder() {
         assertThrows(IllegalArgumentException.class, () -> {
             DirectoryComparator cmp = new DirectoryComparator("src/test/resources",
-                    "src/test/resources/action_v0.xml");
+                    "src/test/resources/diff/left/modified");
         });
         assertThrows(IllegalArgumentException.class, () -> {
-            DirectoryComparator cmp = new DirectoryComparator("src/test/resources/action_v0.xml",
+            DirectoryComparator cmp = new DirectoryComparator("src/test/resources/diff/left/modified",
                     "src/test/resources");
         });
     }

@@ -31,15 +31,14 @@ import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.PqGramBottomUpMatcher;
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.utils.Pair;
 
 public class TestGumtreeMatcher {
     @Test
     public void testPqMatcherMapsRoots() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getGumtreePair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
 
         MappingStore mappings = new CompositeMatchers.PqGumtree().match(src, dst);
 
@@ -48,9 +47,9 @@ public class TestGumtreeMatcher {
 
     @Test
     public void testPqBottomUpPreservesProvidedMappings() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getGumtreePair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore mappings = new MappingStore(src, dst);
         mappings.addMapping(src.getChild(1), dst.getChild(0));
 
@@ -62,9 +61,9 @@ public class TestGumtreeMatcher {
 
     @Test
     public void testMinHeightThreshold() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getGumtreePair();
-        Tree t1 = trees.first.getRoot();
-        Tree t2 = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Tree t1 = trees.first;
+        Tree t2 = trees.second;
 
         GreedySubtreeMatcher matcher = new GreedySubtreeMatcher();
         matcher.setMinPriority(0);

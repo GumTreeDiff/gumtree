@@ -21,7 +21,6 @@ package com.github.gumtreediff.utils;
 
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TreeContext;
 import org.junit.jupiter.api.Test;
 import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.*;
@@ -52,9 +51,9 @@ public class TestSequenceAlgorithms {
 
     @Test
     public void testITreeLcssIsomorphism() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
-        Tree t1 = trees.first.getRoot();
-        Tree t2 = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Tree t1 = trees.first;
+        Tree t2 = trees.second;
         List<int[]> idx =
                 SequenceAlgorithms.longestCommonSubsequenceWithIsomorphism(t1.getChildren(), t2.getChildren());
 

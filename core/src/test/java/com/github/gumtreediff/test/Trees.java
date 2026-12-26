@@ -37,4 +37,11 @@ public final class Trees {
     public static Tree node(String type, Tree... children) {
         return node(type, Tree.NO_LABEL, children);
     }
+
+    /** Sets the position of the root of a tree, and returns the tree. */
+    public static Tree at(int pos, int length, Tree tree) {
+        tree.setPos(pos);
+        tree.setLength(length);
+        return tree;
+    }
 }

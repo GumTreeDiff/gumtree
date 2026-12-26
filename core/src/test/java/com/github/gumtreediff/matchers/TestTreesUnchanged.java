@@ -48,7 +48,6 @@ import com.github.gumtreediff.actions.model.Action;
 import com.github.gumtreediff.matchers.optimal.zs.ZsMatcher;
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.tree.TreeMetrics;
 import com.github.gumtreediff.tree.Type;
 import com.github.gumtreediff.utils.Pair;
@@ -73,14 +72,14 @@ public class TestTreesUnchanged {
         matchers.sort(null);
         matchers.addAll(UNREGISTERED_MATCHERS.keySet().stream().sorted().toList());
 
-        // Each case loads its own trees, so that a change made in one case cannot leak into another.
+        // Each case builds its own trees, so that a change made in one case cannot leak into another.
         Map<String, Supplier<Pair<Tree, Tree>>> fixtures = new LinkedHashMap<>();
-        fixtures.put("action", () -> roots(TreeLoader.getActionPair()));
-        fixtures.put("gumtree", () -> roots(TreeLoader.getGumtreePair()));
-        fixtures.put("zs", () -> roots(TreeLoader.getZsCustomPair()));
-        fixtures.put("zs-slide", () -> roots(TreeLoader.getZsSlidePair()));
-        fixtures.put("dummy", () -> roots(TreeLoader.getDummyPair()));
-        fixtures.put("cd", () -> roots(TreeLoader.getCdCustomPair()));
+        fixtures.put("action", TreeLoader::getActionPair);
+        fixtures.put("gumtree", TreeLoader::getGumtreePair);
+        fixtures.put("zs", TreeLoader::getZsCustomPair);
+        fixtures.put("zs-slide", TreeLoader::getZsSlidePair);
+        fixtures.put("dummy", TreeLoader::getDummyPair);
+        fixtures.put("cd", TreeLoader::getCdCustomPair);
         fixtures.put("bottom-up", TreeLoader::getBottomUpPair);
         // Everything is mapped, which takes paths the other pairs do not.
         fixtures.put("identical", () -> new Pair<>(TreeLoader.getDummySrc(), TreeLoader.getDummySrc()));
@@ -144,10 +143,6 @@ public class TestTreesUnchanged {
     private static Matcher matcher(String id) {
         Supplier<Matcher> unregistered = UNREGISTERED_MATCHERS.get(id);
         return unregistered != null ? unregistered.get() : Matchers.getInstance().getMatcher(id);
-    }
-
-    private static Pair<Tree, Tree> roots(Pair<TreeContext, TreeContext> contexts) {
-        return new Pair<>(contexts.first.getRoot(), contexts.second.getRoot());
     }
 
     private static List<String> describe(EditScript script) {

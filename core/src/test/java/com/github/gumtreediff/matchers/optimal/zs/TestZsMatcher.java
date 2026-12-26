@@ -25,7 +25,6 @@ import com.github.gumtreediff.matchers.Matcher;
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Pair;
-import com.github.gumtreediff.tree.TreeContext;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,9 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestZsMatcher {
     @Test
     public void testWithCustomExample() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getZsCustomPair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getZsCustomPair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore mappings = new ZsMatcher().match(src, dst);
         assertEquals(6, mappings.size());
         assertTrue(mappings.has(src, dst.getChild(0)));
@@ -49,9 +48,9 @@ public class TestZsMatcher {
 
     @Test
     public void testWithSlideExample() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getZsSlidePair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getZsSlidePair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         Matcher matcher = new ZsMatcher();
         MappingStore mappings = new ZsMatcher().match(src, dst);
         assertEquals(5, mappings.size());

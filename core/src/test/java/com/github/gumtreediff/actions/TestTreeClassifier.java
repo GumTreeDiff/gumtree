@@ -36,9 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestTreeClassifier {
     @Test
     public void testAllNodesClassifier() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
         ms.addMapping(src, dst);
         ms.addMapping(src.getChild(1), dst.getChild(0));
@@ -49,7 +49,7 @@ public class TestTreeClassifier {
         ms.addMapping(src.getChild(4), dst.getChild(3));
         ms.addMapping(src.getChild("4.0"), dst.getChild("3.0.0.0"));
         EditScript actions = new SimplifiedChawatheScriptGenerator().computeActions(ms);
-        Diff diff = new Diff(trees.first, trees.second, ms, actions);
+        Diff diff = new Diff(context(src), context(dst), ms, actions);
         TreeClassifier c = diff.createAllNodeClassifier();
         assertThat(c.getUpdatedSrcs(), hasSize(1));
         assertThat(c.getUpdatedSrcs(), hasItems(
@@ -73,9 +73,9 @@ public class TestTreeClassifier {
 
     @Test
     public void testOnlyRootsClassifier() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
         ms.addMapping(src, dst);
         ms.addMapping(src.getChild(1), dst.getChild(0));
@@ -86,7 +86,7 @@ public class TestTreeClassifier {
         ms.addMapping(src.getChild(4), dst.getChild(3));
         ms.addMapping(src.getChild("4.0"), dst.getChild("3.0.0.0"));
         EditScript actions = new SimplifiedChawatheScriptGenerator().computeActions(ms);
-        Diff diff = new Diff(trees.first, trees.second, ms, actions);
+        Diff diff = new Diff(context(src), context(dst), ms, actions);
         TreeClassifier c = diff.createRootNodesClassifier();
         assertThat(c.getUpdatedSrcs(), hasSize(1));
         assertThat(c.getUpdatedSrcs(), hasItems(
@@ -106,5 +106,11 @@ public class TestTreeClassifier {
         assertThat(c.getMovedDsts(), hasSize(2));
         assertThat(c.getMovedDsts(), hasItems(
                 dst.getChild("1.0"), dst.getChild("3.0.0.0")));
+    }
+
+    private static TreeContext context(Tree root) {
+        TreeContext context = new TreeContext();
+        context.setRoot(root);
+        return context;
     }
 }

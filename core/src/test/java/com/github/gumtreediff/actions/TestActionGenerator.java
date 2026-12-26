@@ -25,7 +25,6 @@ import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Pair;
-import com.github.gumtreediff.tree.TreeContext;
 import org.junit.jupiter.api.Test;
 
 import static com.github.gumtreediff.test.Trees.node;
@@ -38,9 +37,9 @@ import static org.hamcrest.Matchers.*;
 public class TestActionGenerator {
     @Test
     public void testLeavesTheTreesUnchanged() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
         ms.addMapping(src.getChild(1), dst.getChild(0));
         final String srcBefore = src.toTreeString();
@@ -56,9 +55,9 @@ public class TestActionGenerator {
 
     @Test
     public void testWithActionExample() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
         ms.addMapping(src, dst);
         ms.addMapping(src.getChild(1), dst.getChild(0));
@@ -141,9 +140,9 @@ public class TestActionGenerator {
 
     @Test
     public void testWithActionExampleNoMove() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getActionPair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
         ms.addMapping(src, dst);
         ms.addMapping(src.getChild(1), dst.getChild(0));
@@ -161,9 +160,9 @@ public class TestActionGenerator {
 
     @Test
     public void testWithZsCustomExample() {
-        Pair<TreeContext, TreeContext> trees = TreeLoader.getZsCustomPair();
-        Tree src = trees.first.getRoot();
-        Tree dst = trees.second.getRoot();
+        Pair<Tree, Tree> trees = TreeLoader.getZsCustomPair();
+        Tree src = trees.first;
+        Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
         ms.addMapping(src, dst.getChild(0));
         ms.addMapping(src.getChild(0), dst.getChild("0.0"));
