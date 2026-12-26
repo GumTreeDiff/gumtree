@@ -18,8 +18,8 @@ Use the Gradle wrapper from the repository root. The build uses a Java 25 toolch
 ./gradlew :core:test
 
 # Run one test class or one test method
-./gradlew :core:test --tests com.github.gumtreediff.test.TestTree
-./gradlew :core:test --tests 'com.github.gumtreediff.test.TestTree.testIsRoot'
+./gradlew :core:test --tests com.github.gumtreediff.tree.TestTree
+./gradlew :core:test --tests 'com.github.gumtreediff.tree.TestTree.testIsRoot'
 
 # Run Checkstyle for a module
 ./gradlew :core:checkstyleMain :core:checkstyleTest

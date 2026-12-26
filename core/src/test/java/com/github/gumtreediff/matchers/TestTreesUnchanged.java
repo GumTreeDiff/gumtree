@@ -17,7 +17,7 @@
  * Copyright 2026 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.matchers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -45,11 +45,8 @@ import com.github.gumtreediff.actions.cost.EditCost;
 import com.github.gumtreediff.actions.cost.NodeEditCost;
 import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.actions.model.Action;
-import com.github.gumtreediff.matchers.Mapping;
-import com.github.gumtreediff.matchers.MappingStore;
-import com.github.gumtreediff.matchers.Matcher;
-import com.github.gumtreediff.matchers.Matchers;
 import com.github.gumtreediff.matchers.optimal.zs.ZsMatcher;
+import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.tree.TreeMetrics;

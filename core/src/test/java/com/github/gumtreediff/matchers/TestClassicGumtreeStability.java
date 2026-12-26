@@ -17,13 +17,10 @@
  * Copyright 2011-2019 Floréal Morandat <florealm@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.matchers;
 
 import com.github.gumtreediff.actions.ChawatheScriptGenerator;
 import com.github.gumtreediff.actions.EditScript;
-import com.github.gumtreediff.matchers.CompositeMatchers;
-import com.github.gumtreediff.matchers.MappingStore;
-import com.github.gumtreediff.matchers.Matcher;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.Type;

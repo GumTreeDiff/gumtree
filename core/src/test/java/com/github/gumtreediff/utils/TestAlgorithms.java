@@ -17,9 +17,8 @@
  * Copyright 2016 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.utils;
 
-import com.github.gumtreediff.utils.SequenceAlgorithms;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

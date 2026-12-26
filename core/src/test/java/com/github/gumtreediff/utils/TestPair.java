@@ -17,10 +17,9 @@
  * Copyright 2016 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.utils;
 
 
-import com.github.gumtreediff.utils.Pair;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

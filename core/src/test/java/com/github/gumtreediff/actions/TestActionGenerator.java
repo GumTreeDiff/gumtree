@@ -18,11 +18,11 @@
  * Copyright 2011-2015 Floréal Morandat <florealm@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.actions;
 
-import com.github.gumtreediff.actions.*;
 import com.github.gumtreediff.actions.model.*;
 import com.github.gumtreediff.matchers.MappingStore;
+import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TypeSet;
 import com.github.gumtreediff.tree.DefaultTree;

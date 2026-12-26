@@ -17,9 +17,8 @@
  * Copyright 2020 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.io;
 
-import com.github.gumtreediff.io.DirectoryComparator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

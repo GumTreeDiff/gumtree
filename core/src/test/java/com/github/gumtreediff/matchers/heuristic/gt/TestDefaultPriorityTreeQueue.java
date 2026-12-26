@@ -18,10 +18,9 @@
  * Copyright 2011-2016 Floréal Morandat <florealm@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.matchers.heuristic.gt;
 
-import com.github.gumtreediff.matchers.heuristic.gt.PriorityTreeQueue;
-import com.github.gumtreediff.matchers.heuristic.gt.DefaultPriorityTreeQueue;
+import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
 import org.junit.jupiter.api.Test;
 

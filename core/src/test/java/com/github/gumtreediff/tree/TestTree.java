@@ -18,13 +18,13 @@
  * Copyright 2011-2015 Floréal Morandat <florealm@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.tree;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import com.github.gumtreediff.tree.*;
+import com.github.gumtreediff.test.TreeLoader;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.ExecutorService;

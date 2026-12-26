@@ -18,10 +18,8 @@
  * Copyright 2011-2015 Floréal Morandat <florealm@gmail.com>
  */
 
-package com.github.gumtreediff.test;
+package com.github.gumtreediff.io;
 
-import com.github.gumtreediff.io.LineReader;
-import com.github.gumtreediff.io.TreeIoUtils;
 import com.github.gumtreediff.tree.Tree;
 import static com.github.gumtreediff.tree.TypeSet.type;
 import com.github.gumtreediff.tree.Type;
