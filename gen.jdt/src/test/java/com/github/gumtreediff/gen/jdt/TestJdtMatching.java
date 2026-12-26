@@ -24,9 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.File;
 import java.io.IOException;
-import java.net.URL;
 import java.util.List;
 
 import org.junit.jupiter.api.Disabled;
@@ -50,6 +48,18 @@ import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
 
 public class TestJdtMatching {
+    // The paths of the cases, without the _s.javaa (source) and _t.javaa (target) suffixes.
+    private static final String AST_INSPECTOR = "/case_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector/"
+            + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector";
+    private static final String FLOW_CONTROL_SERVICE = "/case_1_0a664d752c4b0e5a7fb6f06d005181a0c9dc2905/"
+            + "1_0a664d752c4b0e5a7fb6f06d005181a0c9dc2905_FlowControlService";
+    private static final String PRODUCTO = "/case_1_203910661b72775d1a983bf98c25ddde2d2898b9/"
+            + "1_203910661b72775d1a983bf98c25ddde2d2898b9_Producto";
+    private static final String CLASS_A = "/case_1_with_spurious/ClassA";
+
+    private static TreeContext parse(String resource) throws IOException {
+        return new JdtTreeGenerator().generateFrom().file(TestJdtMatching.class.getResource(resource).getFile());
+    }
 
     /**
      * This test exposes the generation of a non expected output from
@@ -59,15 +69,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testSpurious1WithClassic1_Default_0007d191fec7fe2d6a0c4e87594cb286a553f92c() throws IOException {
-        String caseDir = "case_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector/";
-        String pathSource = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_s.javaa";
-        String pathTarget = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_t.javaa";
-
-        URL resourceSource = getClass().getClassLoader().getResource(pathSource);
-        URL resourceTarget = getClass().getClassLoader().getResource(pathTarget);
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(AST_INSPECTOR + "_s.javaa");
+        TreeContext rightContext = parse(AST_INSPECTOR + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         Matcher matcher = new CompositeMatchers.ClassicGumtree();
@@ -91,16 +94,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testSpurious1WithClassic_Configured_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c() throws IOException {
-
-        String caseDir = "case_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector/";
-        String pathSource = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_s.javaa";
-        String pathTarget = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_t.javaa";
-
-        URL resourceSource = getClass().getClassLoader().getResource(pathSource);
-        URL resourceTarget = getClass().getClassLoader().getResource(pathTarget);
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(AST_INSPECTOR + "_s.javaa");
+        TreeContext rightContext = parse(AST_INSPECTOR + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         ClassicGumtree matcher = new CompositeMatchers.ClassicGumtree();
@@ -149,15 +144,8 @@ public class TestJdtMatching {
     @Disabled
     public void testSpurious1WithClassic_Configured4Passing_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c()
             throws IOException {
-
-        String caseDir = "case_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector/";
-        String pathSource = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_s.javaa";
-        String pathTarget = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_t.javaa";
-
-        URL resourceSource = getClass().getClassLoader().getResource(pathSource);
-        URL resourceTarget = getClass().getClassLoader().getResource(pathTarget);
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(AST_INSPECTOR + "_s.javaa");
+        TreeContext rightContext = parse(AST_INSPECTOR + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         GumtreeProperties properties = new GumtreeProperties();
@@ -204,16 +192,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testSpurious1WithSimple_0007d191fec7fe2d6a0c4e87594cb286a553f92c() throws IOException {
-
-        String caseDir = "case_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector/";
-        String pathSource = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_s.javaa";
-        String pathTarget = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_t.javaa";
-
-        URL resourceSource = getClass().getClassLoader().getResource(pathSource);
-        URL resourceTarget = getClass().getClassLoader().getResource(pathTarget);
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(AST_INSPECTOR + "_s.javaa");
+        TreeContext rightContext = parse(AST_INSPECTOR + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         Matcher matcher = new CompositeMatchers.SimpleGumtree();
@@ -237,12 +217,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testNotSpurious1() throws IOException {
-
-        URL resourceSource = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_s.javaa");
-        URL resourceTarget = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_t.javaa");
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(CLASS_A + "_s.javaa");
+        TreeContext rightContext = parse(CLASS_A + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         CompositeMatchers.ClassicGumtree matcher = new CompositeMatchers.ClassicGumtree();
@@ -265,12 +241,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testSpurious1WithSimple() throws IOException {
-
-        URL resourceSource = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_s.javaa");
-        URL resourceTarget = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_t.javaa");
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(CLASS_A + "_s.javaa");
+        TreeContext rightContext = parse(CLASS_A + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         Matcher matcher = new CompositeMatchers.SimpleGumtree();
@@ -295,12 +267,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testSpurious1WithClassicDefault() throws IOException {
-
-        URL resourceSource = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_s.javaa");
-        URL resourceTarget = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_t.javaa");
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(CLASS_A + "_s.javaa");
+        TreeContext rightContext = parse(CLASS_A + "_t.javaa");
         Tree rootLeft = leftContext.getRoot();
         assertFalse(rootLeft.isIsomorphicTo(rightContext.getRoot()));
 
@@ -342,12 +310,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testSpurious1WithClassicConfiguredGreedyBottomUpMatcher() throws IOException {
-
-        URL resourceSource = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_s.javaa");
-        URL resourceTarget = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_t.javaa");
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(CLASS_A + "_s.javaa");
+        TreeContext rightContext = parse(CLASS_A + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         Matcher matcher = new CompositeMatchers.ClassicGumtree();
@@ -379,12 +343,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testSpurious1WithClassicConfiguredGreedySubtreeMatcher() throws IOException {
-
-        URL resourceSource = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_s.javaa");
-        URL resourceTarget = getClass().getClassLoader().getResource("case_1_with_spurious/ClassA_t.javaa");
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(CLASS_A + "_s.javaa");
+        TreeContext rightContext = parse(CLASS_A + "_t.javaa");
         assertFalse(leftContext.getRoot().isIsomorphicTo(rightContext.getRoot()));
 
         Matcher matcher = new CompositeMatchers.ClassicGumtree();
@@ -443,14 +403,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testCase_1_20391Classic() throws IOException {
-        String caseDir = "case_1_203910661b72775d1a983bf98c25ddde2d2898b9";
-        URL resourceSource = getClass().getClassLoader().getResource(
-                caseDir + "/1_203910661b72775d1a983bf98c25ddde2d2898b9_Producto_s.javaa");
-        URL resourceTarget = getClass().getClassLoader().getResource(
-                caseDir + "/1_203910661b72775d1a983bf98c25ddde2d2898b9_Producto_t.javaa");
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(PRODUCTO + "_s.javaa");
+        TreeContext rightContext = parse(PRODUCTO + "_t.javaa");
 
         Matcher matcher = new CompositeMatchers.ClassicGumtree();
 
@@ -470,16 +424,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testCase_1_0007_Simple() throws IOException {
-
-        String caseDir = "case_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector/";
-        String pathSource = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_s.javaa";
-        String pathTarget = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_t.javaa";
-
-        URL resourceSource = getClass().getClassLoader().getResource(pathSource);
-        URL resourceTarget = getClass().getClassLoader().getResource(pathTarget);
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(AST_INSPECTOR + "_s.javaa");
+        TreeContext rightContext = parse(AST_INSPECTOR + "_t.javaa");
 
         Matcher matcher = new CompositeMatchers.SimpleGumtree();
 
@@ -507,16 +453,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testCase_1_0007_Classic() throws IOException {
-
-        String caseDir = "case_1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector/";
-        String pathSource = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_s.javaa";
-        String pathTarget = caseDir + "1_0007d191fec7fe2d6a0c4e87594cb286a553f92c_ASTInspector_t.javaa";
-
-        URL resourceSource = getClass().getClassLoader().getResource(pathSource);
-        URL resourceTarget = getClass().getClassLoader().getResource(pathTarget);
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(AST_INSPECTOR + "_s.javaa");
+        TreeContext rightContext = parse(AST_INSPECTOR + "_t.javaa");
 
         Matcher matcher = new CompositeMatchers.ClassicGumtree();
 
@@ -536,19 +474,8 @@ public class TestJdtMatching {
     @Test
     @Disabled
     public void testCase_1_0a66_Simple() throws IOException {
-
-        String caseDir = "case_1_0a664d752c4b0e5a7fb6f06d005181a0c9dc2905/";
-        String pathSource = caseDir + "1_0a664d752c4b0e5a7fb6f06d005181a0c9dc2905_FlowControlService_s.javaa";
-        String pathTarget = caseDir + "1_0a664d752c4b0e5a7fb6f06d005181a0c9dc2905_FlowControlService_t.javaa";
-
-        URL resourceSource = getClass().getClassLoader().getResource(pathSource);
-        URL resourceTarget = getClass().getClassLoader().getResource(pathTarget);
-
-        assertTrue((new File(resourceSource.getFile())).exists());
-        assertTrue((new File(resourceTarget.getFile())).exists());
-
-        TreeContext leftContext = new JdtTreeGenerator().generateFrom().file(resourceSource.getFile());
-        TreeContext rightContext = new JdtTreeGenerator().generateFrom().file(resourceTarget.getFile());
+        TreeContext leftContext = parse(FLOW_CONTROL_SERVICE + "_s.javaa");
+        TreeContext rightContext = parse(FLOW_CONTROL_SERVICE + "_t.javaa");
 
         Matcher matcher = new CompositeMatchers.SimpleGumtree();
 
