@@ -43,6 +43,9 @@ public interface Matcher extends Configurable {
      * The mappings are added as a side effect in the provided mapping store.
      * The provided mapping store is return as well to allow chaining.
      * The mapping store is the only thing a matcher changes.
+     *
+     * @throws IllegalArgumentException if the matcher maps a node that the provided mappings
+     *     already map to another node: not all matchers work around the provided mappings.
      */
     MappingStore match(Tree src, Tree dst, MappingStore mappings);
 

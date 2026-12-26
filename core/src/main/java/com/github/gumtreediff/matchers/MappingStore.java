@@ -124,12 +124,24 @@ public class MappingStore implements Iterable<Mapping> {
 
     /**
      * Add a mapping between the two provided nodes inside the mapping store.
+     * Adding a mapping that is already in the store has no effect.
+     *
+     * @throws IllegalArgumentException if one of the nodes is already mapped to another node.
+     *     The store is then left unchanged.
      */
     public void addMapping(Tree src, Tree dst) {
         if (!sized)
             allocateMaps();
-        srcToDst.put(src, dst);
-        dstToSrc.put(dst, src);
+        Tree oldDst = srcToDst.putIfAbsent(src, dst);
+        if (oldDst != null && oldDst != dst)
+            throw new IllegalArgumentException(String.format(
+                    "Cannot map %s to %s: it is already mapped to %s", src, dst, oldDst));
+        Tree oldSrc = dstToSrc.putIfAbsent(dst, src);
+        if (oldSrc != null && oldSrc != src) {
+            srcToDst.remove(src);
+            throw new IllegalArgumentException(String.format(
+                    "Cannot map %s to %s: %s is already mapped to it", src, dst, oldSrc));
+        }
     }
 
     /**
@@ -148,10 +160,11 @@ public class MappingStore implements Iterable<Mapping> {
 
     /**
      * Remove the mapping between the provided source and destination nodes.
+     * It has no effect if they are not mapped to each other.
      */
     public void removeMapping(Tree src, Tree dst) {
-        srcToDst.remove(src);
-        dstToSrc.remove(dst);
+        if (srcToDst.remove(src, dst))
+            dstToSrc.remove(dst);
     }
 
     /**
