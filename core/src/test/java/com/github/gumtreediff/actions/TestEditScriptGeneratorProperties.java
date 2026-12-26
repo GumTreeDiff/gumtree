@@ -29,7 +29,6 @@ import java.util.function.Supplier;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.github.gumtreediff.actions.model.Action;
 import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.test.MatcherCases;
@@ -69,16 +68,12 @@ public class TestEditScriptGeneratorProperties {
         for (EditScriptGenerator generator : GENERATORS) {
             EditScript first = generator.computeActions(match(matcherId, pair));
             EditScript second = generator.computeActions(match(matcherId, pair));
-            // Action.equals only compares the nodes: the strings also compare the targets and positions.
-            assertEquals(describe(first), describe(second), generator.getClass().getSimpleName());
+            // The actions compare their nodes by identity, and also their targets, positions and labels.
+            assertEquals(first.asList(), second.asList(), generator.getClass().getSimpleName());
         }
     }
 
     private static MappingStore match(String matcherId, Pair<Tree, Tree> trees) {
         return MatcherCases.matcher(matcherId).match(trees.first, trees.second);
-    }
-
-    private static List<String> describe(EditScript script) {
-        return script.asList().stream().map(Action::toString).toList();
     }
 }
