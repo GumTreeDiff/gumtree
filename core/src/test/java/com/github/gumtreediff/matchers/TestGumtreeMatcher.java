@@ -29,14 +29,14 @@ import org.junit.jupiter.api.Test;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedyBottomUpMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.GreedySubtreeMatcher;
 import com.github.gumtreediff.matchers.heuristic.gt.PqGramBottomUpMatcher;
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Pair;
 
 public class TestGumtreeMatcher {
     @Test
     public void testPqMatcherMapsRoots() {
-        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Pair<Tree, Tree> trees = SampleTrees.getGumtreePair();
         Tree src = trees.first;
         Tree dst = trees.second;
 
@@ -47,7 +47,7 @@ public class TestGumtreeMatcher {
 
     @Test
     public void testPqBottomUpPreservesProvidedMappings() {
-        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Pair<Tree, Tree> trees = SampleTrees.getGumtreePair();
         Tree src = trees.first;
         Tree dst = trees.second;
         MappingStore mappings = new MappingStore(src, dst);
@@ -61,7 +61,7 @@ public class TestGumtreeMatcher {
 
     @Test
     public void testMinHeightThreshold() {
-        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Pair<Tree, Tree> trees = SampleTrees.getGumtreePair();
         Tree t1 = trees.first;
         Tree t2 = trees.second;
 
@@ -108,7 +108,7 @@ public class TestGumtreeMatcher {
 
     @Test
     public void testSimAndSizeThreshold() {
-        Pair<Tree, Tree> trees = TreeLoader.getBottomUpPair();
+        Pair<Tree, Tree> trees = SampleTrees.getBottomUpPair();
         Tree t1 = trees.first;
         Tree t2 = trees.second;
         MappingStore ms = new MappingStore(t1, t2);

@@ -19,7 +19,7 @@
 
 package com.github.gumtreediff.utils;
 
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import org.junit.jupiter.api.Test;
 import static com.github.gumtreediff.test.Trees.node;
@@ -51,7 +51,7 @@ public class TestSequenceAlgorithms {
 
     @Test
     public void testITreeLcssIsomorphism() {
-        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Pair<Tree, Tree> trees = SampleTrees.getActionPair();
         Tree t1 = trees.first;
         Tree t2 = trees.second;
         List<int[]> idx =

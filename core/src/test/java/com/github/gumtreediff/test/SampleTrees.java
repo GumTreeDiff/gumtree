@@ -27,8 +27,8 @@ import static com.github.gumtreediff.test.Trees.at;
 import static com.github.gumtreediff.test.Trees.node;
 
 /** The trees shared by several test classes. Each call builds new ones. */
-public class TreeLoader {
-    private TreeLoader() {}
+public class SampleTrees {
+    private SampleTrees() {}
 
     public static Pair<Tree, Tree> getActionPair() {
         Tree src = node("0", "a",

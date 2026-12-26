@@ -22,7 +22,7 @@ package com.github.gumtreediff.actions;
 
 import com.github.gumtreediff.actions.model.*;
 import com.github.gumtreediff.matchers.MappingStore;
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Pair;
 import org.junit.jupiter.api.Test;
@@ -37,7 +37,7 @@ import static org.hamcrest.Matchers.*;
 public class TestActionGenerator {
     @Test
     public void testLeavesTheTreesUnchanged() {
-        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Pair<Tree, Tree> trees = SampleTrees.getActionPair();
         Tree src = trees.first;
         Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
@@ -55,7 +55,7 @@ public class TestActionGenerator {
 
     @Test
     public void testWithActionExample() {
-        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Pair<Tree, Tree> trees = SampleTrees.getActionPair();
         Tree src = trees.first;
         Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
@@ -140,7 +140,7 @@ public class TestActionGenerator {
 
     @Test
     public void testWithActionExampleNoMove() {
-        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Pair<Tree, Tree> trees = SampleTrees.getActionPair();
         Tree src = trees.first;
         Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
@@ -160,7 +160,7 @@ public class TestActionGenerator {
 
     @Test
     public void testWithZsCustomExample() {
-        Pair<Tree, Tree> trees = TreeLoader.getZsCustomPair();
+        Pair<Tree, Tree> trees = SampleTrees.getZsCustomPair();
         Tree src = trees.first;
         Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);

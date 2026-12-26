@@ -20,7 +20,7 @@
 
 package com.github.gumtreediff.matchers.heuristic.gt;
 
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestDefaultPriorityTreeQueue {
     @Test
     public void testPopOpenWithHeight() {
-        var tree = TreeLoader.getDummySrc();
+        var tree = SampleTrees.getDummySrc();
         var queue = new DefaultPriorityTreeQueue(tree, 0,
                 PriorityTreeQueue.HEIGHT_PRIORITY_CALCULATOR);
         assertEquals(2, queue.currentPriority());
@@ -49,7 +49,7 @@ public class TestDefaultPriorityTreeQueue {
 
     @Test
     public void testPopOpenWithSize() {
-        var tree = TreeLoader.getDummySrc();
+        var tree = SampleTrees.getDummySrc();
         var queue = new DefaultPriorityTreeQueue(tree, 0,
                 PriorityTreeQueue.SIZE_PRIORITY_CALCULATOR);
         assertEquals(5, queue.currentPriority());
@@ -66,7 +66,7 @@ public class TestDefaultPriorityTreeQueue {
 
     @Test
     public void testPopOpenWithSizeAndMinPriority() {
-        var tree = TreeLoader.getDummySrc();
+        var tree = SampleTrees.getDummySrc();
         var queue = new DefaultPriorityTreeQueue(tree, 2,
                 PriorityTreeQueue.SIZE_PRIORITY_CALCULATOR);
         assertEquals(5, queue.currentPriority());
@@ -80,7 +80,7 @@ public class TestDefaultPriorityTreeQueue {
 
     @Test
     public void testSynchronize() {
-        var tree = TreeLoader.getDummySrc();
+        var tree = SampleTrees.getDummySrc();
         var queue1 = new DefaultPriorityTreeQueue(tree, 0, PriorityTreeQueue.HEIGHT_PRIORITY_CALCULATOR);
         var queue2 = new DefaultPriorityTreeQueue(tree, 0, PriorityTreeQueue.HEIGHT_PRIORITY_CALCULATOR);
         queue2.popOpen();

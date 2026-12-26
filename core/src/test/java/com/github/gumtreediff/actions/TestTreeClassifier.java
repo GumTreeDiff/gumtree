@@ -21,7 +21,7 @@
 package com.github.gumtreediff.actions;
 
 import com.github.gumtreediff.matchers.MappingStore;
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.utils.Pair;
@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestTreeClassifier {
     @Test
     public void testAllNodesClassifier() {
-        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Pair<Tree, Tree> trees = SampleTrees.getActionPair();
         Tree src = trees.first;
         Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);
@@ -73,7 +73,7 @@ public class TestTreeClassifier {
 
     @Test
     public void testOnlyRootsClassifier() {
-        Pair<Tree, Tree> trees = TreeLoader.getActionPair();
+        Pair<Tree, Tree> trees = SampleTrees.getActionPair();
         Tree src = trees.first;
         Tree dst = trees.second;
         MappingStore ms = new MappingStore(src, dst);

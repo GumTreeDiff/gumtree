@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.ExecutorService;
@@ -71,7 +71,7 @@ public class TestTree {
 
     @Test
     public void testTreesBetweenPositions() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         List<Tree> treesOutside = root.getTreesBetweenPositions(100, 200);
         assertEquals(0, treesOutside.size());
         List<Tree> allTrees = root.getTreesBetweenPositions(0, 100);
@@ -82,7 +82,7 @@ public class TestTree {
 
     @Test
     public void testChildUrl() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         assertEquals("b", root.getChild("0").getLabel());
         assertEquals("c", root.getChild("0.0").getLabel());
         assertEquals("d", root.getChild("0.1").getLabel());
@@ -94,7 +94,7 @@ public class TestTree {
 
     @Test
     public void testGetParents() {
-        Tree tree = TreeLoader.getDummySrc();
+        Tree tree = SampleTrees.getDummySrc();
         Tree c = tree.getChild("0.0");
         assertEquals("c", c.getLabel());
         List<Tree> parents = c.getParents();
@@ -106,7 +106,7 @@ public class TestTree {
 
     @Test
     public void testGetDescendants() {
-        Tree tree = TreeLoader.getDummySrc();
+        Tree tree = SampleTrees.getDummySrc();
         Tree b = tree.getChild(0);
         assertEquals("b", b.getLabel());
         List<Tree> descendants = b.getDescendants();
@@ -156,7 +156,7 @@ public class TestTree {
 
     @Test
     public void testDeepCopy() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         Tree rootCpy = root.deepCopy();
         assertTrue(root.isIsomorphicTo(rootCpy));
         Iterator<Tree> rootIt = TreeUtils.preOrderIterator(root);
@@ -176,8 +176,8 @@ public class TestTree {
 
     @Test
     public void testIsomophism() {
-        Tree root = TreeLoader.getDummySrc();
-        Tree rootCpy = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
+        Tree rootCpy = SampleTrees.getDummySrc();
         assertTrue(root.isIsomorphicTo(rootCpy));
         rootCpy.getChild("0.0").setLabel("foo");
         assertFalse(root.isIsomorphicTo(rootCpy));
@@ -191,8 +191,8 @@ public class TestTree {
 
     @Test
     public void testIsostructure() {
-        Tree root = TreeLoader.getDummySrc();
-        Tree rootCpy = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
+        Tree rootCpy = SampleTrees.getDummySrc();
         assertTrue(root.isIsoStructuralTo(rootCpy));
         rootCpy.getChild("0.0").setLabel("foo");
         assertTrue(root.isIsoStructuralTo(rootCpy));
@@ -208,7 +208,7 @@ public class TestTree {
 
     @Test
     public void testIsClone() {
-        Tree tree = TreeLoader.getDummySrc();
+        Tree tree = SampleTrees.getDummySrc();
         Tree copy = tree.deepCopy();
         assertTrue(tree.isIsomorphicTo(copy));
     }

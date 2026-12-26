@@ -46,7 +46,7 @@ import com.github.gumtreediff.actions.cost.NodeEditCost;
 import com.github.gumtreediff.actions.cost.PerceivedEditCost;
 import com.github.gumtreediff.actions.model.Action;
 import com.github.gumtreediff.matchers.optimal.zs.ZsMatcher;
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeMetrics;
 import com.github.gumtreediff.tree.Type;
@@ -74,19 +74,19 @@ public class TestTreesUnchanged {
 
         // Each case builds its own trees, so that a change made in one case cannot leak into another.
         Map<String, Supplier<Pair<Tree, Tree>>> fixtures = new LinkedHashMap<>();
-        fixtures.put("action", TreeLoader::getActionPair);
-        fixtures.put("gumtree", TreeLoader::getGumtreePair);
-        fixtures.put("zs", TreeLoader::getZsCustomPair);
-        fixtures.put("zs-slide", TreeLoader::getZsSlidePair);
-        fixtures.put("dummy", TreeLoader::getDummyPair);
-        fixtures.put("cd", TreeLoader::getCdCustomPair);
-        fixtures.put("bottom-up", TreeLoader::getBottomUpPair);
+        fixtures.put("action", SampleTrees::getActionPair);
+        fixtures.put("gumtree", SampleTrees::getGumtreePair);
+        fixtures.put("zs", SampleTrees::getZsCustomPair);
+        fixtures.put("zs-slide", SampleTrees::getZsSlidePair);
+        fixtures.put("dummy", SampleTrees::getDummyPair);
+        fixtures.put("cd", SampleTrees::getCdCustomPair);
+        fixtures.put("bottom-up", SampleTrees::getBottomUpPair);
         // Everything is mapped, which takes paths the other pairs do not.
-        fixtures.put("identical", () -> new Pair<>(TreeLoader.getDummySrc(), TreeLoader.getDummySrc()));
+        fixtures.put("identical", () -> new Pair<>(SampleTrees.getDummySrc(), SampleTrees.getDummySrc()));
         // The edit script generators copy the source but use the destination as is: a change
         // made on one side would show on the other.
         fixtures.put("same-object", () -> {
-            Tree tree = TreeLoader.getDummySrc();
+            Tree tree = SampleTrees.getDummySrc();
             return new Pair<>(tree, tree);
         });
 

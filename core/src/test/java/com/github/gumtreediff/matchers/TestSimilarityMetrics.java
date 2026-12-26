@@ -19,7 +19,7 @@
 
 package com.github.gumtreediff.matchers;
 
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.TypeSet;
@@ -53,8 +53,8 @@ public class TestSimilarityMetrics {
     }
 
     private static MappingStore getTestData() {
-        Tree t1 = TreeLoader.getDummySrc();
-        Tree t2 = TreeLoader.getDummySrc();
+        Tree t1 = SampleTrees.getDummySrc();
+        Tree t2 = SampleTrees.getDummySrc();
         t2.addChild(new DefaultTree(TypeSet.type("x"), "x"));
         MappingStore ms = new MappingStore(t1, t2);
         ms.addMappingRecursively(t1.getChild(0), t2.getChild(0));

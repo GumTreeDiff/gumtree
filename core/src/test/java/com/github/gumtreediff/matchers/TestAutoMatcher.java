@@ -20,7 +20,7 @@
 package com.github.gumtreediff.matchers;
 
 import com.github.gumtreediff.actions.cost.PerceivedEditCost;
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.Pair;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ public class TestAutoMatcher {
 
     @Test
     public void testAutoMatcherKeepsTheLowestCost() {
-        Pair<Tree, Tree> trees = TreeLoader.getGumtreePair();
+        Pair<Tree, Tree> trees = SampleTrees.getGumtreePair();
         Tree src = trees.first;
         Tree dst = trees.second;
         double lowest = Double.MAX_VALUE;

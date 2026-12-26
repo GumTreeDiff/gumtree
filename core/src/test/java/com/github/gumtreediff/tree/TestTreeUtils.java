@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.Iterator;
 import java.util.List;
 
-import com.github.gumtreediff.test.TreeLoader;
+import com.github.gumtreediff.test.SampleTrees;
 import org.junit.jupiter.api.Test;
 
 import static com.github.gumtreediff.test.Trees.node;
@@ -47,7 +47,7 @@ public class TestTreeUtils {
 
     @Test
     public void testPostOrderNumbering() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         assertEquals(4, root.getMetrics().position);
         assertEquals(2, root.getChild(0).getMetrics().position);
         assertEquals(0, root.getChild("0.0").getMetrics().position);
@@ -57,7 +57,7 @@ public class TestTreeUtils {
 
     @Test
     public void testDepth() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         System.out.println(root.toTreeString());
         assertEquals(0, root.getMetrics().depth);
         assertEquals(1, root.getChild(0).getMetrics().depth);
@@ -68,7 +68,7 @@ public class TestTreeUtils {
 
     @Test
     public void testSize() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         System.out.println(root.toTreeString());
         assertEquals(5, root.getMetrics().size);
         assertEquals(3, root.getChild(0).getMetrics().size);
@@ -94,7 +94,7 @@ public class TestTreeUtils {
 
     @Test
     public void testHash() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         System.out.println(root.toTreeString());
         assertEquals(
                 H_AO
@@ -123,8 +123,8 @@ public class TestTreeUtils {
 
     @Test
     public void testHashValue() {
-        Tree t0 = TreeLoader.getDummySrc();
-        Tree t1 = TreeLoader.getDummySrc();
+        Tree t0 = SampleTrees.getDummySrc();
+        Tree t1 = SampleTrees.getDummySrc();
         Tree t2 = t1.deepCopy();
         t2.setLabel("foo");
         Tree t3 = t2.deepCopy();
@@ -139,7 +139,7 @@ public class TestTreeUtils {
 
     @Test
     public void testHeight() {
-        Tree root = TreeLoader.getDummySrc();
+        Tree root = SampleTrees.getDummySrc();
         assertEquals(2, root.getMetrics().height); // depth of a
         assertEquals(1, root.getChild(0).getMetrics().height); // depth of b
         assertEquals(0, root.getChild("0.0").getMetrics().height); // depth of c
@@ -149,7 +149,7 @@ public class TestTreeUtils {
 
     @Test
     public void testPostOrder() {
-        Tree src = TreeLoader.getDummySrc();
+        Tree src = SampleTrees.getDummySrc();
         List<Tree> lst = TreeUtils.postOrder(src);
         Iterator<Tree> it = TreeUtils.postOrderIterator(src);
         compareListIterator(lst, it);
@@ -157,7 +157,7 @@ public class TestTreeUtils {
 
     @Test
     public void testPostOrder2() {
-        Tree dst = TreeLoader.getDummyDst();
+        Tree dst = SampleTrees.getDummyDst();
         List<Tree> lst = TreeUtils.postOrder(dst);
         Iterator<Tree> it = TreeUtils.postOrderIterator(dst);
         compareListIterator(lst, it);
@@ -173,7 +173,7 @@ public class TestTreeUtils {
 
     @Test
     public void testBfs() {
-        Tree src = TreeLoader.getDummySrc();
+        Tree src = SampleTrees.getDummySrc();
         List<Tree> lst = TreeUtils.breadthFirst(src);
         Iterator<Tree> it = TreeUtils.breadthFirstIterator(src);
         compareListIterator(lst, it);
@@ -181,8 +181,8 @@ public class TestTreeUtils {
 
     @Test
     public void testBfsList() {
-        Tree src = TreeLoader.getDummySrc();
-        Tree dst = TreeLoader.getDummyDst();
+        Tree src = SampleTrees.getDummySrc();
+        Tree dst = SampleTrees.getDummyDst();
         Tree big = getBigTree();
         compareListIterator(TreeUtils.breadthFirstIterator(src), "a", "b", "e", "c", "d");
         compareListIterator(TreeUtils.breadthFirstIterator(dst), "a", "f", "i", "b", "j", "c", "d", "h");
@@ -192,8 +192,8 @@ public class TestTreeUtils {
 
     @Test
     public void testPreOrderList() {
-        Tree src = TreeLoader.getDummySrc();
-        Tree dst = TreeLoader.getDummyDst();
+        Tree src = SampleTrees.getDummySrc();
+        Tree dst = SampleTrees.getDummyDst();
         Tree big = getBigTree();
         compareListIterator(TreeUtils.preOrderIterator(src), "a", "b", "c", "d", "e");
         compareListIterator(TreeUtils.preOrderIterator(dst), "a", "f", "b", "c", "d", "h", "i", "j");
@@ -218,7 +218,7 @@ public class TestTreeUtils {
 
     @Test
     public void testBfs2() {
-        Tree dst = TreeLoader.getDummyDst();
+        Tree dst = SampleTrees.getDummyDst();
         List<Tree> lst = TreeUtils.breadthFirst(dst);
         Iterator<Tree> it = TreeUtils.breadthFirstIterator(dst);
         compareListIterator(lst, it);
@@ -226,7 +226,7 @@ public class TestTreeUtils {
 
     @Test
     public void testBfs3() {
-        Tree big = TreeLoader.getDummySrc();
+        Tree big = SampleTrees.getDummySrc();
         List<Tree> lst = TreeUtils.breadthFirst(big);
         Iterator<Tree> it = TreeUtils.breadthFirstIterator(big);
         compareListIterator(lst, it);
@@ -234,7 +234,7 @@ public class TestTreeUtils {
     
     @Test
     public void testLeafIterator() {
-        Tree src = TreeLoader.getDummySrc();
+        Tree src = SampleTrees.getDummySrc();
         Iterator<Tree> srcLeaves = TreeUtils.leafIterator(TreeUtils.postOrderIterator(src));
         Tree leaf = null;
         leaf = srcLeaves.next();
