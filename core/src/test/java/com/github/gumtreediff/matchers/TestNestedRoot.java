@@ -19,6 +19,7 @@
 
 package com.github.gumtreediff.matchers;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -27,9 +28,7 @@ import com.github.gumtreediff.actions.ChawatheScriptGenerator;
 import com.github.gumtreediff.actions.model.Action;
 import com.github.gumtreediff.actions.model.Delete;
 import com.github.gumtreediff.actions.model.Insert;
-import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TypeSet;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -70,18 +69,11 @@ public class TestNestedRoot {
     }
 
     private static Tree inner() {
-        return node("object", "", node("key", "a"), node("value", "1"));
+        return node("object", node("key", "a"), node("value", "1"));
     }
 
     private static Tree wrapped() {
-        return node("object", "", node("key", "b"), inner());
-    }
-
-    private static Tree node(String type, String label, Tree... children) {
-        Tree tree = new DefaultTree(TypeSet.type(type), label);
-        for (Tree child : children)
-            tree.addChild(child);
-        return tree;
+        return node("object", node("key", "b"), inner());
     }
 
     private static void assertOneToOne(MappingStore mappings) {

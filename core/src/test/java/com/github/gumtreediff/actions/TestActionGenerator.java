@@ -24,12 +24,11 @@ import com.github.gumtreediff.actions.model.*;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TypeSet;
-import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.utils.Pair;
 import com.github.gumtreediff.tree.TreeContext;
 import org.junit.jupiter.api.Test;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -133,8 +132,8 @@ public class TestActionGenerator {
 
     @Test
     public void testWithUnmappedRoot() {
-        Tree src = new DefaultTree(TypeSet.type("foo"), "");
-        Tree dst = new DefaultTree(TypeSet.type("bar"), "");
+        Tree src = node("foo");
+        Tree dst = node("bar");
         MappingStore ms = new MappingStore(src, dst);
         EditScript actions = new SimplifiedChawatheScriptGenerator().computeActions(ms);
         assertEquals(2, actions.size());
@@ -210,28 +209,12 @@ public class TestActionGenerator {
 
     @Test
     void testAlignChildren() {
-        Tree t1 = new DefaultTree(TypeSet.type("root"));
-        Tree a1 = new DefaultTree(TypeSet.type("a"));
-        t1.addChild(a1);
-        Tree b1 = new DefaultTree(TypeSet.type("b"));
-        t1.addChild(b1);
-        // root [0,0]
-        //     a [0,0]
-        //     b [0,0]
-
-        Tree t2 = new DefaultTree(TypeSet.type("root"));
-        Tree b2 = new DefaultTree(TypeSet.type("b"));
-        t2.addChild(b2);
-        Tree a2 = new DefaultTree(TypeSet.type("a"));
-        t2.addChild(a2);
-        // root [0,0]
-        //     b [0,0]
-        //     a [0,0]
-
+        Tree t1 = node("root", node("a"), node("b"));
+        Tree t2 = node("root", node("b"), node("a"));
         MappingStore mp = new MappingStore(t1, t2);
         mp.addMapping(t1, t2);
-        mp.addMapping(a1, a2);
-        mp.addMapping(b1, b2);
+        mp.addMapping(t1.getChild(0), t2.getChild(1));
+        mp.addMapping(t1.getChild(1), t2.getChild(0));
 
         EditScript actions =  new ChawatheScriptGenerator().computeActions(mp);
 
@@ -242,11 +225,11 @@ public class TestActionGenerator {
     void testAlignChildrenOfAWideNode() {
         // The children were aligned with a table of (n + 1)^2 ints, 900 MB here.
         int n = 15_000;
-        Tree t1 = new DefaultTree(TypeSet.type("root"));
-        Tree t2 = new DefaultTree(TypeSet.type("root"));
+        Tree t1 = node("root");
+        Tree t2 = node("root");
         for (int i = 0; i < n; i++) {
-            t1.addChild(new DefaultTree(TypeSet.type("a"), Integer.toString(i)));
-            t2.addChild(new DefaultTree(TypeSet.type("a"), Integer.toString((i + 1) % n)));
+            t1.addChild(node("a", Integer.toString(i)));
+            t2.addChild(node("a", Integer.toString((i + 1) % n)));
         }
         MappingStore mp = new MappingStore(t1, t2);
         mp.addMapping(t1, t2);

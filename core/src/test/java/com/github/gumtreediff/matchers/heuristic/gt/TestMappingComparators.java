@@ -21,24 +21,21 @@ package com.github.gumtreediff.matchers.heuristic.gt;
 
 import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.matchers.MappingStore;
-import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TypeSet;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TestMappingComparators {
     @Test
     public void testTwinMappings() {
-        Tree src = new DefaultTree(TypeSet.type("foo"));
-        src.addChild(new DefaultTree(TypeSet.type("foo")));
+        Tree src = node("foo", node("foo"), node("foo"));
         src.getChild(0).setPos(0);
         src.getChild(0).setLength(3);
-        src.addChild(new DefaultTree(TypeSet.type("foo")));
         src.getChild(1).setPos(3);
         src.getChild(1).setLength(3);
         Tree dst = src.deepCopy();

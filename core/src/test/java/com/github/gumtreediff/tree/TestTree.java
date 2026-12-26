@@ -30,15 +30,14 @@ import org.junit.jupiter.api.Test;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TestTree {
     @Test
     public void testSearchSubtree() {
         Tree root = TreeLoader.getSubtreeSrc();
-        Tree subtree = new DefaultTree(TypeSet.type("a"));
-        subtree.addChild(new DefaultTree(TypeSet.type("b")));
-        subtree.addChild(new DefaultTree(TypeSet.type("c"), "foo"));
+        Tree subtree = node("a", node("b"), node("c", "foo"));
         List<Tree> results = root.searchSubtree(subtree);
         assertEquals(2, results.size());
         assertTrue(results.get(0).isIsomorphicTo(subtree));
@@ -47,17 +46,14 @@ public class TestTree {
         assertEquals(1, results.size());
         assertTrue(results.get(0).isIsomorphicTo(root));
 
-        Tree otherSubtree = new DefaultTree(TypeSet.type("a"));
-        otherSubtree.addChild(new DefaultTree(TypeSet.type("b")));
+        Tree otherSubtree = node("a", node("b"));
         results = root.searchSubtree(otherSubtree);
         assertEquals(0, results.size());
     }
 
     @Test
     public void testIsRoot() {
-        Tree tree = new DefaultTree(TypeSet.type("a"));
-        tree.addChild(new DefaultTree(TypeSet.type("b")));
-        tree.addChild(new DefaultTree(TypeSet.type("c"), "foo"));
+        Tree tree = node("a", node("b"), node("c", "foo"));
         assertTrue(tree.isRoot());
         assertFalse(tree.getChild(0).isRoot());
         assertFalse(tree.getChild(1).isRoot());
@@ -65,11 +61,8 @@ public class TestTree {
 
     @Test
     public void testInsertChild() {
-        Tree tree = new DefaultTree(TypeSet.type("a"));
-        tree.addChild(new DefaultTree(TypeSet.type("b")));
-        tree.addChild(new DefaultTree(TypeSet.type("c"), "foo"));
-        System.out.println(tree.getChildren().size());
-        tree.insertChild(new DefaultTree(TypeSet.type("m")), 1);
+        Tree tree = node("a", node("b"), node("c", "foo"));
+        tree.insertChild(node("m"), 1);
         assertEquals(TypeSet.type("m"), tree.getChild(1).getType());
         assertEquals(tree, tree.getChild(1).getParent());
     }

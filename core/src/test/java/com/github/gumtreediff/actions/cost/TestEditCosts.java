@@ -21,29 +21,17 @@
 package com.github.gumtreediff.actions.cost;
 
 import com.github.gumtreediff.matchers.MappingStore;
-import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TypeSet;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestEditCosts {
-    private static Tree node(String type, String label, Tree... children) {
-        Tree tree = new DefaultTree(TypeSet.type(type), label);
-        for (Tree child : children)
-            tree.addChild(child);
-        return tree;
-    }
-
-    private static Tree node(String type, Tree... children) {
-        return node(type, Tree.NO_LABEL, children);
-    }
-
     @Test
     public void testLabelSimilarity() {
         assertEquals(Set.of("get", "full", "name", "2"), LabelSimilarity.words("getFullName_2"));

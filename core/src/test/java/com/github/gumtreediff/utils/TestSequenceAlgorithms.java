@@ -21,14 +21,12 @@ package com.github.gumtreediff.utils;
 
 import com.github.gumtreediff.test.TreeLoader;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.TreeContext;
-import com.github.gumtreediff.tree.TypeSet;
 import org.junit.jupiter.api.Test;
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -46,23 +44,8 @@ public class TestSequenceAlgorithms {
 
     @Test
     public void testITreeLcss() {
-        List<Tree> l1 = Arrays.asList(new DefaultTree[] {
-                new DefaultTree(TypeSet.type("a")),
-                new DefaultTree(TypeSet.type("b")),
-                new DefaultTree(TypeSet.type("c")),
-                new DefaultTree(TypeSet.type("d")),
-                new DefaultTree(TypeSet.type("e")),
-                new DefaultTree(TypeSet.type("f")),
-                new DefaultTree(TypeSet.type("g")),
-        });
-        List<Tree> l2 = Arrays.asList(new DefaultTree[] {
-                new DefaultTree(TypeSet.type("a")),
-                new DefaultTree(TypeSet.type("g")),
-                new DefaultTree(TypeSet.type("c")),
-                new DefaultTree(TypeSet.type("e")),
-                new DefaultTree(TypeSet.type("f")),
-                new DefaultTree(TypeSet.type("d"))
-        });
+        List<Tree> l1 = List.of(node("a"), node("b"), node("c"), node("d"), node("e"), node("f"), node("g"));
+        List<Tree> l2 = List.of(node("a"), node("g"), node("c"), node("e"), node("f"), node("d"));
         List<int[]> idx = SequenceAlgorithms.longestCommonSubsequenceWithTypeAndLabel(l1, l2);
         assertArrayEquals(new int[][] { {0, 0}, {2, 2}, {4, 3}, {5, 4} }, idx.toArray());
     }

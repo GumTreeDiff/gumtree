@@ -22,22 +22,14 @@ package com.github.gumtreediff.matchers.heuristic;
 
 import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.matchers.MappingStore;
-import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TypeSet;
 import org.junit.jupiter.api.Test;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class TestXyMatcher {
-    private static Tree node(String type, Tree... children) {
-        Tree tree = new DefaultTree(TypeSet.type(type));
-        for (Tree child : children)
-            tree.addChild(child);
-        return tree;
-    }
-
     @Test
     public void testLastChanceMatchingKeepsMappingsOneToOne() {
         // The destination a is already mapped from the source a inside b: when matching the

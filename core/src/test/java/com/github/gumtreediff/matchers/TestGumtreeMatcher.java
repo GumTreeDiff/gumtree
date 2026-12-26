@@ -20,11 +20,10 @@
 
 package com.github.gumtreediff.matchers;
 
+import static com.github.gumtreediff.test.Trees.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.github.gumtreediff.tree.DefaultTree;
-import com.github.gumtreediff.tree.TypeSet;
 import org.junit.jupiter.api.Test;
 
 import com.github.gumtreediff.matchers.heuristic.gt.GreedyBottomUpMatcher;
@@ -86,71 +85,26 @@ public class TestGumtreeMatcher {
 
     @Test
     public void testMappingComparatorPosInParent() {
-        Tree t1 = new DefaultTree(TypeSet.type("root"));
-        Tree a11 = new DefaultTree(TypeSet.type("a"));
-        t1.addChild(a11);
-        Tree a12 = new DefaultTree(TypeSet.type("a"));
-        t1.addChild(a12);
-        Tree a13 = new DefaultTree(TypeSet.type("a"));
-        t1.addChild(a13);
-        // root
-        //     a
-        //     a
-        //     a
-
-        Tree t2 = new DefaultTree(TypeSet.type("root"));
-        Tree a21 = new DefaultTree(TypeSet.type("a"));
-        t2.addChild(a21);
-        Tree a22 = new DefaultTree(TypeSet.type("a"));
-        t2.addChild(a22);
-        // root
-        //     a
-        //     a
+        Tree t1 = node("root", node("a"), node("a"), node("a"));
+        Tree t2 = node("root", node("a"), node("a"));
 
         GreedySubtreeMatcher matcher = new GreedySubtreeMatcher();
         matcher.setMinPriority(0);
         MappingStore ms = matcher.match(t1, t2);
-        assertTrue(ms.has(a11, a21));
-        assertTrue(ms.has(a12, a22));
+        assertTrue(ms.has(t1.getChild(0), t2.getChild(0)));
+        assertTrue(ms.has(t1.getChild(1), t2.getChild(1)));
     }
 
     @Test
     public void testMappingComparatorPosInTree() {
-        Tree t1 = new DefaultTree(TypeSet.type("root"));
-        Tree a11 = new DefaultTree(TypeSet.type("a"));
-        t1.addChild(a11);
-        Tree b11 = new DefaultTree(TypeSet.type("b"));
-        a11.addChild(b11);
-        Tree a12 = new DefaultTree(TypeSet.type("a"));
-        t1.addChild(a12);
-        Tree b12 = new DefaultTree(TypeSet.type("b"));
-        a12.addChild(b12);
-        // root
-        //     a
-        //       b
-        //     a
-        //       b
-
-        Tree t2 = new DefaultTree(TypeSet.type("root"));
-        Tree a21 = new DefaultTree(TypeSet.type("c"));
-        t2.addChild(a21);
-        Tree b21 = new DefaultTree(TypeSet.type("b"));
-        a21.addChild(b21);
-        Tree a22 = new DefaultTree(TypeSet.type("c"));
-        t2.addChild(a22);
-        Tree b22 = new DefaultTree(TypeSet.type("b"));
-        a22.addChild(b22);
-        // root
-        //     c
-        //       b
-        //     c
-        //       b
+        Tree t1 = node("root", node("a", node("b")), node("a", node("b")));
+        Tree t2 = node("root", node("c", node("b")), node("c", node("b")));
 
         GreedySubtreeMatcher matcher = new GreedySubtreeMatcher();
         matcher.setMinPriority(0);
         MappingStore ms = matcher.match(t1, t2);
-        assertTrue(ms.has(b11, b21));
-        assertTrue(ms.has(b12, b22));
+        assertTrue(ms.has(t1.getChild("0.0"), t2.getChild("0.0")));
+        assertTrue(ms.has(t1.getChild("1.0"), t2.getChild("1.0")));
     }
 
     @Test
