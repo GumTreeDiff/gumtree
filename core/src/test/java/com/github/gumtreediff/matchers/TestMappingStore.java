@@ -135,15 +135,6 @@ public class TestMappingStore {
     }
 
     @Test
-    void unmappedDescendantsDoNotIncludeTheNodeItself() {
-        assertTrue(ms.hasUnmappedSrcChildren(src0));
-        assertTrue(ms.hasUnmappedDstChildren(dst0));
-        ms.addMapping(src0.getChild(0), dst0.getChild(0));
-        assertFalse(ms.hasUnmappedSrcChildren(src0));
-        assertFalse(ms.hasUnmappedDstChildren(dst0));
-    }
-
-    @Test
     void copyIsIndependent() {
         ms.addMapping(src0, dst0);
         MappingStore copy = new MappingStore(ms);

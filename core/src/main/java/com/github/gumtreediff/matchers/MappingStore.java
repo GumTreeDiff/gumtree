@@ -23,7 +23,6 @@ package com.github.gumtreediff.matchers;
 import java.util.*;
 
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.TreeUtils;
 
 /**
  * Class dedicated to store mappings between two ASTs.
@@ -224,32 +223,6 @@ public class MappingStore implements Iterable<Mapping> {
                 return false;
 
         return true;
-    }
-
-    /**
-     * Return whether or not the given source node has unmapped descendants.
-     */
-    public boolean hasUnmappedSrcChildren(Tree t) {
-        Iterator<Tree> descendants = TreeUtils.preOrderIterator(t);
-        descendants.next();
-        while (descendants.hasNext())
-            if (!isSrcMapped(descendants.next()))
-                return true;
-
-        return false;
-    }
-
-    /**
-     * Return whether or not the given destination node has unmapped descendants.
-     */
-    public boolean hasUnmappedDstChildren(Tree t) {
-        Iterator<Tree> descendants = TreeUtils.preOrderIterator(t);
-        descendants.next();
-        while (descendants.hasNext())
-            if (!isDstMapped(descendants.next()))
-                return true;
-
-        return false;
     }
 
     /**
