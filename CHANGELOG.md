@@ -15,6 +15,9 @@
 * Add a Groovy generator (`groovy-apache`) for `.groovy` files and Gradle build files (`.gradle`), based on the parser of Apache Groovy
 * Depend on `fastutil-core` instead of the full `fastutil`, which makes the distribution about 17 MB smaller
 * Fix the matchers mapping two nodes to the same one, and the edit script missing a deletion, when a whole file is nested in the other version
+* Fix the matchers crashing when a whole file is copied several times in the other version
+* Fix `gumtree-classic` and `gumtree-hybrid`, which could map a node twice
+* The matchers no longer map two roots of different types, such as those of an empty and a non-empty Python file
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
 * Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-mutual`, `gumtree-pq` and `gumtree-hybrid` although they use it
 * Fix the edit script generator and the webdiff label highlighting running out of memory on long sequences: they use Myers' LCS algorithm, in linear space

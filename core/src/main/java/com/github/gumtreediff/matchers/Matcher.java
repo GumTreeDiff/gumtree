@@ -31,7 +31,7 @@ import com.github.gumtreediff.tree.Tree;
  * <p>Matchers only read the trees: they must not change them, including their metadata and
  * parent links, and must give the same mappings when run again on the same trees. Several
  * matchers can run one after the other, or in parallel, on the same trees.
- * {@code TestTreesUnchanged} checks this for the registered matchers.
+ * {@code TestMatcherProperties} checks this for the registered matchers.
  *
  * @see MappingStore
  * @see Tree

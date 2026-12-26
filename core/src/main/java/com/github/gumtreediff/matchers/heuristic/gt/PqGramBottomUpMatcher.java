@@ -53,8 +53,8 @@ public class PqGramBottomUpMatcher extends SimpleBottomUpMatcher {
             // Each round makes newly matched descendants available as anchors.
         }
         lastChanceMatchMappedNodes(src, mappings);
-        // The subtree phase may have mapped a root to an inner node: keep the mappings one-to-one.
-        if (mappings.areBothUnmapped(src, dst))
+        // The roots may have different types, or be mapped to inner nodes by the subtree phase.
+        if (mappings.isMappingAllowed(src, dst))
             mappings.addMapping(src, dst);
         if (mappings.has(src, dst))
             lastChanceMatch(mappings, src, dst);

@@ -55,8 +55,8 @@ public class XyBottomUpMatcher implements Matcher {
     public MappingStore match(Tree src, Tree dst, MappingStore mappings) {
         for (var currentSrc : src.postOrder()) {
             if (currentSrc.isRoot()) {
-                // The subtree phase may have mapped a root to an inner node: keep the mappings one-to-one.
-                if (mappings.areBothUnmapped(currentSrc, dst))
+                // The roots may have different types, or be mapped to inner nodes by the subtree phase.
+                if (mappings.isMappingAllowed(currentSrc, dst))
                     mappings.addMapping(currentSrc, dst);
                 if (mappings.has(currentSrc, dst))
                     lastChanceMatch(mappings, currentSrc, dst);

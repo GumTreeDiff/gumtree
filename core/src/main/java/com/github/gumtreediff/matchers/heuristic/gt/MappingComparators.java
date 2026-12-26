@@ -91,8 +91,10 @@ public class MappingComparators {
             return Double.compare(similarity(m2), similarity(m1));
         }
 
-        /** The similarity of the parents of a mapping, computed once. */
+        /** The similarity of the parents of a mapping, computed once, or 0 if a node is a root. */
         private double similarity(Mapping m) {
+            if (m.first.isRoot() || m.second.isRoot())
+                return 0;
             return cachedSimilarities.computeIfAbsent(m,
                 k -> SimilarityMetrics.diceSimilarity(k.first.getParent(), k.second.getParent(), ms));
         }

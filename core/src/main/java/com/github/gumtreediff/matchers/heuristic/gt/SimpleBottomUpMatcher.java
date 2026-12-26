@@ -73,8 +73,8 @@ public class SimpleBottomUpMatcher implements Matcher {
         Set<Tree> fullyMappedDsts = new HashSet<>();
         for (Tree t : src.postOrder()) {
             if (t.isRoot()) {
-                // The subtree phase may have mapped a root to an inner node: keep the mappings one-to-one.
-                if (mappings.areBothUnmapped(t, dst))
+                // The roots may have different types, or be mapped to inner nodes by the subtree phase.
+                if (mappings.isMappingAllowed(t, dst))
                     mappings.addMapping(t, dst);
                 if (mappings.has(t, dst))
                     lastChanceMatch(mappings, t, dst);
@@ -83,8 +83,9 @@ public class SimpleBottomUpMatcher implements Matcher {
             else if (!(mappings.isSrcMapped(t) || t.isLeaf())) {
                 Tree best = matchingDst(mappings, t);
                 if (best != null) {
-                    lastChanceMatch(mappings, t, best);
+                    // First, as the last chance matching could map these nodes to others.
                     mappings.addMapping(t, best);
+                    lastChanceMatch(mappings, t, best);
                 }
             }
             else if (mappings.isSrcMapped(t)
