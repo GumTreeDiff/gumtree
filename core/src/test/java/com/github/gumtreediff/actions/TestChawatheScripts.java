@@ -26,7 +26,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -85,14 +87,20 @@ public class TestChawatheScripts {
 
     @ParameterizedTest(name = "{0} on {1}")
     @MethodSource(MatcherCases.ALL)
-    void simplifiedOnlyGroupsTheActionsOfChawathe(String matcherId, String fixture,
-            Supplier<Pair<Tree, Tree>> trees) {
+    void simplifiedGroupsTheWholeSubtrees(String matcherId, String fixture, Supplier<Pair<Tree, Tree>> trees) {
         MappingStore mappings = match(matcherId, trees);
+        Map<Tree, Class<? extends Action>> expected = new HashMap<>();
+        expected.putAll(grouped(mappings.src, mappings::isSrcMapped, Delete.class, TreeDelete.class));
+        expected.putAll(grouped(mappings.dst, mappings::isDstMapped, Insert.class, TreeInsert.class));
+
         EditScript script = new ChawatheScriptGenerator().computeActions(mappings);
         EditScript simplified = new SimplifiedChawatheScriptGenerator().computeActions(mappings);
 
-        for (Class<? extends Action> type : List.of(Insert.class, Delete.class, Update.class, Move.class))
-            assertEquals(count(nodesOf(script, type)), count(nodesOf(simplified, type)), type.getSimpleName());
+        // toMap fails when a node has two actions.
+        assertEquals(expected, simplified.asList().stream().filter(a -> !isMoveOrUpdate(a))
+                .collect(Collectors.toMap(Action::getNode, Action::getClass)));
+        assertEquals(script.asList().stream().filter(TestChawatheScripts::isMoveOrUpdate).toList(),
+                simplified.asList().stream().filter(TestChawatheScripts::isMoveOrUpdate).toList());
     }
 
     @ParameterizedTest(name = "{0} on {1}")
@@ -120,14 +128,29 @@ public class TestChawatheScripts {
         return MatcherCases.matcher(matcherId).match(pair.first, pair.second);
     }
 
-    /** The nodes handled by the actions of a type, including those that act on a whole subtree. */
+    /**
+     * The type of the action expected on each node of a tree. The largest subtrees without any
+     * mapped node have a single action, on their root. The other unmapped nodes have their own.
+     */
+    private static Map<Tree, Class<? extends Action>> grouped(Tree root, Predicate<Tree> isMapped,
+            Class<? extends Action> onNode, Class<? extends Action> onTree) {
+        Map<Tree, Class<? extends Action>> actions = new HashMap<>();
+        for (Tree t : nodes(root))
+            if (!isMapped.test(t) && (t == root || !isWhole(t.getParent(), isMapped)))
+                actions.put(t, isWhole(t, isMapped) && !t.isLeaf() ? onTree : onNode);
+        return actions;
+    }
+
+    private static boolean isWhole(Tree tree, Predicate<Tree> isMapped) {
+        return nodes(tree).stream().noneMatch(isMapped);
+    }
+
+    private static boolean isMoveOrUpdate(Action action) {
+        return action instanceof Move || action instanceof Update;
+    }
+
     private static List<Tree> nodesOf(EditScript script, Class<? extends Action> type) {
-        return script.asList().stream().flatMap(action -> {
-            if (type == Insert.class && action instanceof TreeInsert
-                    || type == Delete.class && action instanceof TreeDelete)
-                return nodes(action.getNode()).stream();
-            return type.isInstance(action) ? List.of(action.getNode()).stream() : List.<Tree>of().stream();
-        }).toList();
+        return script.asList().stream().filter(type::isInstance).map(Action::getNode).toList();
     }
 
     /** How many times each node is there. */
