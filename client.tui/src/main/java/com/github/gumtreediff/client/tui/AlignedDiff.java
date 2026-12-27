@@ -34,6 +34,9 @@ import java.util.List;
  * aligned in rows, the kind of change of each character, and the places to visit.
  */
 final class AlignedDiff {
+    /** A stop only holds the changes starting within this number of rows, so that they show together. */
+    static final int MAX_STOP_ROWS = 20;
+
     enum Side { SRC, DST }
 
     enum Kind { DELETE, INSERT, UPDATE, MOVE }
@@ -63,13 +66,44 @@ final class AlignedDiff {
         }
     }
 
-    /** One side of a change, to visit. */
-    record Stop(Change change, Side side, int row) {}
+    /** One side of a change, with its first and last rows. */
+    record End(Change change, Side side, int row, int lastRow) {
+        Range range() {
+            return change.range(side);
+        }
+    }
+
+    /**
+     * A place to visit: the changes of both sides on consecutive rows. A run of changed rows has
+     * several stops when changes start too far from its beginning to be seen from there.
+     *
+     * @param ends the ends of the changes that start there, from top to bottom
+     */
+    record Stop(List<End> ends) {
+        int row() {
+            return ends.getFirst().row();
+        }
+
+        /** The row where the last change starts. */
+        int lastRow() {
+            return ends.getLast().row();
+        }
+
+        List<Change> changes() {
+            return ends.stream().map(End::change).distinct().toList();
+        }
+
+        /** The end of a change that is there, or null. */
+        End endOf(Change change) {
+            return ends.stream().filter(end -> end.change() == change).findFirst().orElse(null);
+        }
+    }
 
     final SourceText src;
     final SourceText dst;
     final List<Row> rows = new ArrayList<>();
     final List<Stop> stops = new ArrayList<>();
+    private final List<Change> changes = new ArrayList<>();
     private final Kind[] srcKinds;
     private final Kind[] dstKinds;
     private final int[] srcRows;
@@ -79,12 +113,14 @@ final class AlignedDiff {
     AlignedDiff(String srcText, String dstText, Diff diff) {
         this(new SourceText(srcText), new SourceText(dstText), srcText.length(), dstText.length());
         collectChanges(diff);
+        collectStops();
     }
 
     /** Lays out a diff of the lines, for the files that have no tree. */
     AlignedDiff(String srcText, String dstText) {
         this(new SourceText(srcText), new SourceText(dstText), srcText.length(), dstText.length());
         collectLineChanges();
+        collectStops();
     }
 
     private AlignedDiff(SourceText src, SourceText dst, int srcLength, int dstLength) {
@@ -106,12 +142,12 @@ final class AlignedDiff {
         return side == Side.SRC ? srcKinds[offset] : dstKinds[offset];
     }
 
-    /** The same change on the other side, or null when it has no stop there. */
-    Stop counterpart(Stop stop) {
-        for (Stop other : stops)
-            if (other.change() == stop.change() && other.side() != stop.side())
-                return other;
-        return null;
+    /** Index of another stop where a change has an end, or -1. */
+    int otherStop(Change change, Stop stop) {
+        for (int i = 0; i < stops.size(); i++)
+            if (stops.get(i) != stop && stops.get(i).endOf(change) != null)
+                return i;
+        return -1;
     }
 
     private void alignLines() {
@@ -149,9 +185,30 @@ final class AlignedDiff {
             if (change.kind() == NodeChange.Kind.INSERTED)
                 addChange(Kind.INSERT, null, change.node());
         }
-        stops.sort(Comparator.comparingInt(Stop::row)
-                .thenComparing(Stop::side)
-                .thenComparingInt(s -> s.change().range(s.side()).start()));
+    }
+
+    private void collectStops() {
+        List<End> ends = new ArrayList<>();
+        for (Change change : changes)
+            for (Side side : Side.values()) {
+                Range range = change.range(side);
+                if (range != null)
+                    ends.add(new End(change, side, rowAt(side, range.start()),
+                            rowAt(side, Math.max(range.start(), range.end() - 1))));
+            }
+        ends.sort(Comparator.comparingInt(End::row).thenComparing(End::side)
+                .thenComparingInt(end -> end.range().start()));
+
+        List<End> stop = List.of();
+        int lastRow = 0;
+        for (End end : ends) {
+            if (stop.isEmpty() || end.row() > lastRow + 1 || end.row() - stop.getFirst().row() >= MAX_STOP_ROWS) {
+                stop = new ArrayList<>();
+                stops.add(new Stop(stop));
+            }
+            stop.add(end);
+            lastRow = Math.max(lastRow, end.lastRow());
+        }
     }
 
     private static Kind kind(NodeChange change) {
@@ -190,8 +247,7 @@ final class AlignedDiff {
             paint(srcKinds, srcRange, kind);
         if (dstRange != null)
             paint(dstKinds, dstRange, kind);
-        Change change = new Change(kind, count(endRow - startRow), srcRange, dstRange);
-        stops.add(new Stop(change, srcRange != null ? Side.SRC : Side.DST, startRow));
+        changes.add(new Change(kind, count(endRow - startRow), srcRange, dstRange));
     }
 
     /** Range of the lines of a side in some rows, or null when they are all fillers. */
@@ -214,15 +270,9 @@ final class AlignedDiff {
         Change change = new Change(kind,
                 srcTree != null ? describe(srcTree, src) : describe(dstTree, dst),
                 srcTree == null ? null : Range.of(srcTree), dstTree == null ? null : Range.of(dstTree));
-        int srcRow = -1;
-        if (srcTree != null) {
+        if (srcTree != null)
             paint(srcKinds, change.src(), kind);
-            srcRow = rowAt(Side.SRC, change.src().start());
-            stops.add(new Stop(change, Side.SRC, srcRow));
-        }
-        // Both sides are visited at once when they are next to each other.
-        if (dstTree != null && rowAt(Side.DST, change.dst().start()) != srcRow)
-            stops.add(new Stop(change, Side.DST, rowAt(Side.DST, change.dst().start())));
+        changes.add(change);
     }
 
     private int rowAt(Side side, int offset) {

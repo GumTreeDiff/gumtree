@@ -90,6 +90,56 @@ class TestDiffScreen {
         assertThat(render(screen, 100, 10), containsString("1/1  insert L3"));
     }
 
+    /** The rows of the stops, and the number of changes of each. */
+    private static List<List<Integer>> stops(AlignedDiff diff) {
+        return diff.stops.stream().map(stop -> List.of(stop.row(), stop.changes().size())).toList();
+    }
+
+    @Test
+    void visitsChangesOnTouchingRowsAtOnce() throws IOException {
+        AlignedDiff diff = diff("[\n1,\n2,\n3,\n4,\n5\n]\n", "[\n10, 11,\n20,\n3,\n4,\n50\n]\n");
+        assertEquals(List.of(1, 5), diff.stops.stream().map(AlignedDiff.Stop::row).toList());
+        DiffScreen screen = new DiffScreen(diff, "old", "new", "", "", "q quit");
+        screen.handle(KeyEvent.ofChar('n'));
+        assertThat(render(screen, 100, 10), containsString("1/2  L2  "));
+    }
+
+    /** An array moves to the end of a new array of 30 lines. */
+    private AlignedDiff longInsertion() throws IOException {
+        StringBuilder values = new StringBuilder();
+        for (int i = 0; i < 30; i++)
+            values.append("\"a").append(i).append("\",\n");
+        return diff("[\n[\"moved\", 0],\n1,\n2,\n3\n]\n", "[\n1,\n2,\n3,\n[\n" + values + "[\"moved\", 0]\n]\n]\n");
+    }
+
+    @Test
+    void stopsAgainInLongRunsOfChanges() throws IOException {
+        // Row 1 is the deleted line, 5 the start of the new array, whose first 19 values are seen from there.
+        assertEquals(List.of(List.of(1, 1), List.of(5, 20), List.of(25, 12)), stops(longInsertion()));
+    }
+
+    @Test
+    void showsAllTheChangesOfAStop() throws IOException {
+        DiffScreen screen = new DiffScreen(longInsertion(), "old", "new", "", "", "q quit");
+        render(screen, 100, 24);
+        screen.handle(KeyEvent.ofChar('n'));
+        screen.handle(KeyEvent.ofChar('n'));
+        assertThat(render(screen, 100, 24), containsString("\"a18\""));
+        assertThat(render(screen, 100, 24), containsString("2/3  L5  20 inserted"));
+    }
+
+    @Test
+    void goesToTheOtherEndOfAMoveAndBack() throws IOException {
+        DiffScreen screen = new DiffScreen(longInsertion(), "old", "new", "", "", "q quit");
+        render(screen, 100, 24);
+        screen.handle(KeyEvent.ofChar('n'));
+        assertThat(render(screen, 100, 24), containsString("1/3  move L2 → L36"));
+        screen.handle(KeyEvent.ofChar('m'));
+        assertThat(render(screen, 100, 24), containsString("3/3  L25  11 inserted, 1 moved"));
+        screen.handle(KeyEvent.ofChar('m'));
+        assertThat(render(screen, 100, 24), containsString("1/3  move"));
+    }
+
     @Test
     void showsOneSideWhenNarrow() throws IOException {
         DiffScreen screen = new DiffScreen(diff("[1]", "[2]"), "old", "new", "", "", "q quit");
@@ -134,8 +184,9 @@ class TestDiffScreen {
     @Test
     void diffsLinesWithoutTree() {
         AlignedDiff diff = new AlignedDiff("a\nb\nc\n", "a\nB\nB2\nc\nd\n");
-        assertEquals(List.of(Kind.UPDATE, Kind.INSERT), diff.stops.stream().map(s -> s.change().kind()).toList());
-        assertEquals("2 lines", diff.stops.get(0).change().node());
+        assertEquals(List.of(Kind.UPDATE, Kind.INSERT),
+                diff.stops.stream().map(s -> s.changes().getFirst().kind()).toList());
+        assertEquals("2 lines", diff.stops.get(0).changes().getFirst().node());
         assertEquals(Kind.UPDATE, diff.kindAt(Side.DST, 2));
         assertNull(diff.kindAt(Side.DST, 0));
         assertEquals(0, new AlignedDiff("a\n", "a\n").stops.size());

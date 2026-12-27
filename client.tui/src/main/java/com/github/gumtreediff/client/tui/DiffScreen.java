@@ -20,6 +20,7 @@
 package com.github.gumtreediff.client.tui;
 
 import com.github.gumtreediff.client.tui.AlignedDiff.Change;
+import com.github.gumtreediff.client.tui.AlignedDiff.End;
 import com.github.gumtreediff.client.tui.AlignedDiff.Kind;
 import com.github.gumtreediff.client.tui.AlignedDiff.Range;
 import com.github.gumtreediff.client.tui.AlignedDiff.Side;
@@ -58,6 +59,8 @@ final class DiffScreen {
     private final String appKeys;
     /** Index of the current stop, or -1 before the first one. */
     private int current = -1;
+    /** The change whose other end was reached last, to go back to the first one, or null. */
+    private Change followed;
     /** The side shown in a narrow terminal. */
     private Side side = Side.DST;
     private int top;
@@ -79,11 +82,11 @@ final class DiffScreen {
     /** Applies a key, and tells whether it is a known one. */
     boolean handle(KeyEvent key) {
         if (key.isChar('n'))
-            visit(Math.min(current + 1, diff.stops.size() - 1));
+            visit(Math.min(current + 1, diff.stops.size() - 1), null);
         else if (key.isChar('p'))
-            visit(Math.max(current - 1, 0));
+            visit(Math.max(current - 1, 0), null);
         else if (key.isChar('m'))
-            followMove();
+            goToOtherSide();
         else if (key.isFocusNext())
             side = side == Side.SRC ? Side.DST : Side.SRC;
         else if (key.isUp() || key.isChar('k'))
@@ -107,33 +110,43 @@ final class DiffScreen {
         return true;
     }
 
-    private void visit(int index) {
+    /** Goes to a stop, on a given change or on its first one when it is null. */
+    private void visit(int index, Change change) {
         if (index < 0 || index >= diff.stops.size())
             return;
         current = index;
+        followed = change;
         Stop stop = diff.stops.get(index);
-        side = stop.side();
-        if (stop.row() < top || stop.row() >= top + height)
-            scrollTo(stop.row() - height / 3);
-        reveal(stop);
+        // Its changes must all show, with some context above when there is room.
+        if (stop.row() < top || stop.lastRow() >= top + height)
+            scrollTo(Math.max(stop.row() - height / 3, Math.min(stop.row(), stop.lastRow() - height + 1)));
+        End end = change == null ? stop.ends().getFirst() : stop.endOf(change);
+        side = end.side();
+        reveal(end);
     }
 
     /** Scrolls sideways only as far as needed to show a change, or its beginning when it is long. */
-    private void reveal(Stop stop) {
-        Range range = stop.change().range(stop.side());
-        int start = columnOf(stop.side(), range.start(), range.start());
-        int end = columnOf(stop.side(), range.start(), range.end());
+    private void reveal(End changeEnd) {
+        Range range = changeEnd.range();
+        int start = columnOf(changeEnd.side(), range.start(), range.start());
+        int end = columnOf(changeEnd.side(), range.start(), range.end());
         left = Math.max(0, Math.min(start, end - width));
         if (left > 0)
             left = Math.min(start, left + HORIZONTAL_STEP);
     }
 
-    private void followMove() {
+    /** Goes to the other end of the first change that has one at another stop, or back. */
+    private void goToOtherSide() {
         if (current < 0)
             return;
-        Stop other = diff.counterpart(diff.stops.get(current));
-        if (other != null)
-            visit(diff.stops.indexOf(other));
+        Stop stop = diff.stops.get(current);
+        for (Change change : followed != null ? List.of(followed) : stop.changes()) {
+            int other = diff.otherStop(change, stop);
+            if (other >= 0) {
+                visit(other, change);
+                return;
+            }
+        }
     }
 
     private void scrollTo(int row) {
@@ -205,12 +218,19 @@ final class DiffScreen {
     private Style styleAt(Side offsetSide, int offset) {
         Kind kind = diff.kindAt(offsetSide, offset);
         Style style = kind == null ? Style.EMPTY : Style.EMPTY.fg(color(kind));
-        if (current >= 0) {
-            Range range = diff.stops.get(current).change().range(offsetSide);
+        return isCurrent(offsetSide, offset) ? style.reversed() : style;
+    }
+
+    /** Whether an offset is in one of the changes of the current stop, including their other ends. */
+    private boolean isCurrent(Side offsetSide, int offset) {
+        if (current < 0)
+            return false;
+        for (End end : diff.stops.get(current).ends()) {
+            Range range = end.change().range(offsetSide);
             if (range != null && range.contains(offset))
-                return style.reversed();
+                return true;
         }
-        return style;
+        return false;
     }
 
     private static Color color(Kind kind) {
@@ -230,16 +250,39 @@ final class DiffScreen {
             parts.add("No changes");
         else if (current < 0)
             parts.add(diff.stops.size() + (diff.stops.size() == 1 ? " place to visit" : " places to visit"));
-        else {
-            Change change = diff.stops.get(current).change();
-            String node = CharWidth.truncateWithEllipsis(change.node(), MAX_NODE_WIDTH, TruncatePosition.END);
-            parts.add((current + 1) + "/" + diff.stops.size() + "  " + change.kind().name().toLowerCase()
-                    + " " + lines(change) + "  " + node);
-        }
+        else
+            parts.add((current + 1) + "/" + diff.stops.size() + "  " + describe(diff.stops.get(current)));
         if (!notice.isEmpty())
             parts.add(notice);
-        parts.add((diff.stops.isEmpty() ? "" : "n/p change  m other side  ") + appKeys);
+        parts.add((diff.stops.isEmpty() ? "" : "n/p change  m other end  ") + appKeys);
         return String.join("  |  ", parts);
+    }
+
+    /** The change of a stop, or its first line and the number of changes of each kind. */
+    private String describe(Stop stop) {
+        List<Change> changes = stop.changes();
+        if (changes.size() == 1) {
+            Change change = changes.getFirst();
+            String node = CharWidth.truncateWithEllipsis(change.node(), MAX_NODE_WIDTH, TruncatePosition.END);
+            return change.kind().name().toLowerCase() + " " + lines(change) + "  " + node;
+        }
+        List<String> counts = new ArrayList<>();
+        for (Kind kind : Kind.values()) {
+            long count = changes.stream().filter(change -> change.kind() == kind).count();
+            if (count > 0)
+                counts.add(count + " " + pastTense(kind));
+        }
+        End first = stop.ends().getFirst();
+        return lineNumber(first.side(), first.range()) + "  " + String.join(", ", counts);
+    }
+
+    private static String pastTense(Kind kind) {
+        return switch (kind) {
+            case DELETE -> "deleted";
+            case INSERT -> "inserted";
+            case UPDATE -> "updated";
+            case MOVE -> "moved";
+        };
     }
 
     private String lines(Change change) {
