@@ -23,8 +23,9 @@ import com.github.gumtreediff.actions.model.*;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.tree.Tree;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * A script generator, based upon the Chawathe algorithm,
@@ -40,47 +41,34 @@ public class SimplifiedChawatheScriptGenerator implements EditScriptGenerator {
     }
 
     private static EditScript simplify(EditScript actions) {
-        Map<Tree, Action> addedTrees = new HashMap<>();
-        Map<Tree, Action> deletedTrees = new HashMap<>();
+        // Chawathe inserts the parents before their children, and deletes them after.
+        Set<Tree> addedTrees = wholeSubtrees(actions.asList().reversed(), Insert.class);
+        Set<Tree> deletedTrees = wholeSubtrees(actions.asList(), Delete.class);
 
-        for (Action a: actions)
-            if (a instanceof Insert)
-                addedTrees.put(a.getNode(), a);
-            else if (a instanceof Delete)
-                deletedTrees.put(a.getNode(), a);
-
-
-        for (Tree t : addedTrees.keySet()) {
-            if (addedTrees.keySet().contains(t.getParent())
-                    && addedTrees.keySet().containsAll(t.getParent().getDescendants()))
-                actions.remove(addedTrees.get(t));
-            else {
-                if (t.getChildren().size() > 0 && addedTrees.keySet().containsAll(t.getDescendants())) {
-                    Insert originalAction = (Insert) addedTrees.get(t);
-                    TreeInsert ti = new TreeInsert(originalAction.getNode(),
-                            originalAction.getParent(), originalAction.getPosition());
-                    int index = actions.lastIndexOf(originalAction);
-                    actions.add(index, ti);
-                    actions.remove(index +  1);
-                }
-            }
+        EditScript simplified = new EditScript();
+        for (Action a : actions) {
+            Tree t = a.getNode();
+            if (a instanceof Insert insert && addedTrees.contains(t)) {
+                if (!addedTrees.contains(t.getParent()))
+                    simplified.add(t.isLeaf() ? a : new TreeInsert(t, insert.getParent(), insert.getPosition()));
+            } else if (a instanceof Delete && deletedTrees.contains(t)) {
+                if (!deletedTrees.contains(t.getParent()))
+                    simplified.add(t.isLeaf() ? a : new TreeDelete(t));
+            } else
+                simplified.add(a);
         }
+        return simplified;
+    }
 
-        for (Tree t : deletedTrees.keySet()) {
-            if (deletedTrees.keySet().contains(t.getParent())
-                    && deletedTrees.keySet().containsAll(t.getParent().getDescendants()))
-                actions.remove(deletedTrees.get(t));
-            else {
-                if (t.getChildren().size() > 0 && deletedTrees.keySet().containsAll(t.getDescendants())) {
-                    Delete originalAction = (Delete) deletedTrees.get(t);
-                    TreeDelete ti = new TreeDelete(originalAction.getNode());
-                    int index = actions.lastIndexOf(originalAction);
-                    actions.add(index, ti);
-                    actions.remove(index +  1);
-                }
-            }
-        }
-
-        return actions;
+    /**
+     * The nodes that have an action of the given type, as well as all their descendants.
+     * The actions on the children of a node must come before the action on the node.
+     */
+    private static Set<Tree> wholeSubtrees(List<Action> actions, Class<? extends Action> type) {
+        Set<Tree> trees = new HashSet<>();
+        for (Action a : actions)
+            if (type.isInstance(a) && trees.containsAll(a.getNode().getChildren()))
+                trees.add(a.getNode());
+        return trees;
     }
 }
