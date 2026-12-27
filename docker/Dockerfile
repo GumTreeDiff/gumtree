@@ -1,17 +1,17 @@
 # srcML packages, one stage per architecture, selected below through the
 # BUILDARCH (machine running the build) and TARGETARCH (image platform) args.
 FROM scratch AS srcml-amd64
-ADD https://github.com/srcML/srcML/releases/download/v1.1.0/srcml_1.1.0-1_ubuntu24.04_amd64.deb /srcml.deb
+ADD https://github.com/srcML/srcML/releases/download/v1.2.0/srcml_1.2.0-1_ubuntu26.04_amd64.deb /srcml.deb
 
 FROM scratch AS srcml-arm64
-ADD https://github.com/srcML/srcML/releases/download/v1.1.0/srcml_1.1.0-1_ubuntu24.10_arm64.deb /srcml.deb
+ADD https://github.com/srcML/srcML/releases/download/v1.2.0/srcml_1.2.0-1_ubuntu26.04_arm64.deb /srcml.deb
 
 FROM srcml-${BUILDARCH} AS srcml-build
 FROM srcml-${TARGETARCH} AS srcml-target
 
 # GumTree is platform independent: compile and test it once, natively on the
 # build machine, instead of once per target platform under emulation.
-FROM --platform=$BUILDPLATFORM ubuntu:noble AS build-stage
+FROM --platform=$BUILDPLATFORM ubuntu:resolute AS build-stage
 
 ARG DEBIAN_FRONTEND=noninteractive
 ENV TZ=GMT
@@ -26,7 +26,7 @@ RUN apt-get update && \
 COPY . /opt/gumtree
 RUN /opt/gumtree/gradlew -PtestExternal -p /opt/gumtree build
 
-FROM ubuntu:noble AS final-stage
+FROM ubuntu:resolute AS final-stage
 
 ARG DEBIAN_FRONTEND=noninteractive
 ENV TZ=GMT
