@@ -33,8 +33,6 @@ import java.util.*;
  * An edit script generator based upon Chawathe algorithm.
  */
 public class ChawatheScriptGenerator implements EditScriptGenerator {
-    private Tree origSrc;
-
     private Tree cpySrc;
 
     private Tree origDst;
@@ -45,13 +43,10 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
      */
     private Tree dstFakeRoot;
 
-    private MappingStore origMappings;
-
     private MappingStore cpyMappings;
 
+    /** The destination nodes whose source counterpart is at its final position. */
     private Set<Tree> dstInOrder;
-
-    private Set<Tree> srcInOrder;
 
     private EditScript actions;
 
@@ -66,34 +61,31 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
         return actions;
     }
 
-    public void initWith(MappingStore ms) {
-        this.origSrc = ms.src;
-        this.cpySrc = this.origSrc.deepCopy();
+    private void initWith(MappingStore ms) {
+        this.cpySrc = ms.src.deepCopy();
         this.origDst = ms.dst;
-        this.origMappings = ms;
 
         origToCopy = new HashMap<>();
         copyToOrig = new HashMap<>();
         Iterator<Tree> cpyTreeIterator = TreeUtils.preOrderIterator(cpySrc);
-        for (Tree origTree: TreeUtils.preOrder(origSrc)) {
+        for (Tree origTree: TreeUtils.preOrder(ms.src)) {
             Tree cpyTree = cpyTreeIterator.next();
             origToCopy.put(origTree, cpyTree);
             copyToOrig.put(cpyTree, origTree);
         }
 
         cpyMappings = new MappingStore(ms.src, ms.dst);
-        for (Mapping m: origMappings)
+        for (Mapping m: ms)
             cpyMappings.addMapping(origToCopy.get(m.first), m.second);
     }
 
-    public EditScript generate() {
+    private void generate() {
         Tree srcFakeRoot = new FakeTree(cpySrc);
         dstFakeRoot = new FakeTree(origDst);
         cpySrc.setParent(srcFakeRoot);
 
         actions = new EditScript();
         dstInOrder = new HashSet<>();
-        srcInOrder = new HashSet<>();
 
         cpyMappings.addMapping(srcFakeRoot, dstFakeRoot);
 
@@ -131,7 +123,6 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
                 }
             }
 
-            srcInOrder.add(w);
             dstInOrder.add(x);
             alignChildren(w, x);
         }
@@ -140,48 +131,36 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
         for (Tree w : srcFakeRoot.postOrder())
             if (!cpyMappings.isSrcMapped(w))
                 actions.add(new Delete(copyToOrig.get(w)));
-
-        return actions;
     }
 
+    /** Reorders the children of w that are mapped to children of x, moving as few of them as possible. */
     private void alignChildren(Tree w, Tree x) {
-        srcInOrder.removeAll(w.getChildren());
-        dstInOrder.removeAll(x.getChildren());
+        for (Tree c : x.getChildren())
+            dstInOrder.remove(c);
 
         List<Tree> s1 = new ArrayList<>();
         for (Tree c: w.getChildren())
-            if (cpyMappings.isSrcMapped(c))
-                if (x.getChildren().contains(cpyMappings.getDstForSrc(c)))
-                    s1.add(c);
+            if (cpyMappings.isSrcMapped(c) && dstParent(cpyMappings.getDstForSrc(c)) == x)
+                s1.add(c);
 
         List<Tree> s2 = new ArrayList<>();
         for (Tree c: x.getChildren())
-            if (cpyMappings.isDstMapped(c))
-                if (w.getChildren().contains(cpyMappings.getSrcForDst(c)))
-                    s2.add(c);
+            if (cpyMappings.isDstMapped(c) && cpyMappings.getSrcForDst(c).getParent() == w)
+                s2.add(c);
 
-        List<Mapping> lcs = lcs(s1, s2);
+        for (int[] match : SequenceAlgorithms.longestCommonSubsequence(s1, s2,
+                (a, b) -> cpyMappings.getSrcForDst(b) == a))
+            dstInOrder.add(s2.get(match[1]));
 
-        for (Mapping m : lcs) {
-            srcInOrder.add(m.first);
-            dstInOrder.add(m.second);
-        }
-
-        for (Tree b: s2 ) { // iterate through s2 first, to ensure left-to-right insertions
-            for (Tree a : s1) {
-                if (cpyMappings.has(a, b)) {
-                    if (!lcs.contains(new Mapping(a, b))) {
-                        a.getParent().getChildren().remove(a); // remove this node directly.
-                        int k = findPos(b); // find insert position AFTER removing node from old place.
-                        Action mv = new Move(copyToOrig.get(a), copyToOrig.get(w), k);
-                        actions.add(mv);
-                        w.getChildren().add(k, a);
-                        a.setParent(w);
-                        srcInOrder.add(a);
-                        dstInOrder.add(b);
-                    }
-                }
-            }
+        for (Tree b : s2) { // from left to right, as findPos relies on the siblings already in order
+            if (dstInOrder.contains(b))
+                continue;
+            Tree a = cpyMappings.getSrcForDst(b);
+            w.getChildren().remove(a); // before findPos, as it shifts the positions of its siblings
+            int k = findPos(b);
+            actions.add(new Move(copyToOrig.get(a), copyToOrig.get(w), k));
+            w.insertChild(a, k);
+            dstInOrder.add(b);
         }
     }
 
@@ -190,42 +169,13 @@ public class ChawatheScriptGenerator implements EditScriptGenerator {
         return x == origDst ? dstFakeRoot : x.getParent();
     }
 
+    /** The position to give to the counterpart of x: just after the one of its closest left sibling in order. */
     private int findPos(Tree x) {
-        Tree y = dstParent(x);
-        List<Tree> siblings = y.getChildren();
+        List<Tree> siblings = dstParent(x).getChildren();
+        for (int i = siblings.indexOf(x) - 1; i >= 0; i--)
+            if (dstInOrder.contains(siblings.get(i)))
+                return cpyMappings.getSrcForDst(siblings.get(i)).positionInParent() + 1;
 
-        for (Tree c : siblings) {
-            if (dstInOrder.contains(c)) {
-                if (c.equals(x)) return 0;
-                else break;
-            }
-        }
-
-        int xpos = siblings.indexOf(x);
-        Tree v = null;
-        for (int i = 0; i < xpos; i++) {
-            Tree c = siblings.get(i);
-            if (dstInOrder.contains(c)) v = c;
-        }
-
-        //if (v == null) throw new RuntimeException("No rightmost sibling in order");
-        if (v == null) return 0;
-
-        Tree u = cpyMappings.getSrcForDst(v);
-        // siblings = u.getParent().getChildren();
-        // int upos = siblings.indexOf(u);
-        int upos = u.positionInParent();
-        // int r = 0;
-        // for (int i = 0; i <= upos; i++)
-        // if (srcInOrder.contains(siblings.get(i))) r++;
-        return upos + 1;
-    }
-
-    private List<Mapping> lcs(List<Tree> x, List<Tree> y) {
-        List<Mapping> lcs = new ArrayList<>();
-        for (int[] match : SequenceAlgorithms.longestCommonSubsequence(x, y,
-                (a, b) -> cpyMappings.getSrcForDst(b) == a))
-            lcs.add(new Mapping(x.get(match[0]), y.get(match[1])));
-        return lcs;
+        return 0;
     }
 }
