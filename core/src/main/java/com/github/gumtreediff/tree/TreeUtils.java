@@ -218,33 +218,4 @@ public final class TreeUtils {
             }
         };
     }
-
-    public static Iterator<Tree> leafIterator(final Iterator<Tree> it) {
-        return new Iterator<Tree>() {
-            Tree current = it.hasNext() ? it.next() : null;
-            @Override
-            public boolean hasNext() {
-                return current != null;
-            }
-
-            @Override
-            public Tree next() {
-                Tree val = current;
-                while (it.hasNext()) {
-                    current = it.next();
-                    if (current.isLeaf())
-                        break;
-                }
-                if (!it.hasNext()) {
-                    current = null;
-                }
-                return val;
-            }
-
-            @Override
-            public void remove() {
-                throw new UnsupportedOperationException();
-            }
-        };
-    }
 }

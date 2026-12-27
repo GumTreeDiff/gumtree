@@ -22,6 +22,7 @@
 * **Breaking:** Remove `MappingStore.hasUnmappedSrcChildren` and `hasUnmappedDstChildren`, which GumTree no longer used
 * **Breaking:** Remove `MatrixDebugger`, which GumTree did not use
 * **Breaking:** Remove `MultiMappingStore`, which GumTree no longer used
+* **Breaking:** Remove `TreeUtils.leafIterator`, which GumTree no longer used and which missed leaves
 * Fix the edit script, which missed the update or the move of the root, and some deletions when the roots are not mapped
 * **Breaking:** `ChawatheScriptGenerator.initWith` and `generate` are now private: use `computeActions`
 * Generate edit scripts much faster when a node has thousands of children

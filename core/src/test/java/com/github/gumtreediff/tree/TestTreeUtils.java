@@ -228,17 +228,4 @@ public class TestTreeUtils {
         Iterator<Tree> it = TreeUtils.breadthFirstIterator(big);
         compareListIterator(lst, it);
     }
-    
-    @Test
-    public void testLeafIterator() {
-        Tree src = SampleTrees.getDummySrc();
-        Iterator<Tree> srcLeaves = TreeUtils.leafIterator(TreeUtils.postOrderIterator(src));
-        Tree leaf = null;
-        leaf = srcLeaves.next();
-        leaf = srcLeaves.next();
-        leaf = srcLeaves.next();
-        leaf = srcLeaves.next();
-        leaf = srcLeaves.next();
-        assertNull(leaf);
-    }
 }
