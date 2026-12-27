@@ -19,6 +19,7 @@
 	background-color: var(--gt-updated);
 }
 
+/* A frame, to keep the color of the change. It is inside, not to be cut by the editor. */
 .gumtree-selected {
-	background-color: var(--gt-selected);
+	box-shadow: inset 0 0 0 2px var(--gt-selected-mark);
 }

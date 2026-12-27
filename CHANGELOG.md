@@ -9,6 +9,7 @@
 * `htmldiff` aligns the lines of both files, numbers them, folds the unchanged ones and has buttons and shortcuts to visit the changes, still in a single page
 * `htmldiff` compares folders, with the list of the changed files and all their diffs in one page (`--no-far-lines` makes it smaller)
 * `htmldiff` compares the lines of the files that have no tree generator or that cannot be parsed, instead of failing
+* The nodes selected in the code diff of `webdiff` keep the color of their change
 * **Breaking:** `HtmlDiffView.build` takes the changed files as `FileEntry` objects, and a function computing their diffs
 * **Breaking:** Remove `HtmlDiffBuilder`, which `htmldiff` no longer uses
 * Webdiff has buttons and shortcuts (`N` and `P`) to go to the next and previous changed file without returning to the file list
