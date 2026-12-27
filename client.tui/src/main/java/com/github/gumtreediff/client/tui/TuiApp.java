@@ -19,15 +19,12 @@
 
 package com.github.gumtreediff.client.tui;
 
-import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.client.diff.AlignedDiff;
+import com.github.gumtreediff.client.diff.FileDiff;
+import com.github.gumtreediff.client.diff.FileEntry;
 import dev.tamboui.terminal.Frame;
 import dev.tamboui.tui.event.KeyEvent;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,14 +34,8 @@ import java.util.Map;
  * files are compared, there is only their diff.
  */
 final class TuiApp {
-    /** Computes the tree diff of two files. */
-    @FunctionalInterface
-    interface Differ {
-        Diff compute(String src, String dst) throws IOException;
-    }
-
     private final List<FileEntry> entries;
-    private final Differ differ;
+    private final FileDiff.Differ differ;
     /** Null when two files are compared. */
     private final FileListScreen list;
     /** The screens of the files already opened, which keep their position. */
@@ -53,7 +44,7 @@ final class TuiApp {
     private DiffScreen open;
 
     /** Creates the application, on the list of files when it has a title, else on the only file. */
-    TuiApp(List<FileEntry> entries, String listTitle, Differ differ) throws IOException {
+    TuiApp(List<FileEntry> entries, String listTitle, FileDiff.Differ differ) throws IOException {
         this.entries = entries;
         this.differ = differ;
         list = listTitle == null ? null : new FileListScreen(entries, listTitle);
@@ -119,26 +110,8 @@ final class TuiApp {
     }
 
     private DiffScreen load(FileEntry entry, String position) throws IOException {
-        String src = read(entry.src());
-        String dst = read(entry.dst());
-        AlignedDiff diff = null;
-        String notice = "";
-        if (entry.status() == FileEntry.Status.MODIFIED || entry.status() == FileEntry.Status.RENAMED) {
-            try {
-                diff = new AlignedDiff(src, dst, differ.compute(entry.src().getPath(), entry.dst().getPath()));
-            } catch (UnsupportedOperationException e) {
-                notice = "line diff: no tree generator";
-            } catch (IOException | RuntimeException e) {
-                notice = "line diff: cannot parse the files";
-            }
-        }
-        if (diff == null)
-            diff = new AlignedDiff(src, dst);
+        FileDiff file = FileDiff.of(entry, differ);
         String keys = list == null ? "q quit" : "N/P file  q list";
-        return new DiffScreen(diff, entry.srcName(), entry.dstName(), position, notice, keys);
-    }
-
-    private static String read(File file) throws IOException {
-        return file == null ? "" : new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+        return new DiffScreen(file.diff(), entry.srcName(), entry.dstName(), position, file.notice(), keys);
     }
 }

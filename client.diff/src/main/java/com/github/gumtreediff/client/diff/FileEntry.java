@@ -17,7 +17,7 @@
  * Copyright 2026 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.client.tui;
+package com.github.gumtreediff.client.diff;
 
 import com.github.gumtreediff.io.DirectoryComparator;
 import com.github.gumtreediff.utils.Pair;
@@ -31,11 +31,12 @@ import java.util.List;
  * A changed file of the compared folders. A file that exists on one side only is null on the
  * other one.
  */
-record FileEntry(Status status, File src, File dst, String srcName, String dstName, String note, boolean binary) {
-    enum Status { MODIFIED, RENAMED, MOVED, DELETED, ADDED }
+public record FileEntry(Status status, File src, File dst, String srcName, String dstName, String note,
+                        boolean binary) {
+    public enum Status { MODIFIED, RENAMED, MOVED, DELETED, ADDED }
 
     /** The changed files, in the order of webdiff. */
-    static List<FileEntry> of(DirectoryComparator comparator) {
+    public static List<FileEntry> of(DirectoryComparator comparator) {
         List<FileEntry> entries = new ArrayList<>();
         for (Pair<File, File> pair : comparator.getModifiedFiles()) {
             String similarity = comparator.getSimilarity(pair).isPresent()
@@ -65,7 +66,7 @@ record FileEntry(Status status, File src, File dst, String srcName, String dstNa
         return comparator.isDirMode() ? root.relativize(file.toPath()).toString() : file.getPath();
     }
 
-    String describe() {
+    public String describe() {
         String name = srcName.isEmpty() || srcName.equals(dstName) || dstName.isEmpty()
                 ? (dstName.isEmpty() ? srcName : dstName) : srcName + " → " + dstName;
         return name + (note.isEmpty() ? "" : "  " + note) + (binary ? "  (binary)" : "");

@@ -19,6 +19,7 @@
 
 package com.github.gumtreediff.client.tui;
 
+import com.github.gumtreediff.client.diff.FileEntry;
 import dev.tamboui.layout.Rect;
 import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;

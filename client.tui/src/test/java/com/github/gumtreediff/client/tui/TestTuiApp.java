@@ -20,6 +20,7 @@
 package com.github.gumtreediff.client.tui;
 
 import com.github.gumtreediff.actions.Diff;
+import com.github.gumtreediff.client.diff.FileEntry;
 import com.github.gumtreediff.io.DirectoryComparator;
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;

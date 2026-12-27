@@ -21,6 +21,7 @@ package com.github.gumtreediff.client.tui;
 
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.client.diff.AbstractDiffClient;
+import com.github.gumtreediff.client.diff.FileEntry;
 import com.github.gumtreediff.client.diff.RenameOptions;
 import com.github.gumtreediff.io.DirectoryComparator;
 import dev.tamboui.tui.TuiConfig;
