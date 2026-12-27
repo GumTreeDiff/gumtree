@@ -17,7 +17,7 @@
  * Copyright 2026 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.client.tui;
+package com.github.gumtreediff.client.diff;
 
 import com.github.gumtreediff.actions.Diff;
 import com.github.gumtreediff.actions.NodeChange;
@@ -33,42 +33,42 @@ import java.util.List;
  * A diff laid out side by side, independently of how it is displayed: the lines of both files
  * aligned in rows, the kind of change of each character, and the places to visit.
  */
-final class AlignedDiff {
+public final class AlignedDiff {
     /** A stop only holds the changes starting within this number of rows, so that they show together. */
-    static final int MAX_STOP_ROWS = 20;
+    public static final int MAX_STOP_ROWS = 20;
 
-    enum Side { SRC, DST }
+    public enum Side { SRC, DST }
 
-    enum Kind { DELETE, INSERT, UPDATE, MOVE }
+    public enum Kind { DELETE, INSERT, UPDATE, MOVE }
 
     /** Offsets of a node in its file. */
-    record Range(int start, int end) {
-        static Range of(Tree tree) {
+    public record Range(int start, int end) {
+        public static Range of(Tree tree) {
             return new Range(tree.getPos(), tree.getEndPos());
         }
 
-        boolean contains(int offset) {
+        public boolean contains(int offset) {
             return start <= offset && offset < end;
         }
     }
 
     /** A changed node, whose range is null on the side where it does not exist. */
-    record Change(Kind kind, String node, Range src, Range dst) {
-        Range range(Side side) {
+    public record Change(Kind kind, String node, Range src, Range dst) {
+        public Range range(Side side) {
             return side == Side.SRC ? src : dst;
         }
     }
 
     /** Lines shown next to each other, -1 standing for a filler. */
-    record Row(int src, int dst) {
-        int line(Side side) {
+    public record Row(int src, int dst) {
+        public int line(Side side) {
             return side == Side.SRC ? src : dst;
         }
     }
 
     /** One side of a change, with its first and last rows. */
-    record End(Change change, Side side, int row, int lastRow) {
-        Range range() {
+    public record End(Change change, Side side, int row, int lastRow) {
+        public Range range() {
             return change.range(side);
         }
     }
@@ -79,30 +79,30 @@ final class AlignedDiff {
      *
      * @param ends the ends of the changes that start there, from top to bottom
      */
-    record Stop(List<End> ends) {
-        int row() {
+    public record Stop(List<End> ends) {
+        public int row() {
             return ends.getFirst().row();
         }
 
         /** The row where the last change starts. */
-        int lastRow() {
+        public int lastRow() {
             return ends.getLast().row();
         }
 
-        List<Change> changes() {
+        public List<Change> changes() {
             return ends.stream().map(End::change).distinct().toList();
         }
 
         /** The end of a change that is there, or null. */
-        End endOf(Change change) {
+        public End endOf(Change change) {
             return ends.stream().filter(end -> end.change() == change).findFirst().orElse(null);
         }
     }
 
-    final SourceText src;
-    final SourceText dst;
-    final List<Row> rows = new ArrayList<>();
-    final List<Stop> stops = new ArrayList<>();
+    public final SourceText src;
+    public final SourceText dst;
+    public final List<Row> rows = new ArrayList<>();
+    public final List<Stop> stops = new ArrayList<>();
     private final List<Change> changes = new ArrayList<>();
     private final Kind[] srcKinds;
     private final Kind[] dstKinds;
@@ -110,14 +110,14 @@ final class AlignedDiff {
     private final int[] dstRows;
 
     /** Lays out a tree diff. */
-    AlignedDiff(String srcText, String dstText, Diff diff) {
+    public AlignedDiff(String srcText, String dstText, Diff diff) {
         this(new SourceText(srcText), new SourceText(dstText), srcText.length(), dstText.length());
         collectChanges(diff);
         collectStops();
     }
 
     /** Lays out a diff of the lines, for the files that have no tree. */
-    AlignedDiff(String srcText, String dstText) {
+    public AlignedDiff(String srcText, String dstText) {
         this(new SourceText(srcText), new SourceText(dstText), srcText.length(), dstText.length());
         collectLineChanges();
         collectStops();
@@ -133,17 +133,17 @@ final class AlignedDiff {
         alignLines();
     }
 
-    SourceText text(Side side) {
+    public SourceText text(Side side) {
         return side == Side.SRC ? src : dst;
     }
 
     /** Kind of the innermost change covering an offset, or null. */
-    Kind kindAt(Side side, int offset) {
+    public Kind kindAt(Side side, int offset) {
         return side == Side.SRC ? srcKinds[offset] : dstKinds[offset];
     }
 
     /** Index of another stop where a change has an end, or -1. */
-    int otherStop(Change change, Stop stop) {
+    public int otherStop(Change change, Stop stop) {
         for (int i = 0; i < stops.size(); i++)
             if (stops.get(i) != stop && stops.get(i).endOf(change) != null)
                 return i;

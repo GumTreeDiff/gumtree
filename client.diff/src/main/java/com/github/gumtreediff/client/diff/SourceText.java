@@ -17,7 +17,7 @@
  * Copyright 2026 Jean-Rémy Falleri <jr.falleri@gmail.com>
  */
 
-package com.github.gumtreediff.client.tui;
+package com.github.gumtreediff.client.diff;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,13 +26,13 @@ import java.util.List;
 /**
  * The text of a file, split into lines that keep their offsets in the file.
  */
-final class SourceText {
+public final class SourceText {
     /** A line, without its terminator, starting at the given offset. */
-    record Line(int start, String text) {}
+    public record Line(int start, String text) {}
 
     private final List<Line> lines = new ArrayList<>();
 
-    SourceText(String text) {
+    public SourceText(String text) {
         int start = 0;
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -48,12 +48,12 @@ final class SourceText {
             lines.add(new Line(start, text.substring(start)));
     }
 
-    List<Line> lines() {
+    public List<Line> lines() {
         return Collections.unmodifiableList(lines);
     }
 
     /** Text of the first line of a range that is not blank, or an empty string. */
-    String excerpt(int start, int end) {
+    public String excerpt(int start, int end) {
         for (int i = lineAt(start); i < lines.size() && lines.get(i).start() < end; i++) {
             Line line = lines.get(i);
             int from = Math.max(0, Math.min(start - line.start(), line.text().length()));
@@ -65,7 +65,7 @@ final class SourceText {
     }
 
     /** Index of the line containing an offset, or 0 when there is no line. */
-    int lineAt(int offset) {
+    public int lineAt(int offset) {
         int low = 0;
         int high = lines.size() - 1;
         while (low < high) {

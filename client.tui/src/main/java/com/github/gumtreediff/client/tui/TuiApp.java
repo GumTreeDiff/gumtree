@@ -20,6 +20,7 @@
 package com.github.gumtreediff.client.tui;
 
 import com.github.gumtreediff.actions.Diff;
+import com.github.gumtreediff.client.diff.AlignedDiff;
 import dev.tamboui.terminal.Frame;
 import dev.tamboui.tui.event.KeyEvent;
 

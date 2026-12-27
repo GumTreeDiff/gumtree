@@ -20,9 +20,11 @@
 package com.github.gumtreediff.client.tui;
 
 import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.client.tui.AlignedDiff.Kind;
-import com.github.gumtreediff.client.tui.AlignedDiff.Row;
-import com.github.gumtreediff.client.tui.AlignedDiff.Side;
+import com.github.gumtreediff.client.diff.AlignedDiff;
+import com.github.gumtreediff.client.diff.AlignedDiff.Kind;
+import com.github.gumtreediff.client.diff.AlignedDiff.Row;
+import com.github.gumtreediff.client.diff.AlignedDiff.Side;
+import com.github.gumtreediff.client.diff.SourceText;
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
 import dev.tamboui.terminal.Frame;
