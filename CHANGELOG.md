@@ -30,6 +30,7 @@
 * Fix `Action`, which had no `hashCode`: equal actions were duplicated in a `HashSet`
 * **Breaking:** Actions are immutable: `Action.setNode`, which GumTree did not use, is removed
 * Add `Diff.srcChanges` and `dstChanges`, which list the changed nodes of a tree with their counterparts
+* **Breaking:** Remove `TreeClassifier`, its implementations and the `Diff` methods creating them: use `Diff.srcChanges` and `dstChanges`
 * Fix the views and `tuidiff`, which ignored a leaf inserted or deleted along with its parent when a sibling was kept
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
 * Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-mutual`, `gumtree-pq` and `gumtree-hybrid` although they use it

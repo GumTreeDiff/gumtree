@@ -211,21 +211,4 @@ public class Diff {
                     .sorted(Comparator.comparing(NodeChange::kind)).forEach(ordered::add);
         return ordered;
     }
-
-    /**
-     * Compute and return a all node classifier that indicates which node have
-     * been added/deleted/updated/moved.
-     */
-    public TreeClassifier createAllNodeClassifier() {
-        return new AllNodesClassifier(this);
-    }
-
-    /**
-     * Compute and return a root node classifier that indicates which node have
-     * been added/deleted/updated/moved. Only the root note is marked when a whole
-     * subtree has been subject to a same operation.
-     */
-    public TreeClassifier createRootNodesClassifier() {
-        return new OnlyRootsClassifier(this);
-    }
 }
