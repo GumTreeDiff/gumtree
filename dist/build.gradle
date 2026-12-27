@@ -17,7 +17,6 @@ dependencies {
     implementation project(':gen.javaparser')
     implementation project(':gen.jdt')
     implementation project(':gen.json')
-    implementation project(':gen.js')
     implementation project(':gen.srcml')
     implementation project(':gen.kotlin')
     implementation project(':gen.treesitter-ng')
@@ -167,7 +166,6 @@ def verifyShadowJar = tasks.register('verifyShadowJar') {
          'com.github.gumtreediff.gen.jdt.JdtTreeGenerator',
          'com.github.gumtreediff.gen.json.JsonTreeGenerator',
          'com.github.gumtreediff.gen.xml.XmlTreeGenerator',
-         'com.github.gumtreediff.gen.js.RhinoTreeGenerator',
          'com.github.gumtreediff.gen.srcml.SrcmlJavaTreeGenerator',
          'com.github.gumtreediff.gen.kotlin.KotlinPsiTreeGenerator',
          'com.github.gumtreediff.gen.kotlin.KotlinScriptPsiTreeGenerator',

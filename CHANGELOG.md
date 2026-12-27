@@ -10,6 +10,7 @@
 * `htmldiff` compares folders, with the list of the changed files and all their diffs in one page (`--no-far-lines` makes it smaller)
 * `htmldiff` compares the lines of the files that have no tree generator or that cannot be parsed, instead of failing
 * The Docker image is published for each release, with a tag for its version, and `latest` is the last release instead of the last nightly build
+* **Breaking:** Remove the `gen.js` module and its `js-rhino` generator, which failed on much of the modern JavaScript: `js-treesitter-ng`, already the default, replaces it
 * The Docker image is based on Ubuntu 26.04 and has srcML 1.2.0
 * A GitHub action, `.github/actions/htmldiff`, shows the changes of a pull request in an `htmldiff` page
 * The nodes selected in the code diff of `webdiff` keep the color of their change
