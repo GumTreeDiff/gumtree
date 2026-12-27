@@ -231,6 +231,27 @@ public class TestTree {
     }
 
     @Test
+    public void testFakeTreePositions() {
+        // The first child ends last, and the children are not in the order of the source.
+        Tree fake = new FakeTree(nodeAt(5, 30), nodeAt(2, 2), nodeAt(20, 5));
+        assertEquals(2, fake.getPos());
+        assertEquals(35, fake.getEndPos());
+        assertEquals(33, fake.getLength());
+
+        Tree empty = new FakeTree();
+        assertEquals(Tree.NO_POS, empty.getPos());
+        assertEquals(Tree.NO_POS, empty.getEndPos());
+        assertEquals(0, empty.getLength());
+    }
+
+    private static Tree nodeAt(int pos, int length) {
+        Tree tree = node("a");
+        tree.setPos(pos);
+        tree.setLength(length);
+        return tree;
+    }
+
+    @Test
     public void testTypesAndLabels() {
         Type origType = TypeSet.type("anewtype");
         Type otherType = TypeSet.type("othernewtype");

@@ -50,14 +50,20 @@ public class FakeTree extends AbstractTree {
         return getEndPos() - getPos();
     }
 
+    /**
+     * @return the smallest position of the children, or {@link #NO_POS} if there are none.
+     */
     @Override
     public int getPos() {
-        return Collections.min(children, (t1, t2) -> t2.getPos() - t1.getPos()).getPos();
+        return children.stream().mapToInt(Tree::getPos).min().orElse(NO_POS);
     }
 
+    /**
+     * @return the largest end position of the children, or {@link #NO_POS} if there are none.
+     */
     @Override
     public int getEndPos() {
-        return Collections.max(children, (t1, t2) -> t2.getPos() - t1.getPos()).getEndPos();
+        return children.stream().mapToInt(Tree::getEndPos).max().orElse(NO_POS);
     }
 
     @Override
