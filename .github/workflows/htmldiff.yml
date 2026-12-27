@@ -1,0 +1,28 @@
+name: GumTree diff of a pull request
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "htmldiff-${{ github.head_ref }}"
+  cancel-in-progress: true
+
+jobs:
+  htmldiff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout GumTree
+        uses: actions/checkout@v7
+        with:
+          # The action compares the pull request with the commit it started from.
+          fetch-depth: 0
+          show-progress: ''
+      - name: Compare with GumTree
+        uses: ./.github/actions/htmldiff
+        with:
+          retention-days: 14

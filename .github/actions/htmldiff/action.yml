@@ -1,0 +1,115 @@
+name: GumTree HTML diff
+description: Compare two commits with GumTree, in a page that opens in the browser from the workflow run.
+
+inputs:
+  before:
+    description: The commit before the changes. By default, where the pull request started from its base branch.
+    default: ''
+  after:
+    description: The commit after the changes. By default, the last one of the pull request.
+    default: ''
+  options:
+    description: Options of gumtree htmldiff, separated by spaces, for instance --no-far-lines for a smaller page.
+    default: ''
+  file-name:
+    description: The name of the page, which must be unique in a workflow run.
+    default: gumtree-diff.html
+  retention-days:
+    description: How many days GitHub keeps the page. By default, as set in the repository.
+    default: '0'
+  version:
+    description: The GumTree release to use, by its tag. It must be nightly, or v5.0.0 or later.
+    default: nightly
+
+outputs:
+  url:
+    description: The address of the page, empty when there is no change. Readers must be logged in to GitHub.
+    value: ${{ steps.upload.outputs.artifact-url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find the commits
+      id: commits
+      shell: bash
+      env:
+        BEFORE: ${{ inputs.before }}
+        AFTER: ${{ inputs.after || github.event.pull_request.head.sha }}
+        BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        if [[ -z "$AFTER" || -z "$BEFORE$BASE" ]]; then
+          echo "::error::Outside of a pull request, the inputs before and after are required."
+          exit 1
+        fi
+        for commit in "${BEFORE:-$BASE}" "$AFTER"; do
+          if ! git rev-parse --quiet --verify --end-of-options "$commit^{commit}" > /dev/null; then
+            echo "::error::Commit $commit not found: actions/checkout needs fetch-depth: 0."
+            exit 1
+          fi
+        done
+        after=$(git rev-parse --verify --end-of-options "$AFTER^{commit}")
+        if [[ -n "$BEFORE" ]]; then
+          before=$(git rev-parse --verify --end-of-options "$BEFORE^{commit}")
+        else
+          before=$(git merge-base "$BASE" "$after")
+        fi
+        changed=true
+        if git diff --quiet "$before" "$after"; then
+          changed=false
+          echo "GumTree: no change between the two commits." >> "$GITHUB_STEP_SUMMARY"
+        fi
+        {
+          echo "before=$before"
+          echo "after=$after"
+          echo "changed=$changed"
+        } >> "$GITHUB_OUTPUT"
+    - name: Setup Java
+      if: ${{ steps.commits.outputs.changed == 'true' }}
+      uses: actions/setup-java@v6.3.0
+      with:
+        distribution: temurin
+        java-version: 25
+    - name: Download GumTree
+      if: ${{ steps.commits.outputs.changed == 'true' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        rm -rf "$RUNNER_TEMP/gumtree"
+        gh release download "$VERSION" --repo GumTreeDiff/gumtree --pattern 'gumtree-*.zip' \
+          --dir "$RUNNER_TEMP/gumtree"
+        unzip -q "$RUNNER_TEMP"/gumtree/gumtree-*.zip -d "$RUNNER_TEMP/gumtree"
+    - name: Generate the page
+      if: ${{ steps.commits.outputs.changed == 'true' }}
+      id: page
+      shell: bash
+      env:
+        BEFORE: ${{ steps.commits.outputs.before }}
+        AFTER: ${{ steps.commits.outputs.after }}
+        OPTIONS: ${{ inputs.options }}
+        FILE_NAME: ${{ inputs.file-name }}
+      run: |
+        GUMTREE=$(echo "$RUNNER_TEMP"/gumtree/gumtree-*/bin/gumtree)
+        PAGE="$RUNNER_TEMP/$FILE_NAME"
+        export GUMTREE PAGE
+        # The options are split on spaces, but are never read as shell code.
+        git -c difftool.gumtree.cmd='"$GUMTREE" htmldiff $OPTIONS -o "$PAGE" "$LOCAL" "$REMOTE"' \
+          difftool --dir-diff --no-prompt --trust-exit-code --tool=gumtree "$BEFORE" "$AFTER"
+        echo "path=$PAGE" >> "$GITHUB_OUTPUT"
+    - name: Upload the page
+      if: ${{ steps.commits.outputs.changed == 'true' }}
+      id: upload
+      uses: actions/upload-artifact@v7
+      with:
+        path: ${{ steps.page.outputs.path }}
+        # Uploaded as it is, the page opens in the browser.
+        archive: false
+        if-no-files-found: error
+        retention-days: ${{ inputs.retention-days }}
+    - name: Link the page in the summary
+      if: ${{ steps.commits.outputs.changed == 'true' }}
+      shell: bash
+      env:
+        PAGE_URL: ${{ steps.upload.outputs.artifact-url }}
+      run: echo "[Open the GumTree diff]($PAGE_URL)" >> "$GITHUB_STEP_SUMMARY"
