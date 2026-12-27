@@ -60,17 +60,20 @@ public interface Tree {
 
     /**
      * Add the given tree as a child, at the last position and update its parent.
+     * The tree is not removed from the children of its previous parent, if any.
+     * @see #setParentAndUpdateChildren(Tree)
      */
     void addChild(Tree t);
 
     /**
      * Insert the given tree as the position-th child, and update its parent.
+     * The tree is not removed from the children of its previous parent, if any.
      */
     void insertChild(Tree t, int position);
 
     /**
-     * Sets the list of children of this node.
-     *
+     * Sets the list of children of this node, and updates their parent. The list is not copied,
+     * and the replaced children keep this node as their parent.
      */
     void setChildren(List<Tree> children);
 
@@ -157,13 +160,14 @@ public interface Tree {
     /**
      * Set the parent of this node. Be careful that the parent node won't have this node in its
      * children list.
+     * @see #setParentAndUpdateChildren(Tree)
      */
     void setParent(Tree parent);
 
     /**
      * Set the parent of this node. The parent will have this node in its
-     * children list, at the last position.
-     * @see #setParentAndUpdateChildren(Tree)
+     * children list, at the last position. The node is removed from the children of its
+     * previous parent, if any.
      */
     void setParentAndUpdateChildren(Tree parent);
 
@@ -185,12 +189,8 @@ public interface Tree {
      */
     default List<Tree> getParents() {
         List<Tree> parents = new ArrayList<>();
-        if (getParent() == null)
-            return parents;
-        else {
-            parents.add(getParent());
-            parents.addAll(getParent().getParents());
-        }
+        for (Tree parent = getParent(); parent != null; parent = parent.getParent())
+            parents.add(parent);
         return parents;
     }
 

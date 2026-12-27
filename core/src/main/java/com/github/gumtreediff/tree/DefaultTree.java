@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Map.Entry;
 
-public class DefaultTree extends AbstractTree implements Tree {
+public class DefaultTree extends AbstractTree {
     private Type type;
 
     private String label;
