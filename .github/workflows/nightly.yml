@@ -3,8 +3,8 @@ name: Nightly GumTree
 on:
   schedule:
     - cron: '59 23 * * SUN'
-  # A manual run builds and pushes the Docker image; from main, it can also do the
-  # rest of the weekly run, as chosen in the run form (or with gh workflow run -f).
+  # A manual run from main does the parts of the weekly run chosen in the run form
+  # (or with gh workflow run -f). From another branch, it only builds GumTree.
   workflow_dispatch:
     inputs:
       release:
@@ -13,6 +13,10 @@ on:
         default: true
       snapshot:
         description: 'Publish the Maven snapshot'
+        type: boolean
+        default: true
+      docker:
+        description: 'Push the Docker image'
         type: boolean
         default: true
       benchmarks:
@@ -131,7 +135,7 @@ jobs:
 
   docker:
     needs: build
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.docker) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
