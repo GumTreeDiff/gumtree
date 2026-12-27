@@ -155,11 +155,11 @@ public final class HtmlDiffView {
         return count + " " + name + (count == 1 ? "" : "s");
     }
 
-    /** A path whose folders are less visible than the name of the file. */
+    /** A path, whose folders are less visible than the name of the file. */
     private static DomContent path(String path) {
-        int nameStart = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1;
-        return each(span(path.substring(0, nameStart)).withClass("folder"),
-                span(path.substring(nameStart)).withClass("name"));
+        int nameIndex = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1;
+        return each(span(path.substring(0, nameIndex)).withClass("folder"),
+                span(path.substring(nameIndex)).withClass("name"));
     }
 
     private static SpanTag status(FileEntry entry) {
