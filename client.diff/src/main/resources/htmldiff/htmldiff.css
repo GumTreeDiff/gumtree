@@ -36,11 +36,10 @@
 	--inserted: light-dark(#ccf2d4, #1f4a2d);
 	--moved: light-dark(#e8dcff, #3f3366);
 	--updated: light-dark(#fff1b8, #5a4a14);
-	--selected: light-dark(#b6dcff, #1f4f7a);
 	--current: light-dark(#0d6efd, #4dabf7);
 	--header-height: 2.75rem;
-	/* The rows reached by a jump stay clear of the sticky headers. */
-	scroll-padding-top: 6rem;
+	/* The files reached by a link stay clear of the sticky header. */
+	scroll-padding-top: var(--header-height);
 }
 
 body {
@@ -66,13 +65,31 @@ header {
 	background-color: var(--background);
 }
 
-.controls, .legend {
+.controls, .group, .legend {
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
 }
 
-:root:not(.scripted) :is(.controls, .help) {
+.controls {
+	gap: 1rem;
+}
+
+.group {
+	gap: 0.25rem;
+}
+
+.legend {
+	margin-left: auto;
+}
+
+@media (max-width: 65rem) {
+	.legend {
+		display: none;
+	}
+}
+
+:root:not(.scripted) .controls {
 	display: none;
 }
 
@@ -81,13 +98,17 @@ header {
 	border-radius: 0.2rem;
 }
 
-.help {
-	margin-left: auto;
+kbd {
+	padding: 0 0.3rem;
+	border: 1px solid var(--border);
+	border-radius: 0.2rem;
+	font-size: 0.75rem;
 	color: var(--muted);
+	background-color: var(--background);
 }
 
-#position {
-	min-width: 4rem;
+.position {
+	min-width: 8rem;
 	text-align: center;
 	font-variant-numeric: tabular-nums;
 	color: var(--muted);
@@ -108,6 +129,100 @@ button:disabled {
 	cursor: default;
 }
 
+/* List of the files. */
+
+nav {
+	margin: 0.75rem 0.75rem 1.5rem;
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	overflow: hidden;
+	box-shadow: 0 1px 3px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5));
+}
+
+nav h1 {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0.6rem 0.9rem;
+	font-size: 1rem;
+	font-weight: 600;
+	background-color: var(--surface);
+}
+
+nav ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+nav li {
+	border-top: 1px solid var(--border);
+}
+
+nav a {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.35rem 0.9rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+nav a:hover {
+	background-color: var(--surface);
+}
+
+/* The current file, after going back to the list. */
+nav a:focus {
+	outline: 2px solid var(--current);
+	outline-offset: -2px;
+}
+
+.path {
+	overflow-wrap: anywhere;
+}
+
+.path .name {
+	font-weight: 600;
+}
+
+.note, .changes {
+	flex: none;
+	font-size: 0.8125rem;
+	font-weight: normal;
+	color: var(--muted);
+}
+
+.changes {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+}
+
+.status {
+	flex: none;
+	align-self: center;
+	width: 1.25rem;
+	border-radius: 0.2rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.25rem;
+	text-align: center;
+	background-color: var(--moved);
+}
+
+.status.modified {
+	background-color: var(--updated);
+}
+
+.status.added {
+	background-color: var(--inserted);
+}
+
+.status.deleted {
+	background-color: var(--deleted);
+}
+
 /* The diff: a row for each pair of lines, so that both sides scroll together. */
 
 table {
@@ -120,6 +235,11 @@ table {
 	font-variant-ligatures: none;
 	font-size: 12px;
 	line-height: 1.5;
+}
+
+nav ~ table {
+	margin-bottom: 1.5rem;
+	border-bottom: 1px solid var(--border);
 }
 
 col.number {
@@ -138,15 +258,16 @@ th {
 	box-shadow: inset 0 -1px var(--border);
 }
 
-.tab {
-	display: block;
-	width: fit-content;
-	max-width: 100%;
-	padding: 0.3rem 0.9rem;
-	overflow: hidden;
-	text-overflow: ellipsis;
+.tabs, .tab {
+	display: flex;
+	align-items: center;
+	min-width: 0;
 	white-space: nowrap;
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.tab {
+	padding: 0.3rem 0.9rem;
 	font-size: 0.8125rem;
 	font-weight: 500;
 	border: 1px solid var(--border);
@@ -182,13 +303,69 @@ td:nth-child(3), th:nth-child(2) {
 	border-left: 1px solid var(--border);
 }
 
+.tab .status {
+	margin-right: 0.5rem;
+}
+
+.tab > :is(.folder, .name) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.folder {
+	color: var(--muted);
+}
+
+/* The folders are cut first. */
+.tab > .name {
+	flex-shrink: 0;
+	max-width: 100%;
+}
+
+.notice {
+	flex-shrink: 0;
+	margin-left: 0.75rem;
+	font-weight: normal;
+	color: var(--muted);
+}
+
+/* Hides or shows a file. */
+.collapse {
+	display: none;
+	flex: none;
+	width: 1.5rem;
+	margin-right: 0.25rem;
+	padding: 0;
+	border: none;
+	background: none;
+	font-size: 1.25rem;
+	line-height: 1;
+	color: var(--muted);
+}
+
+.scripted .collapse {
+	display: block;
+}
+
+.collapse::before {
+	content: "▾";
+}
+
+.collapsed .collapse::before {
+	content: "▸";
+}
+
+.scripted .collapsed > tbody {
+	display: none !important;
+}
+
 /* No line on this side. */
 .no {
 	background-color: var(--surface);
 }
 
 /* Selecting text on a side leaves the other one out (see htmldiff.js). */
-table[data-selecting="src"] .dst, table[data-selecting="dst"] .src {
+body[data-selecting="src"] .dst, body[data-selecting="dst"] .src {
 	user-select: none;
 }
 
@@ -222,8 +399,10 @@ b {
 	cursor: pointer;
 }
 
-.selected, .selected [data-c] {
-	background-color: var(--selected);
+/* An outline, to keep the color of the change. */
+.selected {
+	outline: 2px solid var(--current);
+	border-radius: 0.1rem;
 }
 
 /* The line numbers of the current change. */
@@ -263,4 +442,12 @@ tr.current > td[data-n] {
 
 .unfold button:hover {
 	color: var(--text);
+}
+
+/* Unchanged lines left out of the page, or a file without diff. */
+.omitted td {
+	text-align: center;
+	color: var(--muted);
+	border-block: 1px solid var(--border);
+	background-color: var(--surface);
 }

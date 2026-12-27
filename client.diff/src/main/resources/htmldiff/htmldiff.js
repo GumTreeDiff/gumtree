@@ -18,56 +18,85 @@
  * Copyright 2011-2015 Floréal Morandat <florealm@gmail.com>
  */
 
-// Behavior of the standalone page produced by the htmldiff client.
+// Behavior of the standalone page produced by the htmldiff client. There is a table for each file.
 (() => {
     "use strict";
 
-    const table = document.querySelector("table");
     const byId = id => document.getElementById(id);
+    const tables = [...document.querySelectorAll("table")];
+
+    // The part of the window hidden by the sticky headers above the rows of a table.
+    const headerBottom = () => document.querySelector("header").getBoundingClientRect().bottom;
+    const rowsTop = table => headerBottom() + table.tHead.getBoundingClientRect().height;
+
+    // Runs an action that changes the height of the page, keeping an element where it is.
+    const keepInPlace = (element, action) => {
+        const before = element?.getBoundingClientRect().top;
+        action();
+        if (element) window.scrollBy({ top: element.getBoundingClientRect().top - before, behavior: "instant" });
+    };
 
     // Folding of the unchanged lines.
 
     const folds = [...document.querySelectorAll(".unfold")];
     const isAllUnfolded = () => folds.every(fold => fold.classList.contains("opened"));
     const updateUnfoldButton = () => {
-        byId("unfold").textContent = isAllUnfolded() && folds.length > 0 ? "Fold all" : "Unfold all";
-        byId("unfold").disabled = folds.length === 0;
+        byId("unfold").firstElementChild.textContent = isAllUnfolded() ? "Fold all " : "Unfold all ";
+        // The lines may be left out of the page.
+        byId("unfold").hidden = folds.length === 0;
     };
     const toggleFolds = () => {
         const opened = !isAllUnfolded();
-        // Keeps the first visible row where it is.
-        const top = table.tHead.getBoundingClientRect().bottom;
-        const row = [...table.querySelectorAll("tbody:not(.unfold, .folded) > tr")]
-            .find(row => row.getBoundingClientRect().bottom > top);
-        const before = row?.getBoundingClientRect().top;
-        folds.forEach(fold => fold.classList.toggle("opened", opened));
-        if (row) window.scrollBy(0, row.getBoundingClientRect().top - before);
+        const firstRow = [...document.querySelectorAll("tbody:not(.unfold, .folded) > tr")]
+            .find(row => row.offsetParent !== null
+                && row.getBoundingClientRect().bottom > rowsTop(row.closest("table")));
+        keepInPlace(firstRow, () => folds.forEach(fold => fold.classList.toggle("opened", opened)));
         updateUnfoldButton();
     };
     byId("unfold").addEventListener("click", toggleFolds);
 
+    // Hiding of the files.
+
+    const show = table => table.classList.remove("collapsed");
+    const toggleFile = table => {
+        table.classList.toggle("collapsed");
+        // Its header was sticking to the top: go back to where it is now.
+        if (table.getBoundingClientRect().top < headerBottom())
+            table.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+
     // Navigation from change to change. The number of rows of a stop is in data-stop.
 
-    const stops = [...table.querySelectorAll("tr[data-stop]")];
+    const stops = [...document.querySelectorAll("tr[data-stop]")];
     let current = -1;
+    // The file of the current change, or the one visited last when it has no change.
+    let currentFile = null;
+    const positionIn = (index, elements, name) => elements.length === 0 ? `no ${name}`
+        : `${name} ${index < 0 ? "–" : index + 1} / ${elements.length}`;
     const updatePosition = () => {
-        byId("position").textContent = stops.length === 0 ? "no change"
-            : (current < 0 ? "–" : current + 1) + " / " + stops.length;
-        byId("previous").disabled = current <= 0;
-        byId("next").disabled = current >= stops.length - 1;
+        byId("position").textContent = positionIn(current, stops, "change");
+        ["previous", "next", "other-side"].forEach(id => { byId(id).disabled = stops.length === 0; });
+        // There is no list when two files are compared.
+        if (byId("list") === null) return;
+        byId("file-position").textContent = positionIn(tables.indexOf(currentFile), tables, "file");
+        ["list", "previous-file", "next-file"].forEach(id => { byId(id).disabled = tables.length === 0; });
     };
     // Scrolls to show an element one third down, unless it is already in view.
     const reveal = element => {
         const { top, bottom } = element.getBoundingClientRect();
-        if (top >= table.tHead.getBoundingClientRect().bottom && bottom <= window.innerHeight) return;
+        // The positions are not whole pixels, hence the margin.
+        if (top >= rowsTop(element.closest("table")) - 1 && bottom <= window.innerHeight + 1) return;
         const distance = top - window.innerHeight / 3;
         // Smooth scrolling is slow over a long distance.
         const behavior = Math.abs(distance) < 2 * window.innerHeight ? "smooth" : "instant";
         window.scrollBy({ top: distance, behavior });
     };
-    const setCurrent = index => {
+    const clearCurrent = () =>
         document.querySelectorAll("tr.current").forEach(row => row.classList.remove("current"));
+    const setCurrent = index => {
+        clearCurrent();
         current = index;
+        currentFile = stops[index].closest("table");
         let row = stops[index];
         for (let i = 0; i < Number(stops[index].dataset.stop); i++) {
             row.classList.add("current");
@@ -76,14 +105,66 @@
         }
         updatePosition();
     };
+    // The changes and the files are visited in a cycle.
+    const nextIndex = (index, length) => (index + 1) % length;
+    const previousIndex = (index, length) => (index <= 0 ? length : index) - 1;
     const visit = index => {
-        if (index < 0 || index >= stops.length) return;
+        if (stops.length === 0) return;
         clearSelection();
         setCurrent(index);
+        show(stops[index].closest("table"));
         reveal(stops[index]);
     };
-    byId("previous").addEventListener("click", () => visit(current - 1));
-    byId("next").addEventListener("click", () => visit(current + 1));
+    const visitPrevious = () => visit(previousIndex(current, stops.length));
+    const visitNext = () => visit(nextIndex(current, stops.length));
+    byId("previous").addEventListener("click", visitPrevious);
+    byId("next").addEventListener("click", visitNext);
+
+    // Goes to the beginning of a file, on its first change when it has one.
+    const visitFile = table => {
+        if (!table) return;
+        currentFile = table;
+        clearSelection();
+        show(table);
+        table.scrollIntoView({ block: "start", behavior: "instant" });
+        const first = stops.findIndex(stop => table.contains(stop));
+        if (first >= 0) {
+            setCurrent(first);
+            reveal(stops[first]);
+            return;
+        }
+        // No change here: the next one is in the files below.
+        const following = stops.findIndex(stop =>
+            table.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING);
+        clearCurrent();
+        current = (following < 0 ? stops.length : following) - 1;
+        updatePosition();
+    };
+    // The current file while a part of it is in view, else the one at the top of the window, or -1
+    // above the first one.
+    const fileInView = () => {
+        const { top, bottom } = currentFile?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
+        if (bottom > headerBottom() && top < window.innerHeight) return tables.indexOf(currentFile);
+        return tables.findLastIndex(table => table.getBoundingClientRect().top <= headerBottom() + 1);
+    };
+    const visitPreviousFile = () => visitFile(tables[previousIndex(fileInView(), tables.length)]);
+    const visitNextFile = () => visitFile(tables[nextIndex(fileInView(), tables.length)]);
+    byId("previous-file")?.addEventListener("click", visitPreviousFile);
+    byId("next-file")?.addEventListener("click", visitNextFile);
+    document.querySelectorAll("nav a").forEach(link => link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        visitFile(byId(link.hash.slice(1)));
+    }));
+
+    // Goes back to the list, on the current file: Enter opens it again.
+    const goToList = () => {
+        if (document.querySelector("nav") === null || tables.length === 0) return;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        const table = currentFile ?? tables[0];
+        [...document.querySelectorAll("nav a")].find(link => link.hash === `#${table.id}`)?.focus();
+    };
+    byId("list")?.addEventListener("click", goToList);
 
     // A moved or updated node is selected on both sides, by a click or from the current change.
     // The side reached last is kept, to go back to the other one.
@@ -96,33 +177,43 @@
     const sideOf = part => part.closest("td").className;
     const otherSide = side => side === "src" ? "dst" : "src";
     // The elements showing a node on a side: there are several when it is on several lines.
-    const partsOf = (id, side) => [...table.querySelectorAll(`.${side} [data-c="${id}"]`)];
+    // The ids of the nodes are those of their table.
+    const partsOf = (table, id, side) => [...table.querySelectorAll(`.${side} [data-c="${id}"]`)];
     // Selects a node and goes to one of its sides, which becomes the current change.
-    const goTo = (id, side) => {
+    const goTo = (table, id, side) => {
         clearSelection();
-        [...partsOf(id, "src"), ...partsOf(id, "dst")].forEach(part => part.classList.add("selected"));
-        selected = { id, side };
-        const target = partsOf(id, side)[0];
+        [...partsOf(table, id, "src"), ...partsOf(table, id, "dst")].forEach(part => part.classList.add("selected"));
+        selected = { table, id, side };
+        const target = partsOf(table, id, side)[0];
         if (!target) return;
         const row = target.closest("tr").rowIndex;
-        setCurrent(Math.max(0, stops.findLastIndex(stop => stop.rowIndex <= row)));
+        const stop = stops.findLastIndex(stop => stop.closest("table") === table && stop.rowIndex <= row);
+        if (stop >= 0) setCurrent(stop);
+        show(table);
         reveal(target);
     };
     // Goes to the other side of the selected node, or of the first node of the current change
     // that has its other side elsewhere.
     const goToOtherSide = () => {
         if (selected !== null) {
-            goTo(selected.id, otherSide(selected.side));
+            goTo(selected.table, selected.id, otherSide(selected.side));
             return;
         }
+        if (current < 0) return;
+        const table = stops[current].closest("table");
         const nodes = [...table.querySelectorAll("tr.current [data-c]")]
-            .filter(part => partsOf(part.dataset.c, sideOf(part))[0] === part);
-        const isElsewhere = part =>
-            !partsOf(part.dataset.c, otherSide(sideOf(part)))[0]?.closest("tr").classList.contains("current");
+            .filter(part => partsOf(table, part.dataset.c, sideOf(part))[0] === part);
+        const isElsewhere = part => !partsOf(table, part.dataset.c, otherSide(sideOf(part)))[0]
+            ?.closest("tr").classList.contains("current");
         const node = nodes.find(isElsewhere) ?? nodes[0];
-        if (node) goTo(node.dataset.c, otherSide(sideOf(node)));
+        if (node) goTo(table, node.dataset.c, otherSide(sideOf(node)));
     };
-    table.addEventListener("click", event => {
+    byId("other-side").addEventListener("click", goToOtherSide);
+    tables.forEach(table => table.addEventListener("click", event => {
+        if (event.target.closest(".collapse") !== null) {
+            toggleFile(table);
+            return;
+        }
         const fold = event.target.closest(".unfold");
         if (fold !== null) {
             fold.classList.add("opened");
@@ -132,20 +223,23 @@
         if (!window.getSelection().isCollapsed) return;
         const node = event.target.closest("[data-c]");
         if (node === null) clearSelection();
-        else goTo(node.dataset.c, otherSide(sideOf(node)));
-    });
+        else goTo(table, node.dataset.c, otherSide(sideOf(node)));
+    }));
 
     // Selecting text only selects it on the side where it starts.
-    table.addEventListener("mousedown", event => {
+    document.addEventListener("mousedown", event => {
         const cell = event.target.closest(".src, .dst");
-        if (cell !== null) table.dataset.selecting = cell.className;
+        if (cell !== null) document.body.dataset.selecting = cell.className;
     });
 
     document.addEventListener("keydown", event => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === "Escape") clearSelection();
-        else if (event.key === "n") visit(current + 1);
-        else if (event.key === "p") visit(current - 1);
+        else if (event.key === "n") visitNext();
+        else if (event.key === "p") visitPrevious();
+        else if (event.key === "N") visitNextFile();
+        else if (event.key === "P") visitPreviousFile();
+        else if (event.key === "l") goToList();
         else if (event.key === "m") goToOtherSide();
         else if (event.key === "u" && folds.length > 0) toggleFolds();
     });

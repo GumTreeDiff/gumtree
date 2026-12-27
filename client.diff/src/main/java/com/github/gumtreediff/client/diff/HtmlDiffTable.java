@@ -35,8 +35,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Writes an aligned diff as an HTML table, with a row for each pair of lines. The long runs of
- * unchanged rows are in their own body, that the script of the page folds.
+ * Writes the rows of an aligned diff for an HTML table, with a row for each pair of lines. The
+ * long runs of unchanged rows are either left out or in their own body, that the script of the
+ * page folds.
  */
 final class HtmlDiffTable {
     /** Unchanged rows that stay visible around the changes. */
@@ -47,13 +48,18 @@ final class HtmlDiffTable {
     private static final int MAX_MARKED_LENGTH = 200;
 
     private final AlignedDiff diff;
+    /** The sides to show: only one when the file does not exist on the other one. */
+    private final List<Side> sides;
+    private final boolean withAllLines;
     private final Map<Change, Integer> ids = new IdentityHashMap<>();
     private final BitSet srcMarks;
     private final BitSet dstMarks;
     private final StringBuilder html = new StringBuilder();
 
-    HtmlDiffTable(AlignedDiff diff) {
+    HtmlDiffTable(AlignedDiff diff, List<Side> sides, boolean withAllLines) {
         this.diff = diff;
+        this.sides = sides;
+        this.withAllLines = withAllLines;
         srcMarks = new BitSet();
         dstMarks = new BitSet();
         for (Side side : Side.values())
@@ -67,22 +73,30 @@ final class HtmlDiffTable {
     String write() {
         int[] stopEnds = new int[diff.rows.size()];
         BitSet visible = visibleRows(stopEnds);
-        SideWriter srcWriter = new SideWriter(Side.SRC);
-        SideWriter dstWriter = new SideWriter(Side.DST);
+        List<SideWriter> writers = sides.stream().map(SideWriter::new).toList();
         int row = 0;
         while (row < diff.rows.size()) {
             boolean folded = !visible.get(row);
             int end = folded ? visible.nextSetBit(row) : visible.nextClearBit(row);
             if (end < 0 || end > diff.rows.size())
                 end = diff.rows.size();
-            if (folded)
-                html.append("<tbody class=\"unfold\"><tr><td colspan=\"4\"><button type=\"button\">")
-                        .append(end - row).append(" unchanged lines</button></td></tr></tbody>\n");
+            if (folded) {
+                String text = end - row + " unchanged lines";
+                html.append(withAllLines ? "<tbody class=\"unfold\">" : "<tbody class=\"omitted\">")
+                        .append("<tr><td colspan=\"").append(2 * sides.size()).append("\">")
+                        .append(withAllLines ? "<button type=\"button\">" + text + "</button>"
+                                : text + " (not included)")
+                        .append("</td></tr></tbody>\n");
+                if (!withAllLines) {
+                    row = end;
+                    continue;
+                }
+            }
             html.append(folded ? "<tbody class=\"folded\">\n" : "<tbody>\n");
             for (; row < end; row++) {
                 html.append(stopEnds[row] == 0 ? "<tr>" : "<tr data-stop=\"" + stopEnds[row] + "\">");
-                srcWriter.writeCells(diff.rows.get(row));
-                dstWriter.writeCells(diff.rows.get(row));
+                for (SideWriter writer : writers)
+                    writer.writeCells(diff.rows.get(row));
                 html.append("</tr>\n");
             }
             html.append("</tbody>\n");
