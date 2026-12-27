@@ -93,6 +93,25 @@ public class TestActionIoUtils {
     }
 
     @Test
+    public void testMatchesFollowTheSourceTree() throws Exception {
+        Tree src = node("root");
+        Tree dst = node("root");
+        for (int i = 0; i < 20; i++) {
+            src.addChild(node("a", "" + i));
+            dst.addChild(node("a", "" + i));
+        }
+        MappingStore ms = new MappingStore(src, dst);
+        for (int i = 19; i >= 0; i--)
+            ms.addMapping(src.getChild(i), dst.getChild(i));
+        ms.addMapping(src, dst);
+
+        StringBuilder expected = new StringBuilder();
+        for (Tree tree : src.preOrder())
+            expected.append("===\nmatch\n---\n" + tree + "\n" + ms.getDstForSrc(tree) + "\n");
+        assertEquals(expected.toString(), ActionsIoUtils.toText(new TreeContext(), new EditScript(), ms).toString());
+    }
+
+    @Test
     public void testActionsIoUtilsMove() throws Exception {
         String tree1 = "<tree type=\"0\" typeLabel=\"0\" pos=\"0\" length=\"100\">"
                 + "<tree type=\"1\" typeLabel=\"1\" pos=\"1\" length=\"10\"/>"

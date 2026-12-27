@@ -27,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -59,6 +60,18 @@ class TestDiffClients {
         CommandRun run = CommandRun.of("textdiff", "-o", output.toString(), src, dst);
         assertEquals(0, run.exitCode, run.toString());
         assertThat(Files.readString(output), startsWith("{"));
+    }
+
+    @Test
+    void dotDiffLinksFollowTheSourceTree() throws IOException {
+        Path file = Files.writeString(dir.resolve("list.json"), "[1, 2, 3, 4, 5, 6, 7, 8, 9, [10, 11, 12]]");
+        CommandRun run = CommandRun.of("dotdiff", file.toString(), file.toString());
+        assertEquals(0, run.exitCode, run.toString());
+        List<String> nodes = run.out.lines().filter(line -> line.startsWith("\t\tn_src_") && line.contains("label="))
+                .map(line -> line.trim().split(" ")[0]).toList();
+        List<String> links = run.out.lines().filter(line -> line.contains("style=dashed"))
+                .map(line -> line.trim().split(" ")[0]).toList();
+        assertEquals(nodes, links);
     }
 
     @Test

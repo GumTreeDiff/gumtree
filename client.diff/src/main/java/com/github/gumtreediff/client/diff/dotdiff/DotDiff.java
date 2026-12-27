@@ -25,7 +25,6 @@ import com.github.gumtreediff.actions.NodeChange;
 
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.client.diff.AbstractDiffClient;
-import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
 import picocli.CommandLine.Option;
@@ -69,9 +68,11 @@ public final class DotDiff extends AbstractDiffClient {
         writer.write("\tsubgraph cluster_dst {\n");
         writeTree(diff.dst, writer);
         writer.write("\t}\n");
-        for (Mapping m: diff.mappings)
-            writer.write(String.format("\t%s -> %s [style=dashed];\n",
-                    getDotId(diff.src, m.first), getDotId(diff.dst, m.second)));
+        // In the order of the source tree, as a mapping store has no order
+        for (Tree src : diff.src.getRoot().preOrder())
+            if (diff.mappings.isSrcMapped(src))
+                writer.write(String.format("\t%s -> %s [style=dashed];\n",
+                        getDotId(diff.src, src), getDotId(diff.dst, diff.mappings.getDstForSrc(src))));
         writer.write("}\n");
         System.out.println(writer);
     }

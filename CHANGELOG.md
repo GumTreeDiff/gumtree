@@ -25,6 +25,7 @@
 * Add a Groovy generator (`groovy-apache`) for `.groovy` files and Gradle build files (`.gradle`), based on the parser of Apache Groovy
 * The distribution leaves out the code of the libraries that GumTree does not use
 * Fix the JDT generator, which ignored the changes inside text blocks, from `a.B` to `a.B.*` in imports, and from `? extends` to `? super`
+* `textdiff` and `dotdiff` list the matches in the order of the source file, instead of an order that could change between two runs
 * The JDT generator parses `module-info.java` files
 * The JavaParser generator (`java-javaparser`) accepts the syntax added since Java 11, such as records
 * Fix the JavaParser generator, which ignored many changes, such as those of the operators or from `extends` to `implements`

@@ -23,7 +23,6 @@ package com.github.gumtreediff.io;
 import com.github.gumtreediff.actions.EditScript;
 import com.github.gumtreediff.actions.model.*;
 import com.github.gumtreediff.io.TreeIoUtils.AbstractSerializer;
-import com.github.gumtreediff.matchers.Mapping;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
@@ -92,11 +91,11 @@ public final class ActionsIoUtils {
             // Start the output
             fmt.startOutput();
 
-            // Write the matches
+            // Write the matches, in the order of the source tree as a mapping store has no order
             fmt.startMatches();
-            for (Mapping m: mappings) {
-                fmt.match(m.first, m.second);
-            }
+            for (Tree src : mappings.src.preOrder())
+                if (mappings.isSrcMapped(src))
+                    fmt.match(src, mappings.getDstForSrc(src));
             fmt.endMatches();
 
             // Write the actions
