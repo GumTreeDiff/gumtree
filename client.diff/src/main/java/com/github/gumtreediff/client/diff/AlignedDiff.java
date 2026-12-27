@@ -26,8 +26,11 @@ import com.github.gumtreediff.utils.SequenceAlgorithms;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A diff laid out side by side, independently of how it is displayed: the lines of both files
@@ -104,6 +107,8 @@ public final class AlignedDiff {
     public final List<Row> rows = new ArrayList<>();
     public final List<Stop> stops = new ArrayList<>();
     private final List<Change> changes = new ArrayList<>();
+    /** The changes that exist in the destination, a node coming before the ones nested in it. */
+    private final List<Change> dstChanges = new ArrayList<>();
     private final Kind[] srcKinds;
     private final Kind[] dstKinds;
     private final int[] srcRows;
@@ -135,6 +140,18 @@ public final class AlignedDiff {
 
     public SourceText text(Side side) {
         return side == Side.SRC ? src : dst;
+    }
+
+    /** The changes that exist on a side, a node coming before the ones nested in it. */
+    public List<Change> changes(Side side) {
+        return side == Side.SRC ? changes.stream().filter(change -> change.src() != null).toList()
+                : Collections.unmodifiableList(dstChanges);
+    }
+
+    /** Whether a row shows the same text on both sides. */
+    public boolean isUnchanged(Row row) {
+        return row.src() >= 0 && row.dst() >= 0
+                && src.lines().get(row.src()).text().equals(dst.lines().get(row.dst()).text());
     }
 
     /** Kind of the innermost change covering an offset, or null. */
@@ -178,12 +195,14 @@ public final class AlignedDiff {
 
     private void collectChanges(Diff diff) {
         // In pre-order, so that the changes nested in a node are painted over it.
+        Map<NodeChange, Change> srcChanges = new HashMap<>();
         for (NodeChange change : diff.srcChanges())
-            addChange(kind(change), change.node(), change.counterpart());
+            srcChanges.put(change, addChange(kind(change), change.node(), change.counterpart()));
         for (NodeChange change : diff.dstChanges()) {
             paint(dstKinds, Range.of(change.node()), kind(change));
-            if (change.kind() == NodeChange.Kind.INSERTED)
-                addChange(Kind.INSERT, null, change.node());
+            dstChanges.add(change.kind() == NodeChange.Kind.INSERTED
+                    ? addChange(Kind.INSERT, null, change.node())
+                    : srcChanges.get(new NodeChange(change.kind(), change.counterpart(), change.node())));
         }
     }
 
@@ -234,11 +253,6 @@ public final class AlignedDiff {
         }
     }
 
-    private boolean isUnchanged(Row row) {
-        return row.src() >= 0 && row.dst() >= 0
-                && src.lines().get(row.src()).text().equals(dst.lines().get(row.dst()).text());
-    }
-
     private void addLineChange(int startRow, int endRow) {
         Range srcRange = lineRange(Side.SRC, startRow, endRow);
         Range dstRange = lineRange(Side.DST, startRow, endRow);
@@ -247,7 +261,10 @@ public final class AlignedDiff {
             paint(srcKinds, srcRange, kind);
         if (dstRange != null)
             paint(dstKinds, dstRange, kind);
-        changes.add(new Change(kind, count(endRow - startRow), srcRange, dstRange));
+        Change change = new Change(kind, count(endRow - startRow), srcRange, dstRange);
+        changes.add(change);
+        if (dstRange != null)
+            dstChanges.add(change);
     }
 
     /** Range of the lines of a side in some rows, or null when they are all fillers. */
@@ -266,13 +283,14 @@ public final class AlignedDiff {
         return lines == 1 ? "1 line" : lines + " lines";
     }
 
-    private void addChange(Kind kind, Tree srcTree, Tree dstTree) {
+    private Change addChange(Kind kind, Tree srcTree, Tree dstTree) {
         Change change = new Change(kind,
                 srcTree != null ? describe(srcTree, src) : describe(dstTree, dst),
                 srcTree == null ? null : Range.of(srcTree), dstTree == null ? null : Range.of(dstTree));
         if (srcTree != null)
             paint(srcKinds, change.src(), kind);
         changes.add(change);
+        return change;
     }
 
     private int rowAt(Side side, int offset) {

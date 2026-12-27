@@ -6,6 +6,8 @@
 * **Breaking:** Remove `swingdiff` and its classes, along with the RSyntaxTextArea dependency: the tree diff of webdiff replaces it
 * Add `tuidiff`, which shows the diff of two files or folders in the terminal, and works with `git difftool -d`
 * **Breaking:** `WebDiff.DEFAULT_RENAME_THRESHOLD` moves to `RenameOptions.DEFAULT_THRESHOLD`
+* `htmldiff` aligns the lines of both files, numbers them, folds the unchanged ones and visits the changes (`n`, `p` and `m`), still in a single page
+* **Breaking:** Remove `HtmlDiffBuilder`, which `htmldiff` no longer uses
 * Webdiff has buttons and shortcuts (`N` and `P`) to go to the next and previous changed file without returning to the file list
 * Fix the JSON generator, which failed on `null`, nested the fields following an object or array inside it, and gave too short positions
 * Fix the positions of the YAML and srcML generators after an emoji, or any character that takes two Java chars

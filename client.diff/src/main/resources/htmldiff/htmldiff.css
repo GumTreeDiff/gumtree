@@ -24,118 +24,243 @@
 	box-sizing: border-box;
 }
 
-html, body {
-	height: 100%;
-	margin: 0;
+:root {
+	color-scheme: light dark;
+	--text: light-dark(#212529, #dee2e6);
+	--muted: light-dark(#6c757d, #9ba3ab);
+	--background: light-dark(#ffffff, #1e1e1e);
+	--surface: light-dark(#f1f3f5, #2b3035);
+	--border: light-dark(#dee2e6, #3d4349);
+	/* The soft palette of webdiff. The colors are solid, because the changed nodes are nested. */
+	--deleted: light-dark(#ffd7d5, #5c2b2e);
+	--inserted: light-dark(#ccf2d4, #1f4a2d);
+	--moved: light-dark(#e8dcff, #3f3366);
+	--updated: light-dark(#fff1b8, #5a4a14);
+	--selected: light-dark(#b6dcff, #1f4f7a);
+	--current: light-dark(#0d6efd, #4dabf7);
+	--header-height: 2.75rem;
+	/* The rows reached by a jump stay clear of the sticky headers. */
+	scroll-padding-top: 6rem;
 }
 
 body {
-	display: flex;
-	flex-direction: column;
-	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-	color: #212529;
-	background-color: white;
-}
-
-/* Legend and help line. */
-
-.legend {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem 1.25rem;
-	padding: 0.5rem 0.75rem;
-	font-size: 0.875rem;
-	border-bottom: 1px solid #dee2e6;
-}
-
-.legend > span > span {
-	display: inline-block;
-	width: 1.5em;
-	height: 1em;
-	vertical-align: -0.1em;
-}
-
-.legend .help {
-	margin-left: auto;
-	color: #6c757d;
-}
-
-/* Two code panes side by side, each scrolling on its own. */
-
-main {
-	flex: 1;
-	min-height: 0;
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 0.75rem;
-	padding: 0.75rem;
-}
-
-.pane {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-	min-height: 0;
-}
-
-.pane h2 {
-	margin: 0 0 0.25rem;
-	font-size: 1rem;
-	font-weight: 600;
-}
-
-.pane pre {
-	flex: 1;
 	margin: 0;
-	padding: 0.25rem;
-	overflow: auto;
-	border: 1px solid black;
+	font: 0.875rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color: var(--text);
+	background-color: var(--background);
+}
+
+/* Commands and legend. */
+
+header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	height: var(--header-height);
+	padding: 0 0.75rem;
+	white-space: nowrap;
+	overflow: hidden;
+	background-color: var(--background);
+}
+
+.controls, .legend {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+:root:not(.scripted) :is(.controls, .help) {
+	display: none;
+}
+
+.legend > span {
+	padding: 0 0.4rem;
+	border-radius: 0.2rem;
+}
+
+.help {
+	margin-left: auto;
+	color: var(--muted);
+}
+
+#position {
+	min-width: 4rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	padding: 0.15rem 0.6rem;
+	border: 1px solid var(--border);
+	border-radius: 0.375rem;
+	background-color: var(--surface);
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+/* The diff: a row for each pair of lines, so that both sides scroll together. */
+
+table {
+	width: 100%;
+	table-layout: fixed;
+	border-spacing: 0;
 	/* Installed fonts only: the page is standalone, so webdiff's bundled fonts are not embedded. */
 	font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", "Fira Code", ui-monospace, Menlo, Monaco, Consolas,
 		"DejaVu Sans Mono", monospace;
 	font-variant-ligatures: none;
-	font-size: 10pt;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+col.number {
+	width: 3.5rem;
+}
+
+th {
+	position: sticky;
+	top: var(--header-height);
+	z-index: 1;
+	padding: 0.35rem 0.5rem 0;
+	text-align: left;
+	border-top: 1px solid var(--border);
+	background-color: var(--surface);
+	/* The bottom line, that the tab covers to join the code below. */
+	box-shadow: inset 0 -1px var(--border);
+}
+
+.tab {
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	padding: 0.3rem 0.9rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	border: 1px solid var(--border);
+	border-top: 2px solid var(--current);
+	border-bottom: none;
+	border-radius: 0.375rem 0.375rem 0 0;
+	background-color: var(--background);
+}
+
+td {
+	padding: 0 0.5rem;
+	vertical-align: top;
+}
+
+.src, .dst {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	tab-size: 4;
+}
+
+/* The line numbers are not text, so that they are neither copied nor searched. */
+td[data-n] {
+	text-align: right;
+	color: var(--muted);
+	user-select: none;
+}
+
+td[data-n]::before {
+	content: attr(data-n);
+}
+
+td:nth-child(3), th:nth-child(2) {
+	border-left: 1px solid var(--border);
+}
+
+/* No line on this side. */
+.no {
+	background-color: var(--surface);
+}
+
+/* Selecting text on a side leaves the other one out (see htmldiff.js). */
+table[data-selecting="src"] .dst, table[data-selecting="dst"] .src {
+	user-select: none;
 }
 
 /* Changes. */
 
-.add {
-	border: 1px solid black;
-	background-color: MediumSeaGreen;
+.del {
+	background-color: var(--deleted);
 }
 
-.del {
-	border: 1px solid black;
-	background-color: IndianRed;
+.add {
+	background-color: var(--inserted);
 }
 
 .mv {
-	border: 1px solid black;
-	background-color: Plum;
+	background-color: var(--moved);
 }
 
 .upd {
-	border: 1px solid black;
-	background-color: DarkOrange;
-	font-weight: bold;
+	background-color: var(--updated);
 }
 
-/* Characters that changed inside an updated node. */
-.cupd {
-	font-weight: normal;
-	color: DimGray;
+/* The characters that differ in an updated node. */
+b {
+	font-weight: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 2px;
 }
 
-.mv, .upd {
+.scripted [data-c] {
 	cursor: pointer;
 }
 
-.selected {
-	background-color: Gold;
+.selected, .selected [data-c] {
+	background-color: var(--selected);
 }
 
-.marker {
-	margin: 0;
+/* The line numbers of the current change. */
+tr.current > td[data-n] {
+	color: var(--background);
+	background-color: var(--current);
+}
+
+/* Unchanged lines. */
+
+.unfold {
+	display: none;
+}
+
+.scripted .unfold {
+	display: table-row-group;
+}
+
+.scripted .folded, .scripted .unfold.opened {
+	display: none;
+}
+
+.scripted .unfold.opened + .folded {
+	display: table-row-group;
+}
+
+.unfold td {
 	padding: 0;
+}
+
+.unfold button {
+	width: 100%;
+	border-width: 1px 0;
+	border-radius: 0;
+	color: var(--muted);
+}
+
+.unfold button:hover {
+	color: var(--text);
 }

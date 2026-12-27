@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 /**
  * Standalone HTML page showing a diff side by side, with its style and script
@@ -40,33 +41,40 @@ public final class HtmlDiffView {
     private HtmlDiffView() {}
 
     public static HtmlTag build(File srcFile, File dstFile, Diff diff) throws IOException {
-        var builder = new HtmlDiffBuilder(srcFile, dstFile, diff);
-        builder.produce();
+        AlignedDiff alignedDiff = new AlignedDiff(Files.readString(srcFile.toPath()),
+                Files.readString(dstFile.toPath()), diff);
         return html(
             head(
                 meta().withCharset("utf-8"),
                 meta().withName("viewport").withContent("width=device-width, initial-scale=1.0"),
                 title(srcFile.getName() + " → " + dstFile.getName() + " · GumTree"),
-                style(rawHtml(readResource("htmldiff/htmldiff.css")))
+                style(rawHtml(readResource("htmldiff/htmldiff.css"))),
+                // Without the script, for instance where it is blocked, nothing is folded.
+                script(rawHtml("document.documentElement.classList.add('scripted')"))
             ),
             body(
                 header(
-                    span(span().withClass("del"), text(" deleted")),
-                    span(span().withClass("add"), text(" added")),
-                    span(span().withClass("mv"), text(" moved")),
-                    span(span().withClass("upd"), text(" updated")),
-                    span("Click a moved or updated node to show its counterpart · n: next change · Esc: clear")
-                            .withClass("help")
-                ).withClass("legend"),
-                main(
                     div(
-                        h2(srcFile.getName()),
-                        pre(rawHtml(builder.getSrcDiff()))
-                    ).withClass("pane"),
+                        button("‹ Previous").withType("button").withId("previous").withTitle("Previous change (p)"),
+                        button("Next ›").withType("button").withId("next").withTitle("Next change (n)"),
+                        span().withId("position"),
+                        button("Unfold all").withType("button").withId("unfold").withTitle("Unfold or fold (u)")
+                    ).withClass("controls"),
                     div(
-                        h2(dstFile.getName()),
-                        pre(rawHtml(builder.getDstDiff()))
-                    ).withClass("pane")
+                        span("deleted").withClass("del"),
+                        span("inserted").withClass("add"),
+                        span("moved").withClass("mv"),
+                        span("updated").withClass("upd")
+                    ).withClass("legend"),
+                    span("Click a moved or updated node, or press m, to go to its other side").withClass("help")
+                ),
+                table(
+                    colgroup(col().withClass("number"), col(), col().withClass("number"), col()),
+                    thead(tr(
+                        th(span(srcFile.getName()).withClass("tab")).attr("colspan", 2),
+                        th(span(dstFile.getName()).withClass("tab")).attr("colspan", 2)
+                    )),
+                    rawHtml(new HtmlDiffTable(alignedDiff).write())
                 ),
                 script(rawHtml(readResource("htmldiff/htmldiff.js")))
             )
