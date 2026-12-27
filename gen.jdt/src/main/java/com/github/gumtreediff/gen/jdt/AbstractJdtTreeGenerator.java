@@ -53,8 +53,28 @@ public abstract class AbstractJdtTreeGenerator extends TreeGenerator {
     }
 
     @Override
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     public TreeContext generate(Reader r) throws IOException {
+        char[] source = readerToCharArray(r);
+        ASTNode node = parse(source, null);
+        // JDT only accepts a module declaration in a file with this name, and the reader does not give the name.
+        if (isMalformed(node))
+            node = parse(source, "module-info.java");
+        if (isMalformed(node))
+            throw new SyntaxException(this, r, null);
+
+        IScanner scanner = ToolFactory.createScanner(false, false, false, false);
+        scanner.setSource(source);
+        AbstractJdtVisitor v = createVisitor(scanner);
+        node.accept(v);
+        return v.getTreeContext();
+    }
+
+    private static boolean isMalformed(ASTNode node) {
+        return (node.getFlags() & ASTNode.MALFORMED) != 0;
+    }
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private static ASTNode parse(char[] source, String fileName) {
         ASTParser parser = ASTParser.newParser(AST.getJLSLatest());
         parser.setKind(ASTParser.K_COMPILATION_UNIT);
         Map pOptions = JavaCore.getOptions();
@@ -63,16 +83,9 @@ public abstract class AbstractJdtTreeGenerator extends TreeGenerator {
         pOptions.put(JavaCore.COMPILER_SOURCE, JAVA_VERSION);
         pOptions.put(JavaCore.COMPILER_DOC_COMMENT_SUPPORT, JavaCore.ENABLED);
         parser.setCompilerOptions(pOptions);
-        char[] source = readerToCharArray(r);
         parser.setSource(source);
-        IScanner scanner = ToolFactory.createScanner(false, false, false, false);
-        scanner.setSource(source);
-        AbstractJdtVisitor v = createVisitor(scanner);
-        ASTNode node = parser.createAST(null);
-        if ((node.getFlags() & ASTNode.MALFORMED) != 0) // bitwise flag to check if the node has a syntax error
-            throw new SyntaxException(this, r, null);
-        node.accept(v);
-        return v.getTreeContext();
+        parser.setUnitName(fileName);
+        return parser.createAST(null);
     }
 
     protected abstract AbstractJdtVisitor createVisitor(IScanner scanner);

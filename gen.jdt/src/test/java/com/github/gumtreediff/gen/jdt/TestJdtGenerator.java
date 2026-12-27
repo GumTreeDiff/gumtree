@@ -21,6 +21,7 @@
 package com.github.gumtreediff.gen.jdt;
 
 import java.io.IOException;
+import java.util.stream.Stream;
 
 import com.github.gumtreediff.gen.SyntaxException;
 import com.github.gumtreediff.tree.*;
@@ -30,8 +31,12 @@ import org.eclipse.jdt.core.dom.AST;
 import org.eclipse.jdt.core.dom.ASTNode;
 import org.eclipse.jdt.core.dom.MethodInvocation;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 public class TestJdtGenerator {
     private static final Type COMPILATION_UNIT = AbstractJdtVisitor.nodeAsSymbol(ASTNode.COMPILATION_UNIT);
@@ -491,5 +496,41 @@ public class TestJdtGenerator {
                         EnumConstantDeclaration [24,25]
                             SimpleName: Y [24,25]""";
         assertEquals(expected, treeString);
+    }
+
+    static Stream<Arguments> provideDifferentCodes() {
+        return Stream.of(
+                arguments("class A { String s = \"\"\"\n    a\"\"\"; }", "class A { String s = \"\"\"\n    b\"\"\"; }"),
+                arguments("import a.B;", "import a.B.*;"),
+                arguments("class A { B<? extends C> b; }", "class A { B<? super C> b; }"),
+                arguments("module a { }", "open module a { }"),
+                arguments("module a { requires static b; }", "module a { requires transitive b; }"),
+                arguments("module a { exports b; }", "module a { opens b; }"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideDifferentCodes")
+    public void testDifferentCodesHaveDifferentTrees(String src, String dst) throws IOException {
+        Tree srcTree = new JdtTreeGenerator().generateFrom().string(src).getRoot();
+        Tree dstTree = new JdtTreeGenerator().generateFrom().string(dst).getRoot();
+        assertFalse(srcTree.isIsomorphicTo(dstTree), srcTree.toTreeString());
+    }
+
+    @Test
+    public void testModuleDeclaration() throws IOException {
+        String input = "open module a.b { requires transitive c; }";
+        String expected = """
+                CompilationUnit [0,42]
+                    ModuleDeclaration: open [0,42]
+                        QualifiedName: a.b [12,15]
+                        RequiresDirective [18,40]
+                            ModuleModifier: transitive [27,37]
+                            SimpleName: c [38,39]""";
+        assertEquals(expected, new JdtTreeGenerator().generateFrom().string(input).getRoot().toTreeString());
+    }
+
+    @Test
+    public void testBadSyntax() {
+        assertThrows(SyntaxException.class, () -> new JdtTreeGenerator().generateFrom().string("public clas Foo {}"));
     }
 }

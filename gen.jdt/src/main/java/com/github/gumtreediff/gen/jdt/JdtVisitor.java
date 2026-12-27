@@ -95,10 +95,12 @@ public class JdtVisitor  extends AbstractJdtVisitor {
             return ((Name) n).getFullyQualifiedName();
         else if (n instanceof PrimitiveType)
             return n.toString();
-        else if (n instanceof Modifier)
+        else if (n instanceof Modifier || n instanceof ModuleModifier)
             return n.toString();
         else if (n instanceof StringLiteral)
             return ((StringLiteral) n).getEscapedValue();
+        else if (n instanceof TextBlock)
+            return ((TextBlock) n).getEscapedValue();
         else if (n instanceof NumberLiteral)
             return ((NumberLiteral) n).getToken();
         else if (n instanceof CharacterLiteral)
@@ -107,8 +109,20 @@ public class JdtVisitor  extends AbstractJdtVisitor {
             return n.toString();
         else if (n instanceof TextElement)
             return n.toString();
+        else if (n instanceof ImportDeclaration)
+            return ((ImportDeclaration) n).isOnDemand() ? "*" : "";
+        else if (n instanceof WildcardType)
+            return getLabel((WildcardType) n);
+        else if (n instanceof ModuleDeclaration)
+            return ((ModuleDeclaration) n).isOpen() ? "open" : "";
         else
             return "";
+    }
+
+    private static String getLabel(WildcardType t) {
+        if (t.getBound() == null)
+            return "";
+        return t.isUpperBound() ? "extends" : "super";
     }
 
     @Override
