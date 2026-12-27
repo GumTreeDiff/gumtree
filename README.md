@@ -38,6 +38,38 @@ The tree diff shows the syntax trees behind it, with the mapped nodes on the sam
 
 ![Diff of the same Java file in the terminal](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/tuidiff.png)
 
+### In a single page
+
+`gumtree htmldiff` writes the diff of two files or two folders in one HTML file, that you can keep or send. It needs no server. With Git, it can show all your changes:
+
+```bash
+git config --global difftool.htmldiff.cmd 'gumtree htmldiff -o diff.html "$LOCAL" "$REMOTE"'
+git difftool --dir-diff --no-prompt --tool=htmldiff main
+```
+
+The page is `diff.html`, at the root of the repository. Until GumTree 5.0 is released, this needs the [nightly version](https://github.com/GumTreeDiff/gumtree/releases/tag/nightly).
+
+## In your pull requests
+
+This GitHub workflow compares each pull request with GumTree:
+
+```yaml
+name: GumTree diff
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  htmldiff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: GumTreeDiff/gumtree/.github/actions/htmldiff@main
+```
+
+The summary of its run has a link that opens the diff in the browser. Readers must be logged in to GitHub, and the page is deleted after 90 days by default. The [action](.github/actions/htmldiff/action.yml) describes its options.
+
 ## Supported languages
 
 We already deal with a wide range of languages: C, Java, JavaScript, Python, R, Ruby. Click [here](https://github.com/GumTreeDiff/gumtree/wiki/Languages) for more details about the language we support.
