@@ -58,7 +58,6 @@ public class TestTreeUtils {
     @Test
     public void testDepth() {
         Tree root = SampleTrees.getDummySrc();
-        System.out.println(root.toTreeString());
         assertEquals(0, root.getMetrics().depth);
         assertEquals(1, root.getChild(0).getMetrics().depth);
         assertEquals(2, root.getChild("0.0").getMetrics().depth);
@@ -69,7 +68,6 @@ public class TestTreeUtils {
     @Test
     public void testSize() {
         Tree root = SampleTrees.getDummySrc();
-        System.out.println(root.toTreeString());
         assertEquals(5, root.getMetrics().size);
         assertEquals(3, root.getChild(0).getMetrics().size);
         assertEquals(1, root.getChild("0.0").getMetrics().size);
@@ -95,7 +93,6 @@ public class TestTreeUtils {
     @Test
     public void testHash() {
         Tree root = SampleTrees.getDummySrc();
-        System.out.println(root.toTreeString());
         assertEquals(
                 H_AO
                         + BASE * H_BO

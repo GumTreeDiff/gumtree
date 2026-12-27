@@ -27,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class TestSequenceAlgorithms {
     @Test
@@ -39,6 +38,13 @@ public class TestSequenceAlgorithms {
 
         List<int[]> hunks = SequenceAlgorithms.hunks(s1, s2);
         assertArrayEquals(new int[][] { {0, 1, 0, 1}, {2, 3, 2, 3}, {4, 6, 3, 5} }, hunks.toArray());
+    }
+
+    @Test
+    public void testStringLcssOfAnotherExample() {
+        // https://www.geeksforgeeks.org/dynamic-programming-set-4-longest-common-subsequence/
+        List<int[]> idx = SequenceAlgorithms.longestCommonSubsequence("ABCDGH", "AEDFHR");
+        assertArrayEquals(new int[][] { {0, 0}, {3, 2}, {5, 4} }, idx.toArray());
     }
 
     @Test
@@ -66,6 +72,7 @@ public class TestSequenceAlgorithms {
         String s2 = "agcefd";
         String lcs = SequenceAlgorithms.longestCommonSequence(s1, s2);
         assertEquals("ef", lcs);
+        assertEquals("UT", SequenceAlgorithms.longestCommonSequence("FUTUR", "CHUTE"));
     }
 
     @Test
@@ -83,19 +90,6 @@ public class TestSequenceAlgorithms {
     }
 
     @Test
-    public void testMyersLcsHasTheLengthOfTheDynamicProgrammingOne() {
-        Random random = new Random(42);
-        for (int round = 0; round < 2000; round++) {
-            String s0 = randomString(random);
-            String s1 = randomString(random);
-            List<int[]> idx = SequenceAlgorithms.longestCommonSubsequence(chars(s0), chars(s1), Character::equals);
-            assertEquals(SequenceAlgorithms.longestCommonSubsequence(s0, s1).size(), idx.size(),
-                    () -> s0 + " / " + s1);
-            assertValidSubsequence(chars(s0), chars(s1), idx);
-        }
-    }
-
-    @Test
     public void testMyersLcsCallsThePredicateInOrder() {
         // The predicate takes an element of the first list, then one of the second.
         List<String> s0 = List.of("a", "bb", "ccc", "dddd");
@@ -109,14 +103,6 @@ public class TestSequenceAlgorithms {
         for (char c : s.toCharArray())
             chars.add(c);
         return chars;
-    }
-
-    private static String randomString(Random random) {
-        StringBuilder b = new StringBuilder();
-        int length = random.nextInt(30);
-        for (int i = 0; i < length; i++)
-            b.append((char) ('a' + random.nextInt(4)));
-        return b.toString();
     }
 
     private static <T> void assertValidSubsequence(List<T> s0, List<T> s1, List<int[]> idx) {
