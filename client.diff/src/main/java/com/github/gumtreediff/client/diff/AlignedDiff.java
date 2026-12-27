@@ -117,6 +117,7 @@ public final class AlignedDiff {
     /** Lays out a tree diff. */
     public AlignedDiff(String srcText, String dstText, Diff diff) {
         this(new SourceText(srcText), new SourceText(dstText), srcText.length(), dstText.length());
+        alignLines(new LineAnchors(src, dst, diff).find());
         collectChanges(diff);
         collectStops();
     }
@@ -124,6 +125,7 @@ public final class AlignedDiff {
     /** Lays out a diff of the lines, for the files that have no tree. */
     public AlignedDiff(String srcText, String dstText) {
         this(new SourceText(srcText), new SourceText(dstText), srcText.length(), dstText.length());
+        alignLines(List.of());
         collectLineChanges();
         collectStops();
     }
@@ -135,7 +137,6 @@ public final class AlignedDiff {
         dstKinds = new Kind[dstLength];
         srcRows = new int[src.lines().size()];
         dstRows = new int[dst.lines().size()];
-        alignLines();
     }
 
     public SourceText text(Side side) {
@@ -167,17 +168,39 @@ public final class AlignedDiff {
         return -1;
     }
 
-    private void alignLines() {
+    /** Puts the anchors on the same rows, and the identical lines between them. */
+    private void alignLines(List<Row> anchors) {
         int srcLine = 0;
         int dstLine = 0;
-        for (int[] match : SequenceAlgorithms.longestCommonSubsequence(src.lines(), dst.lines(),
-                (a, b) -> a.text().equals(b.text()))) {
-            addRows(srcLine, match[0], dstLine, match[1]);
-            addRow(match[0], match[1]);
-            srcLine = match[0] + 1;
-            dstLine = match[1] + 1;
+        for (Row anchor : anchors) {
+            alignIdenticalLines(srcLine, anchor.src(), dstLine, anchor.dst());
+            addRow(anchor.src(), anchor.dst());
+            srcLine = anchor.src() + 1;
+            dstLine = anchor.dst() + 1;
         }
-        addRows(srcLine, srcRows.length, dstLine, dstRows.length);
+        alignIdenticalLines(srcLine, srcRows.length, dstLine, dstRows.length);
+    }
+
+    private void alignIdenticalLines(int srcStart, int srcLimit, int dstStart, int dstLimit) {
+        // The last lines first, so that the blank lines stay with the code that follows them.
+        int srcEnd = srcLimit;
+        int dstEnd = dstLimit;
+        while (srcEnd > srcStart && dstEnd > dstStart
+                && src.lines().get(srcEnd - 1).text().equals(dst.lines().get(dstEnd - 1).text())) {
+            srcEnd--;
+            dstEnd--;
+        }
+        int srcLine = srcStart;
+        int dstLine = dstStart;
+        for (int[] match : SequenceAlgorithms.longestCommonSubsequence(src.lines().subList(srcStart, srcEnd),
+                dst.lines().subList(dstStart, dstEnd), (a, b) -> a.text().equals(b.text()))) {
+            addRows(srcLine, srcStart + match[0], dstLine, dstStart + match[1]);
+            addRow(srcStart + match[0], dstStart + match[1]);
+            srcLine = srcStart + match[0] + 1;
+            dstLine = dstStart + match[1] + 1;
+        }
+        addRows(srcLine, srcEnd, dstLine, dstEnd);
+        addRows(srcEnd, srcLimit, dstEnd, dstLimit);
     }
 
     private void addRows(int srcLine, int srcEnd, int dstLine, int dstEnd) {
