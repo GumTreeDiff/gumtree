@@ -1,6 +1,5 @@
 plugins {
     id 'java-conv'
-    id 'maven-conv'
 }
 
 description = 'GumTree terminal user interface.'
