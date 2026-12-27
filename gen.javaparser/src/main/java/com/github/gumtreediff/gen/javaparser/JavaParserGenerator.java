@@ -25,8 +25,10 @@ import com.github.gumtreediff.gen.SyntaxException;
 import com.github.gumtreediff.gen.TreeGenerator;
 import com.github.gumtreediff.io.LineReader;
 import com.github.gumtreediff.tree.TreeContext;
+import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseProblemException;
-import com.github.javaparser.StaticJavaParser;
+import com.github.javaparser.ParseResult;
+import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.CompilationUnit;
 
 import java.io.IOException;
@@ -34,18 +36,19 @@ import java.io.Reader;
 
 @Register(id = "java-javaparser", accept = "\\.java$", priority = Registry.Priority.HIGH)
 public class JavaParserGenerator extends TreeGenerator {
+    // Without it, JavaParser rejects the syntax added since Java 11.
+    private static final ParserConfiguration.LanguageLevel LEVEL = ParserConfiguration.LanguageLevel.BLEEDING_EDGE;
 
     @Override
     public TreeContext generate(Reader r) throws IOException {
         LineReader lr = new LineReader(r);
-        try {
-            CompilationUnit cu = StaticJavaParser.parse(lr);
-            JavaParserVisitor v = new JavaParserVisitor(lr);
-            v.visitPreOrder(cu);
-            return v.getTreeContext();
-        }
-        catch (ParseProblemException e) {
-            throw new SyntaxException(this, r, e);
-        }
+        ParserConfiguration configuration = new ParserConfiguration().setLanguageLevel(LEVEL);
+        ParseResult<CompilationUnit> result = new JavaParser(configuration).parse(lr);
+        if (!result.isSuccessful())
+            throw new SyntaxException(this, r, new ParseProblemException(result.getProblems()));
+
+        JavaParserVisitor v = new JavaParserVisitor(lr);
+        v.visitPreOrder(result.getResult().get());
+        return v.getTreeContext();
     }
 }

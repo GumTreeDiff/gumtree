@@ -25,16 +25,29 @@ import com.github.gumtreediff.tree.Type;
 import com.github.gumtreediff.tree.TypeSet;
 import com.github.gumtreediff.tree.TreeContext;
 import com.github.javaparser.Position;
+import com.github.javaparser.ast.ImportDeclaration;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
+import com.github.javaparser.ast.body.InitializerDeclaration;
+import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.expr.*;
+import com.github.javaparser.ast.modules.ModuleDeclaration;
+import com.github.javaparser.ast.nodeTypes.NodeWithExtends;
+import com.github.javaparser.ast.nodeTypes.NodeWithImplements;
+import com.github.javaparser.ast.stmt.ExplicitConstructorInvocationStmt;
+import com.github.javaparser.ast.stmt.SwitchEntry;
+import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.PrimitiveType;
+import com.github.javaparser.ast.type.WildcardType;
 import com.github.javaparser.ast.visitor.TreeVisitor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.NoSuchElementException;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 public class JavaParserVisitor extends TreeVisitor {
 
@@ -57,52 +70,98 @@ public class JavaParserVisitor extends TreeVisitor {
     @Override
     public void visitPreOrder(Node node) {
         process(node);
-        new ArrayList<>(node.getChildNodes()).forEach(this::visitPreOrder);
+        Map<Node, NodeList<ClassOrInterfaceType>> clauses = clauses(node);
+        for (Node child : new ArrayList<>(node.getChildNodes())) {
+            NodeList<ClassOrInterfaceType> clause = clauses.get(child);
+            if (clause == null)
+                visitPreOrder(child);
+            else if (clause.get(0) == child)
+                visitClause(clauseType(node, clause), clause);
+        }
         if (trees.size() > 0 && node.getRange().isPresent())
             trees.pop();
     }
 
+    /**
+     * Return the types listed after extends, implements and permits, with the list each one belongs to.
+     * JavaParser puts them all directly under the declaration, where nothing tells them apart.
+     */
+    private static Map<Node, NodeList<ClassOrInterfaceType>> clauses(Node node) {
+        Map<Node, NodeList<ClassOrInterfaceType>> clauses = new IdentityHashMap<>();
+        if (node instanceof NodeWithExtends<?> declaration)
+            declaration.getExtendedTypes().forEach(t -> clauses.put(t, declaration.getExtendedTypes()));
+        if (node instanceof NodeWithImplements<?> declaration)
+            declaration.getImplementedTypes().forEach(t -> clauses.put(t, declaration.getImplementedTypes()));
+        if (node instanceof ClassOrInterfaceDeclaration declaration)
+            declaration.getPermittedTypes().forEach(t -> clauses.put(t, declaration.getPermittedTypes()));
+        return clauses;
+    }
+
+    private static String clauseType(Node node, NodeList<ClassOrInterfaceType> clause) {
+        if (node instanceof NodeWithExtends<?> declaration && declaration.getExtendedTypes() == clause)
+            return "ExtendedTypes";
+        if (node instanceof NodeWithImplements<?> declaration && declaration.getImplementedTypes() == clause)
+            return "ImplementedTypes";
+        return "PermittedTypes";
+    }
+
+    private void visitClause(String type, NodeList<ClassOrInterfaceType> clause) {
+        Position begin = clause.get(0).getRange().get().begin;
+        Position end = clause.get(clause.size() - 1).getRange().get().end;
+        push(TypeSet.type(type), "", begin, end);
+        clause.forEach(this::visitPreOrder);
+        trees.pop();
+    }
+
     @Override
     public void process(Node node) {
-        String label = "";
-        if (node instanceof Name)
-            label = ((Name) node).getIdentifier(); //FIXME: might be better to flatten name hierarchies.
-        else if (node instanceof SimpleName)
-            label = ((SimpleName) node).getIdentifier();
-        else if (node instanceof StringLiteralExpr)
-            label = ((StringLiteralExpr) node).asString();
-        else if (node instanceof BooleanLiteralExpr)
-            label = Boolean.toString(((BooleanLiteralExpr) node).getValue());
-        else if (node instanceof LiteralStringValueExpr)
-            label = ((LiteralStringValueExpr) node).getValue();
-        else if (node instanceof PrimitiveType)
-            label = ((PrimitiveType) node).asString();
-        else if (node instanceof Modifier)
-            label = ((Modifier) node).getKeyword().asString();
+        pushNode(node, label(node));
+    }
 
-        pushNode(node, label);
+    /**
+     * Return what distinguishes the node from the others of the same type, and that its children do not show.
+     */
+    private static String label(Node node) {
+        return switch (node) {
+            case Name n -> n.getIdentifier(); //FIXME: might be better to flatten name hierarchies.
+            case SimpleName n -> n.getIdentifier();
+            case StringLiteralExpr n -> n.asString();
+            case BooleanLiteralExpr n -> Boolean.toString(n.getValue());
+            case LiteralStringValueExpr n -> n.getValue();
+            case PrimitiveType n -> n.asString();
+            case Modifier n -> n.getKeyword().asString();
+            case BinaryExpr n -> n.getOperator().asString();
+            case AssignExpr n -> n.getOperator().asString();
+            // Tells i++ from ++i.
+            case UnaryExpr n -> (n.getOperator().isPostfix() ? "_" : "") + n.getOperator().asString();
+            case MethodReferenceExpr n -> n.getIdentifier();
+            case ImportDeclaration n -> (n.isStatic() ? "static" : "") + (n.isAsterisk() ? "*" : "");
+            case ModuleDeclaration n -> n.isOpen() ? "open" : "";
+            case ClassOrInterfaceDeclaration n -> n.isInterface() ? "interface" : "class";
+            case InitializerDeclaration n -> n.isStatic() ? "static" : "";
+            case Parameter n -> n.isVarArgs() ? "..." : "";
+            case WildcardType n -> n.getExtendedType().isPresent() ? "extends"
+                    : n.getSuperType().isPresent() ? "super" : "";
+            case ExplicitConstructorInvocationStmt n -> n.isThis() ? "this" : "super";
+            case SwitchEntry n -> (n.isDefault() ? "default" : "case")
+                    + (n.getType() == SwitchEntry.Type.STATEMENT_GROUP ? ":" : "->");
+            default -> "";
+        };
     }
 
     protected void pushNode(Node n, String label) {
-        try {
-            Position begin = n.getRange().get().begin;
-            Position end = n.getRange().get().end;
-            int startPos = reader.offsetFor(begin.line, begin.column);
-            int length = reader.offsetFor(end.line, end.column + 1) - startPos;
-            push(nodeAsSymbol(n), label, startPos, length);
-        }
-        catch (NoSuchElementException ignore) { }
-
+        n.getRange().ifPresent(range -> push(nodeAsSymbol(n), label, range.begin, range.end));
     }
 
     protected Type nodeAsSymbol(Node n) {
         return TypeSet.type(n.getClass().getSimpleName());
     }
 
-    private void push(Type type, String label, int startPosition, int length) {
+    private void push(Type type, String label, Position begin, Position end) {
+        int startPos = reader.offsetFor(begin.line, begin.column);
         Tree t = context.createTree(type, label);
-        t.setPos(startPosition);
-        t.setLength(length);
+        t.setPos(startPos);
+        t.setLength(reader.offsetFor(end.line, end.column + 1) - startPos);
 
         if (trees.isEmpty())
             context.setRoot(t);

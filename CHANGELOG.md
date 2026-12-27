@@ -24,6 +24,8 @@
 * Add a Kotlin script generator (`kotlin-script-psi`) for `.kts` files, including Gradle build files (`.gradle.kts`)
 * Add a Groovy generator (`groovy-apache`) for `.groovy` files and Gradle build files (`.gradle`), based on the parser of Apache Groovy
 * The distribution leaves out the code of the libraries that GumTree does not use
+* The JavaParser generator (`java-javaparser`) accepts the syntax added since Java 11, such as records
+* Fix the JavaParser generator, which ignored many changes, such as those of the operators or from `extends` to `implements`
 * Depend on `fastutil-core` instead of the full `fastutil`, which makes the distribution about 17 MB smaller
 * Fix the matchers mapping two nodes to the same one, and the edit script missing a deletion, when a whole file is nested in the other version
 * Fix the matchers crashing when a whole file is copied several times in the other version
