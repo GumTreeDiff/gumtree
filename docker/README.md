@@ -2,7 +2,7 @@
 
 ## Installation
 
-You can directly pull a version of latest GumTree's image from Docker Hub via the command `docker pull gumtreediff/gumtree`.
+You can directly pull the image of the latest GumTree release from Docker Hub via the command `docker pull gumtreediff/gumtree`. Since GumTree 5.0.0, each release also has its own tag, for instance `gumtreediff/gumtree:5.0.0`.
 
 You can also compile the image on your machine. Go to the root GumTree's folder and compile the image: `docker build . -f docker/Dockerfile -t gumtreediff/gumtree`.
 

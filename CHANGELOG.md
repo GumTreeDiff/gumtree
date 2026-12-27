@@ -9,6 +9,7 @@
 * `htmldiff` aligns the lines of both files, numbers them, folds the unchanged ones and has buttons and shortcuts to visit the changes, still in a single page
 * `htmldiff` compares folders, with the list of the changed files and all their diffs in one page (`--no-far-lines` makes it smaller)
 * `htmldiff` compares the lines of the files that have no tree generator or that cannot be parsed, instead of failing
+* The Docker image is published for each release, with a tag for its version, and `latest` is the last release instead of the last nightly build
 * A GitHub action, `.github/actions/htmldiff`, shows the changes of a pull request in an `htmldiff` page
 * The nodes selected in the code diff of `webdiff` keep the color of their change
 * **Breaking:** `HtmlDiffView.build` takes the changed files as `FileEntry` objects, and a function computing their diffs

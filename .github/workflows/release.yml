@@ -94,6 +94,17 @@ jobs:
           ORG_GRADLE_PROJECT_gumtreeKey: ${{ secrets.GUMTREE_KEY }}
           ORG_GRADLE_PROJECT_gumtreeKeyPassphrase: ${{ secrets.GUMTREE_KEY_PASSPHRASE }}
 
+  docker:
+    needs: [ version, publish-maven ]
+    uses: ./.github/workflows/reusable-docker.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    permissions:
+      contents: read
+
   github-release:
     needs: [ build, publish-maven ]
     runs-on: ubuntu-24.04
