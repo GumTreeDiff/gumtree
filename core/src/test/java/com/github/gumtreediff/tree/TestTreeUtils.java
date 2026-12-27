@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import com.github.gumtreediff.test.SampleTrees;
 import org.junit.jupiter.api.Test;
@@ -145,87 +146,46 @@ public class TestTreeUtils {
     }
 
     @Test
+    public void testPreOrder() {
+        checkPreOrder(node("0", "a"), "a");
+        checkPreOrder(SampleTrees.getDummySrc(), "a", "b", "c", "d", "e");
+        checkPreOrder(SampleTrees.getDummyDst(), "a", "f", "b", "c", "d", "h", "i", "j");
+        checkPreOrder(getBigTree(), "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m");
+    }
+
+    @Test
     public void testPostOrder() {
-        Tree src = SampleTrees.getDummySrc();
-        List<Tree> lst = TreeUtils.postOrder(src);
-        Iterator<Tree> it = TreeUtils.postOrderIterator(src);
-        compareListIterator(lst, it);
+        checkPostOrder(node("0", "a"), "a");
+        checkPostOrder(SampleTrees.getDummySrc(), "c", "d", "b", "e", "a");
+        checkPostOrder(SampleTrees.getDummyDst(), "c", "d", "h", "b", "f", "j", "i", "a");
+        checkPostOrder(getBigTree(), "c", "d", "b", "e", "i", "j", "k", "h", "g", "m", "l", "f", "a");
     }
 
     @Test
-    public void testPostOrder2() {
-        Tree dst = SampleTrees.getDummyDst();
-        List<Tree> lst = TreeUtils.postOrder(dst);
-        Iterator<Tree> it = TreeUtils.postOrderIterator(dst);
-        compareListIterator(lst, it);
+    public void testBreadthFirst() {
+        checkBreadthFirst(node("0", "a"), "a");
+        checkBreadthFirst(SampleTrees.getDummySrc(), "a", "b", "e", "c", "d");
+        checkBreadthFirst(SampleTrees.getDummyDst(), "a", "f", "i", "b", "j", "c", "d", "h");
+        checkBreadthFirst(getBigTree(), "a", "b", "e", "f", "c", "d", "g", "l", "h", "m", "i", "j", "k");
     }
 
-    @Test
-    public void testPostOrder3() {
-        Tree big = getBigTree();
-        List<Tree> lst = TreeUtils.postOrder(big);
-        Iterator<Tree> it = TreeUtils.postOrderIterator(big);
-        compareListIterator(lst, it);
+    private static void checkPreOrder(Tree tree, String... expected) {
+        checkOrder(TreeUtils.preOrder(tree), TreeUtils.preOrderIterator(tree), expected);
     }
 
-    @Test
-    public void testBfs() {
-        Tree src = SampleTrees.getDummySrc();
-        List<Tree> lst = TreeUtils.breadthFirst(src);
-        Iterator<Tree> it = TreeUtils.breadthFirstIterator(src);
-        compareListIterator(lst, it);
+    private static void checkPostOrder(Tree tree, String... expected) {
+        checkOrder(TreeUtils.postOrder(tree), TreeUtils.postOrderIterator(tree), expected);
     }
 
-    @Test
-    public void testBfsList() {
-        Tree src = SampleTrees.getDummySrc();
-        Tree dst = SampleTrees.getDummyDst();
-        Tree big = getBigTree();
-        compareListIterator(TreeUtils.breadthFirstIterator(src), "a", "b", "e", "c", "d");
-        compareListIterator(TreeUtils.breadthFirstIterator(dst), "a", "f", "i", "b", "j", "c", "d", "h");
-        compareListIterator(TreeUtils.breadthFirstIterator(big), "a", "b", "e", "f", "c",
-                "d", "g", "l", "h", "m", "i", "j", "k");
+    private static void checkBreadthFirst(Tree tree, String... expected) {
+        checkOrder(TreeUtils.breadthFirst(tree), TreeUtils.breadthFirstIterator(tree), expected);
     }
 
-    @Test
-    public void testPreOrderList() {
-        Tree src = SampleTrees.getDummySrc();
-        Tree dst = SampleTrees.getDummyDst();
-        Tree big = getBigTree();
-        compareListIterator(TreeUtils.preOrderIterator(src), "a", "b", "c", "d", "e");
-        compareListIterator(TreeUtils.preOrderIterator(dst), "a", "f", "b", "c", "d", "h", "i", "j");
-        compareListIterator(TreeUtils.preOrderIterator(big), "a", "b", "c", "d", "e",
-                "f", "g", "h", "i", "j", "k", "l", "m");
-    }
-
-    void compareListIterator(List<Tree> lst, Iterator<Tree> it) {
-        for (Tree i: lst) {
-            assertEquals(i, it.next());
-        }
-        assertFalse(it.hasNext());
-    }
-
-    void compareListIterator(Iterator<Tree> it, String... expected) {
-        for (String e: expected) {
-            Tree n = it.next();
-            assertEquals(e, n.getLabel());
-        }
-        assertFalse(it.hasNext(),"Iterator has next");
-    }
-
-    @Test
-    public void testBfs2() {
-        Tree dst = SampleTrees.getDummyDst();
-        List<Tree> lst = TreeUtils.breadthFirst(dst);
-        Iterator<Tree> it = TreeUtils.breadthFirstIterator(dst);
-        compareListIterator(lst, it);
-    }
-
-    @Test
-    public void testBfs3() {
-        Tree big = SampleTrees.getDummySrc();
-        List<Tree> lst = TreeUtils.breadthFirst(big);
-        Iterator<Tree> it = TreeUtils.breadthFirstIterator(big);
-        compareListIterator(lst, it);
+    private static void checkOrder(List<Tree> list, Iterator<Tree> iterator, String... expected) {
+        assertEquals(List.of(expected), list.stream().map(Tree::getLabel).toList());
+        for (Tree tree : list)
+            assertSame(tree, iterator.next());
+        assertFalse(iterator.hasNext());
+        assertThrows(NoSuchElementException.class, iterator::next);
     }
 }

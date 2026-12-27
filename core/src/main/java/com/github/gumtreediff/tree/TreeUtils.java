@@ -60,13 +60,9 @@ public final class TreeUtils {
      */
     public static List<Tree> breadthFirst(Tree tree) {
         List<Tree> trees = new ArrayList<>();
-        List<Tree> currents = new ArrayList<>();
-        currents.add(tree);
-        while (currents.size() > 0) {
-            Tree c = currents.remove(0);
-            trees.add(c);
-            currents.addAll(c.getChildren());
-        }
+        trees.add(tree);
+        for (int i = 0; i < trees.size(); i++) // the list grows while its nodes are visited
+            trees.addAll(trees.get(i).getChildren());
         return trees;
     }
 
@@ -106,11 +102,6 @@ public final class TreeUtils {
                 List<Tree> children = item.getChildren();
                 if (!children.isEmpty())
                     fifo.addLast(children.iterator());
-            }
-
-            @Override
-            public void remove() {
-                throw new UnsupportedOperationException();
             }
         };
     }
@@ -169,11 +160,6 @@ public final class TreeUtils {
                 stack.push(new Pair<>(item, it));
                 return it;
             }
-
-            @Override
-            public void remove() {
-                throw new UnsupportedOperationException();
-            }
         };
     }
 
@@ -210,11 +196,6 @@ public final class TreeUtils {
             private void push(Tree tree) {
                 if (!tree.isLeaf())
                     stack.push(tree.getChildren().iterator());
-            }
-
-            @Override
-            public void remove() {
-                throw new UnsupportedOperationException();
             }
         };
     }
