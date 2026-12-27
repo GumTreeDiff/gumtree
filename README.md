@@ -49,6 +49,8 @@ git difftool --dir-diff --no-prompt --tool=htmldiff main
 
 The page is `diff.html`, at the root of the repository. Until GumTree 5.0 is released, this needs the [nightly version](https://github.com/GumTreeDiff/gumtree/releases/tag/nightly).
 
+![Diff of the same Java file in an HTML page](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/htmldiff.png)
+
 ## In your pull requests
 
 This GitHub workflow compares each pull request with GumTree:
