@@ -39,6 +39,7 @@ public abstract class Action {
 
     public abstract String getName();
 
+    @Override
     public boolean equals(Object o) {
         if (o == this)
             return true;
@@ -48,5 +49,11 @@ public abstract class Action {
             return false;
 
         return node == ((Action) o).node;
+    }
+
+    /** Subclasses compare more in equals, but equal actions always have the same type and node. */
+    @Override
+    public int hashCode() {
+        return 31 * getClass().hashCode() + System.identityHashCode(node);
     }
 }

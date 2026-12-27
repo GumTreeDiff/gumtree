@@ -27,6 +27,7 @@
 * Generate edit scripts much faster when a node has thousands of children
 * Fix `InsertDeleteChawatheScriptGenerator`, whose scripts could insert or delete a node twice
 * Fix `textdiff` crashing in JSON and XML when a whole tree is inserted as the root
+* Fix `Action`, which had no `hashCode`: equal actions were duplicated in a `HashSet`
 * `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
 * Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-mutual`, `gumtree-pq` and `gumtree-hybrid` although they use it
 * Fix the edit script generator and the webdiff label highlighting running out of memory on long sequences: they use Myers' LCS algorithm, in linear space
