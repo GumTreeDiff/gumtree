@@ -55,6 +55,15 @@ GumTree is a Gradle multi-project Java application. A normal diff flows through 
 - `dist` assembles the runnable CLI using `com.github.gumtreediff.client.Run` as its application entry point. Its Shadow distribution packages the selected generators and clients into the GumTree command-line archive.
 - `benchmark` is a separate runner over Defects4J, GitHub Java/Python, and BugsInPy datasets and can generate a standalone HTML analysis report.
 
+A module chooses where it is distributed, with one line for each place:
+
+| Place | Modules | Set in |
+|---|---|---|
+| Maven Central | those applying `maven-conv` | the `plugins` of their own `build.gradle` |
+| ZIP of the GitHub releases, and Docker image, which have the same content | the dependencies of `dist` | `dist/build.gradle` |
+
+The exceptions are deliberate. `client.tui` is not on Maven, as it only holds a program. `gen.antlr4` is only on Maven, as a base class for other projects. `benchmark` is in neither. A module on Maven can only depend on others that are there too, which `verifyPublishedDependencies` (part of `check`) verifies. `release.yml` publishes the releases on GitHub and Maven Central, and `nightly.yml` publishes the nightly release, the Maven snapshots and the Docker image.
+
 The project graph is declared in `settings.gradle`. New modules must be included there; a generator or client also needs to be added to the relevant `dist` dependencies if it is expected to be available in the packaged CLI.
 
 ## Repository-specific conventions

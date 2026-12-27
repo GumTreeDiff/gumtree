@@ -61,3 +61,22 @@ signing {
     useInMemoryPgpKeys(findProperty("gumtreeKey"), findProperty("gumtreeKeyPassphrase"))
     sign publishing.publications.gumtreeDist
 }
+
+// The POM of a published module refers to the modules it depends on: they have to be published too.
+def verifyPublishedDependencies = tasks.register('verifyPublishedDependencies') {
+    group = 'verification'
+    description = 'Verifies that the module only depends on published modules.'
+    def module = project.path
+    // Read when the task is created for a build, once all the projects are configured.
+    def unpublished = configurations.runtimeClasspath.allDependencies.withType(ProjectDependency)*.path
+            .findAll { !rootProject.project(it).plugins.hasPlugin('maven-publish') }
+    doLast {
+        if (!unpublished.isEmpty())
+            throw new GradleException("${module} is published on Maven, but depends on modules that are not: "
+                    + "${unpublished.join(', ')}. Remove the dependency, or apply 'maven-conv' to them.")
+    }
+}
+
+tasks.named('check') {
+    dependsOn verifyPublishedDependencies
+}
