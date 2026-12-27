@@ -18,13 +18,25 @@ To use GumTree, you can start by consulting the [Getting Started](https://github
 
 ## Screenshots
 
-### The directory diff viewer
+### In the browser
 
-![Directory comparator view](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/screenshot-0.png)
+`gumtree webdiff` compares two files or two folders. For folders, it lists the changed files and finds the renamed ones:
 
-### The file diff viewer
+![List of the changed files of two folders](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/screenshot-0.png)
 
-![Diff view on a Java file](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/screenshot-2.png)
+The code diff colors the deleted, added, moved and updated code:
+
+![Code diff of a Java file where a method is extracted](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/screenshot-2.png)
+
+The tree diff shows the syntax trees behind it, with the mapped nodes on the same row:
+
+![Tree diff of the same Java file, above its code](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/tree-diff.png)
+
+### In the terminal
+
+`gumtree tuidiff` shows the same changes without leaving the terminal:
+
+![Diff of the same Java file in the terminal](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/tuidiff.png)
 
 ## Supported languages
 
