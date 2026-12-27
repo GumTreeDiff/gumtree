@@ -22,8 +22,11 @@ package com.github.gumtreediff.actions.model;
 
 import com.github.gumtreediff.tree.Tree;
 
+/**
+ * An immutable edit action on a node.
+ */
 public abstract class Action {
-    protected Tree node;
+    protected final Tree node;
 
     public Action(Tree node) {
         this.node = node;
@@ -31,10 +34,6 @@ public abstract class Action {
 
     public Tree getNode() {
         return node;
-    }
-
-    public void setNode(Tree node) {
-        this.node = node;
     }
 
     public abstract String getName();

@@ -22,9 +22,9 @@ package com.github.gumtreediff.actions.model;
 import com.github.gumtreediff.tree.Tree;
 
 public abstract class TreeAddition extends TreeAction {
-    protected Tree parent;
+    protected final Tree parent;
 
-    protected int pos;
+    protected final int pos;
 
     public TreeAddition(Tree node, Tree parent, int pos) {
         super(node);

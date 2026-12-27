@@ -23,7 +23,7 @@ package com.github.gumtreediff.actions.model;
 import com.github.gumtreediff.tree.Tree;
 
 public class Update extends Action {
-    private String value;
+    private final String value;
 
     public Update(Tree node, String value) {
         super(node);
