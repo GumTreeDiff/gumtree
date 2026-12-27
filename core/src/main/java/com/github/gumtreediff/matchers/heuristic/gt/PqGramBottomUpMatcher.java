@@ -108,10 +108,10 @@ public class PqGramBottomUpMatcher extends SimpleBottomUpMatcher {
 
     private Candidate bestCandidate(Tree source, MappingStore mappings) {
         Candidate best = null;
-        int sourceSize = source.getDescendants().size();
+        int sourceSize = source.getMetrics().size - 1;
         for (Tree destination : getDstCandidates(mappings, source)) {
             double threshold = Double.isNaN(simThreshold)
-                    ? 1D / (1D + Math.log(destination.getDescendants().size() + sourceSize))
+                    ? 1D / (1D + Math.log(destination.getMetrics().size - 1 + sourceSize))
                     : simThreshold;
             double structuralSimilarity = SimilarityMetrics.chawatheSimilarity(source, destination, mappings);
             if (structuralSimilarity < threshold)
