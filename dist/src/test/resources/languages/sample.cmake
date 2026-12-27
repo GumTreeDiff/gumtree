@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(sample CXX)
+if(WIN32)
+  add_executable(sample main.cpp)
+endif()

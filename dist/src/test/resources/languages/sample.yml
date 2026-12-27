@@ -1,0 +1,9 @@
+# A comment
+name: &n sample
+copy: *n
+items:
+  - 1
+  - {a: b, c: [d, "e"]}
+text: |
+  several
+  lines

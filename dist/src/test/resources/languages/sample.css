@@ -1,0 +1,8 @@
+@import url("base.css");
+@charset "utf-8";
+:root { --main: #06c; }
+/* Links */
+a:hover, ul > li.item::before { color: rgba(0, 0, 0, .5); margin: 0 auto !important; width: calc(100% - 2em); }
+@media screen and (max-width: 600px) { .menu { display: none; background: url(a.png) no-repeat; } }
+@font-face { font-family: "Mono"; src: url("mono.woff2"); }
+@keyframes move { from { top: 0; } to { top: 10px; } }

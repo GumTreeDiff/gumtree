@@ -1,30 +1,44 @@
 plugins {
     id 'java-conv'
+    id 'java-library'
     id 'com.gradleup.shadow' version '9.6.1'
     id 'application'
 }
 
 description = 'GumTree distribution.'
 
+// The modules must be api dependencies: minimize, below, looks for the classes that
+// they use, and would remove their own classes otherwise.
 dependencies {
-    implementation project(':core')
-    implementation project(':client')
-    implementation project(':client.diff')
-    implementation project(':client.tui')
-    implementation project(':gen.cdt')
-    implementation project(':gen.css')
-    implementation project(':gen.groovy')
-    implementation project(':gen.javaparser')
-    implementation project(':gen.jdt')
-    implementation project(':gen.json')
-    implementation project(':gen.srcml')
-    implementation project(':gen.kotlin')
-    implementation project(':gen.treesitter-ng')
-    implementation project(':gen.xml')
-    implementation project(':gen.yaml')
+    api project(':core')
+    api project(':client')
+    api project(':client.diff')
+    api project(':client.tui')
+    api project(':gen.cdt')
+    api project(':gen.css')
+    api project(':gen.groovy')
+    api project(':gen.javaparser')
+    api project(':gen.jdt')
+    api project(':gen.json')
+    api project(':gen.srcml')
+    api project(':gen.kotlin')
+    api project(':gen.treesitter-ng')
+    api project(':gen.xml')
+    api project(':gen.yaml')
 }
 
 shadowJar {
+    // Leave out the classes of the libraries that nothing refers to, such as the code
+    // generation of the Kotlin compiler. It does not see the classes loaded by their
+    // name, or listed in META-INF/services: the libraries that do so are kept whole
+    // here when they are small, and gen.kotlin has a LoadedByName class for the
+    // Kotlin compiler. TestMinimizedJar checks the result.
+    minimize {
+        exclude(dependency('com.helger:ph-css:.*'))
+        exclude(dependency('dev.tamboui:.*:.*'))
+        exclude(dependency('io.github.bonede:.*:.*'))
+    }
+
     archiveBaseName.set('gumtree')
     archiveClassifier.set('')
     archiveVersion.set('')
@@ -114,6 +128,19 @@ shadowDistTar.enabled = false
 jar.enabled = false
 
 build.finalizedBy installShadowDist
+
+// TestMinimizedJar compares the trees built with the jar and with the complete libraries.
+test {
+    def jarFile = shadowJar.archiveFile
+    def testClasses = sourceSets.test.output.classesDirs
+    def samples = file('src/test/resources/languages')
+    inputs.file(jarFile)
+    doFirst {
+        systemProperty 'gumtree.dist.jar', jarFile.get().asFile.path
+        systemProperty 'gumtree.dist.testClasses', testClasses.asPath
+        systemProperty 'gumtree.dist.samples', samples.path
+    }
+}
 
 // Verifies that the shadow jar keeps the classindex indexes usable for plugin
 // discovery. Guards against shadow plugin upgrades silently breaking the
