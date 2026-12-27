@@ -20,8 +20,6 @@
 package com.github.gumtreediff.matchers;
 
 import com.github.gumtreediff.tree.Tree;
-import com.github.gumtreediff.tree.DefaultTree;
-import com.github.gumtreediff.tree.TypeSet;
 
 import org.junit.jupiter.api.Test;
 
@@ -159,37 +157,5 @@ public class TestMappingStore {
                 assertSame(t, store.getDstForSrc(store.getSrcForDst(t)));
             else
                 assertNull(store.getSrcForDst(t));
-    }
-
-    @Test
-    public void testMultiMappingStore() {
-        MultiMappingStore ms = new MultiMappingStore();
-        Tree t1 = new DefaultTree(TypeSet.type("foo"));
-        Tree t2 = new DefaultTree(TypeSet.type("foo"));
-        ms.addMapping(t1, t2);
-        assertEquals(1, ms.size());
-        assertTrue(ms.has(t1, t2));
-        assertTrue(ms.isSrcUnique(t1));
-        assertTrue(ms.isDstUnique(t2));
-        Tree t3 = new DefaultTree(TypeSet.type("foo"));
-        Tree t4 = new DefaultTree(TypeSet.type("foo"));
-        ms.addMapping(t3, t4);
-        assertEquals(2, ms.size());
-        assertTrue(ms.has(t3, t4));
-        assertTrue(ms.isSrcUnique(t3));
-        assertTrue(ms.isDstUnique(t4));
-        ms.addMapping(t1, t4);
-        assertEquals(3, ms.size());
-        assertTrue(ms.has(t1, t4));
-        assertFalse(ms.isSrcUnique(t1));
-        assertFalse(ms.isDstUnique(t4));
-        assertTrue(ms.isSrcUnique(t3));
-        assertTrue(ms.isDstUnique(t2));
-        ms.removeMapping(t1, t4);
-        assertEquals(2, ms.size());
-        assertTrue(ms.isSrcUnique(t1));
-        assertTrue(ms.isDstUnique(t2));
-        assertTrue(ms.isSrcUnique(t3));
-        assertTrue(ms.isDstUnique(t4));
     }
 }

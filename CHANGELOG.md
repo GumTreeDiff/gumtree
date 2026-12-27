@@ -21,6 +21,7 @@
 * **Breaking:** `MappingStore.addMapping` throws an `IllegalArgumentException` when a node is already mapped to another one, and `removeMapping` ignores nodes that are not mapped together
 * **Breaking:** Remove `MappingStore.hasUnmappedSrcChildren` and `hasUnmappedDstChildren`, which GumTree no longer used
 * **Breaking:** Remove `MatrixDebugger`, which GumTree did not use
+* **Breaking:** Remove `MultiMappingStore`, which GumTree no longer used
 * Fix the edit script, which missed the update or the move of the root, and some deletions when the roots are not mapped
 * Fix `InsertDeleteChawatheScriptGenerator`, whose scripts could insert or delete a node twice
 * Fix `textdiff` crashing in JSON and XML when a whole tree is inserted as the root
