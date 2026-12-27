@@ -21,7 +21,7 @@
 package com.github.gumtreediff.client.diff.dotdiff;
 
 import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.actions.TreeClassifier;
+import com.github.gumtreediff.actions.NodeChange;
 
 import com.github.gumtreediff.client.Register;
 import com.github.gumtreediff.client.diff.AbstractDiffClient;
@@ -32,6 +32,9 @@ import picocli.CommandLine.Option;
 
 import java.io.StringWriter;
 import java.io.Writer;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Register(description = "A dot diff client")
 public final class DotDiff extends AbstractDiffClient {
@@ -40,7 +43,8 @@ public final class DotDiff extends AbstractDiffClient {
     int maxLabelLength = 30;
 
     private Diff diff;
-    private TreeClassifier classifier;
+    /** The nodes of the moved subtrees of both trees. */
+    private final Set<Tree> moved = new HashSet<>();
 
     @Override
     protected void validate() {
@@ -52,7 +56,10 @@ public final class DotDiff extends AbstractDiffClient {
     @Override
     public void run() throws Exception {
         diff = getDiff();
-        classifier = diff.createAllNodeClassifier();
+        for (List<NodeChange> changes : List.of(diff.srcChanges(), diff.dstChanges()))
+            for (NodeChange change : changes)
+                if (change.kind() == NodeChange.Kind.MOVED)
+                    change.node().preOrder().forEach(moved::add);
         StringWriter writer = new StringWriter();
         writer.write("digraph G {\n");
         writer.write("\tnode [style=filled];\n");
@@ -71,7 +78,7 @@ public final class DotDiff extends AbstractDiffClient {
 
     private void writeTree(TreeContext context, Writer writer) throws Exception {
         for (Tree tree : context.getRoot().preOrder()) {
-            String fillColor = getDotColor(tree);
+            String fillColor = getDotColor(context, tree);
             writer.write(String.format("\t\t%s [label=\"%s\", color=%s];\n",
                     getDotId(context, tree), getDotLabel(tree), fillColor));
             if (tree.getParent() != null)
@@ -80,14 +87,14 @@ public final class DotDiff extends AbstractDiffClient {
         }
     }
 
-    private String getDotColor(Tree tree) {
-        if (classifier.getDeletedSrcs().contains(tree))
-            return "red";
-        else if (classifier.getInsertedDsts().contains(tree))
-            return "green";
-        else if (classifier.getMovedDsts().contains(tree) || classifier.getMovedSrcs().contains(tree))
+    private String getDotColor(TreeContext context, Tree tree) {
+        boolean isSrc = context == diff.src;
+        Tree counterpart = isSrc ? diff.mappings.getDstForSrc(tree) : diff.mappings.getSrcForDst(tree);
+        if (counterpart == null)
+            return isSrc ? "red" : "green";
+        else if (moved.contains(tree))
             return "blue";
-        else if (classifier.getUpdatedDsts().contains(tree) || classifier.getUpdatedSrcs().contains(tree))
+        else if (!tree.getLabel().equals(counterpart.getLabel()))
             return "orange";
         else
             return "lightgrey";

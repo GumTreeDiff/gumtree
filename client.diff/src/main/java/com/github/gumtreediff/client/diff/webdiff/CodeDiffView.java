@@ -20,12 +20,16 @@
 package com.github.gumtreediff.client.diff.webdiff;
 
 import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.actions.TreeClassifier;
+import com.github.gumtreediff.actions.NodeChange;
 import com.github.gumtreediff.tree.Tree;
 import j2html.tags.DomContent;
 import j2html.tags.specialized.HtmlTag;
 
 import java.io.File;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import static j2html.TagCreator.*;
 
@@ -87,52 +91,36 @@ public class CodeDiffView {
     }
 
     private static String getLeftJsConfig(Diff diff, int id) {
-        TreeClassifier c = diff.createRootNodesClassifier();
-        StringBuilder b = new StringBuilder();
-        b.append("{");
-        b.append("url:").append("\"/left/" + id + "\"").append(",");
-        b.append("ranges: [");
-        for (Tree t: diff.src.getRoot().preOrder()) {
-            if (c.getMovedSrcs().contains(t))
-                appendRange(b, t, "moved");
-            if (c.getUpdatedSrcs().contains(t))
-                appendRange(b, t, "updated");
-            if (c.getDeletedSrcs().contains(t))
-                appendRange(b, t, "deleted");
-        }
-        b.append("]").append(",");
-        b.append("}");
-        return b.toString();
+        return getSideJsConfig("/left/" + id, diff.srcChanges());
     }
 
     private static String getRightJsConfig(Diff diff, int id) {
-        TreeClassifier c = diff.createRootNodesClassifier();
+        return getSideJsConfig("/right/" + id, diff.dstChanges());
+    }
+
+    private static String getSideJsConfig(String url, List<NodeChange> changes) {
         StringBuilder b = new StringBuilder();
         b.append("{");
-        b.append("url:").append("\"/right/" + id + "\"").append(",");
+        b.append("url:").append("\"" + url + "\"").append(",");
         b.append("ranges: [");
-        for (Tree t: diff.dst.getRoot().preOrder()) {
-            if (c.getMovedDsts().contains(t))
-                appendRange(b, t, "moved");
-            if (c.getUpdatedDsts().contains(t))
-                appendRange(b, t, "updated");
-            if (c.getInsertedDsts().contains(t))
-                appendRange(b, t, "inserted");
-        }
+        for (NodeChange change : changes)
+            appendRange(b, change.node(), change.kind().name().toLowerCase(Locale.ROOT));
         b.append("]").append(",");
         b.append("}");
         return b.toString();
     }
 
     private static String getMappingsJsConfig(Diff diff) {
-        TreeClassifier c = diff.createRootNodesClassifier();
         StringBuilder b = new StringBuilder();
         b.append("[");
-        for (Tree t: diff.src.getRoot().preOrder()) {
-            if (c.getMovedSrcs().contains(t) || c.getUpdatedSrcs().contains(t)) {
-                Tree d = diff.mappings.getDstForSrc(t);
+        Tree last = null;
+        for (NodeChange change : diff.srcChanges()) {
+            Tree t = change.node();
+            Tree d = change.counterpart();
+            // A node both moved and updated has two changes in a row, for the same ranges.
+            if (d != null && t != last)
                 b.append(String.format("[%s, %s, %s, %s], ", t.getPos(), t.getEndPos(), d.getPos(), d.getEndPos()));
-            }
+            last = t;
         }
         b.append("]").append(",");
         return b.toString();
@@ -144,11 +132,14 @@ public class CodeDiffView {
      * synchronize the scrolling of both editors.
      */
     private static String getAnchorsJsConfig(Diff diff) {
-        TreeClassifier c = diff.createAllNodeClassifier();
+        Set<Tree> moved = new HashSet<>();
+        for (NodeChange change : diff.srcChanges())
+            if (change.kind() == NodeChange.Kind.MOVED)
+                change.node().preOrder().forEach(moved::add);
         StringBuilder b = new StringBuilder();
         b.append("[");
         for (Tree t: diff.src.getRoot().preOrder()) {
-            if (t.isLeaf() && diff.mappings.isSrcMapped(t) && !c.getMovedSrcs().contains(t)) {
+            if (t.isLeaf() && diff.mappings.isSrcMapped(t) && !moved.contains(t)) {
                 Tree d = diff.mappings.getDstForSrc(t);
                 b.append("[").append(t.getPos()).append(",").append(d.getPos()).append("],");
             }

@@ -20,7 +20,7 @@
 package com.github.gumtreediff.client.tui;
 
 import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.actions.TreeClassifier;
+import com.github.gumtreediff.actions.NodeChange;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.utils.SequenceAlgorithms;
 
@@ -141,29 +141,26 @@ final class AlignedDiff {
     }
 
     private void collectChanges(Diff diff) {
-        TreeClassifier classifier = diff.createRootNodesClassifier();
         // In pre-order, so that the changes nested in a node are painted over it.
-        for (Tree t : diff.src.getRoot().preOrder()) {
-            if (classifier.getMovedSrcs().contains(t))
-                addChange(Kind.MOVE, t, diff.mappings.getDstForSrc(t));
-            if (classifier.getUpdatedSrcs().contains(t))
-                addChange(Kind.UPDATE, t, diff.mappings.getDstForSrc(t));
-            if (classifier.getDeletedSrcs().contains(t))
-                addChange(Kind.DELETE, t, null);
-        }
-        for (Tree t : diff.dst.getRoot().preOrder()) {
-            if (classifier.getMovedDsts().contains(t))
-                paint(dstKinds, Range.of(t), Kind.MOVE);
-            if (classifier.getUpdatedDsts().contains(t))
-                paint(dstKinds, Range.of(t), Kind.UPDATE);
-            if (classifier.getInsertedDsts().contains(t)) {
-                paint(dstKinds, Range.of(t), Kind.INSERT);
-                addChange(Kind.INSERT, null, t);
-            }
+        for (NodeChange change : diff.srcChanges())
+            addChange(kind(change), change.node(), change.counterpart());
+        for (NodeChange change : diff.dstChanges()) {
+            paint(dstKinds, Range.of(change.node()), kind(change));
+            if (change.kind() == NodeChange.Kind.INSERTED)
+                addChange(Kind.INSERT, null, change.node());
         }
         stops.sort(Comparator.comparingInt(Stop::row)
                 .thenComparing(Stop::side)
                 .thenComparingInt(s -> s.change().range(s.side()).start()));
+    }
+
+    private static Kind kind(NodeChange change) {
+        return switch (change.kind()) {
+            case DELETED -> Kind.DELETE;
+            case INSERTED -> Kind.INSERT;
+            case MOVED -> Kind.MOVE;
+            case UPDATED -> Kind.UPDATE;
+        };
     }
 
     /** Adds a change for each run of rows whose lines differ. */

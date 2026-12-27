@@ -20,15 +20,23 @@
 
 package com.github.gumtreediff.actions;
 
+import com.github.gumtreediff.actions.model.*;
 import com.github.gumtreediff.gen.TreeGenerators;
 import com.github.gumtreediff.matchers.GumtreeProperties;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.matchers.Matcher;
 import com.github.gumtreediff.matchers.Matchers;
+import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Class to facilitate the computation of diffs between ASTs.
@@ -155,6 +163,53 @@ public class Diff {
      */
     public static Diff compute(String srcFile, String dstFile) throws IOException {
         return compute(srcFile, dstFile, null, null);
+    }
+
+    /**
+     * Return the deleted, moved and updated nodes of the source tree, in pre-order. A node that is
+     * both moved and updated has two changes, the move first.
+     */
+    public List<NodeChange> srcChanges() {
+        return inPreOrder(src.getRoot(), action -> {
+            Tree node = action.getNode();
+            return switch (action) {
+                case Delete _, TreeDelete _ -> new NodeChange(NodeChange.Kind.DELETED, node, null);
+                case Move _ -> new NodeChange(NodeChange.Kind.MOVED, node, mappings.getDstForSrc(node));
+                case Update _ -> new NodeChange(NodeChange.Kind.UPDATED, node, mappings.getDstForSrc(node));
+                default -> null;
+            };
+        });
+    }
+
+    /**
+     * Return the inserted, moved and updated nodes of the destination tree, in pre-order. A node
+     * that is both moved and updated has two changes, the move first.
+     */
+    public List<NodeChange> dstChanges() {
+        return inPreOrder(dst.getRoot(), action -> {
+            Tree node = action.getNode();
+            return switch (action) {
+                case Insert _, TreeInsert _ -> new NodeChange(NodeChange.Kind.INSERTED, node, null);
+                case Move _ -> new NodeChange(NodeChange.Kind.MOVED, mappings.getDstForSrc(node), node);
+                case Update _ -> new NodeChange(NodeChange.Kind.UPDATED, mappings.getDstForSrc(node), node);
+                default -> null;
+            };
+        });
+    }
+
+    /** The changes made by the actions to the nodes of a tree, null standing for no change. */
+    private List<NodeChange> inPreOrder(Tree root, Function<Action, NodeChange> toChange) {
+        Map<Tree, List<NodeChange>> changes = new HashMap<>();
+        for (Action action : editScript) {
+            NodeChange change = toChange.apply(action);
+            if (change != null)
+                changes.computeIfAbsent(change.node(), node -> new ArrayList<>()).add(change);
+        }
+        List<NodeChange> ordered = new ArrayList<>();
+        for (Tree tree : root.preOrder())
+            changes.getOrDefault(tree, List.of()).stream()
+                    .sorted(Comparator.comparing(NodeChange::kind)).forEach(ordered::add);
+        return ordered;
     }
 
     /**

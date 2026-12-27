@@ -21,7 +21,7 @@
 package com.github.gumtreediff.client.diff;
 
 import com.github.gumtreediff.actions.Diff;
-import com.github.gumtreediff.actions.TreeClassifier;
+import com.github.gumtreediff.actions.NodeChange;
 import com.github.gumtreediff.utils.SequenceAlgorithms;
 import com.github.gumtreediff.tree.Tree;
 
@@ -59,59 +59,40 @@ public final class HtmlDiffBuilder {
     }
 
     public void produce() throws IOException {
-        TreeClassifier c = diff.createRootNodesClassifier();
         Map<Tree, Integer> mappingIds = new HashMap<>();
 
         int uId = 1;
         int mId = 1;
 
         TagIndex ltags = new TagIndex();
-        for (Tree t: diff.src.getRoot().preOrder()) {
-            if (c.getMovedSrcs().contains(t)) {
-                mappingIds.put(diff.mappings.getDstForSrc(t), mId);
-                ltags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
-                ltags.addTags(t.getPos(), String.format(
-                                SRC_MV_SPAN, "token mv", mId++), t.getEndPos(), END_SPAN);
+        for (NodeChange change : diff.srcChanges()) {
+            Tree t = change.node();
+            ltags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
+            if (change.kind() == NodeChange.Kind.DELETED) {
+                ltags.addTags(t.getPos(), String.format(ADD_DEL_SPAN, "token del"), t.getEndPos(), END_SPAN);
+                continue;
             }
-            if (c.getUpdatedSrcs().contains(t)) {
-                mappingIds.put(diff.mappings.getDstForSrc(t), mId);
-                ltags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
-                ltags.addTags(t.getPos(), String.format(
-                                SRC_MV_SPAN, "token upd", mId++), t.getEndPos(), END_SPAN);
-                List<int[]> hunks = SequenceAlgorithms.hunks(t.getLabel(), diff.mappings.getDstForSrc(t).getLabel());
-                for (int[] hunk: hunks)
+            mappingIds.put(change.counterpart(), mId);
+            ltags.addTags(t.getPos(), String.format(SRC_MV_SPAN, mappedClass(change), mId++),
+                    t.getEndPos(), END_SPAN);
+            if (change.kind() == NodeChange.Kind.UPDATED)
+                for (int[] hunk : SequenceAlgorithms.hunks(t.getLabel(), change.counterpart().getLabel()))
                     ltags.addTags(t.getPos() + hunk[0], UPD_SPAN, t.getPos() + hunk[1], END_SPAN);
-
-            }
-            if (c.getDeletedSrcs().contains(t)) {
-                ltags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
-                ltags.addTags(t.getPos(), String.format(
-                                ADD_DEL_SPAN, "token del"), t.getEndPos(), END_SPAN);
-            }
         }
 
         TagIndex rtags = new TagIndex();
-        for (Tree t: diff.dst.getRoot().preOrder()) {
-            if (c.getMovedDsts().contains(t)) {
-                int dId = mappingIds.get(t);
-                rtags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
-                rtags.addTags(t.getPos(), String.format(
-                                DST_MV_SPAN, "token mv", dId), t.getEndPos(), END_SPAN);
+        for (NodeChange change : diff.dstChanges()) {
+            Tree t = change.node();
+            rtags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
+            if (change.kind() == NodeChange.Kind.INSERTED) {
+                rtags.addTags(t.getPos(), String.format(ADD_DEL_SPAN, "token add"), t.getEndPos(), END_SPAN);
+                continue;
             }
-            if (c.getUpdatedDsts().contains(t)) {
-                int dId = mappingIds.get(t);
-                rtags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
-                rtags.addTags(t.getPos(), String.format(
-                                DST_MV_SPAN, "token upd", dId), t.getEndPos(), END_SPAN);
-                List<int[]> hunks = SequenceAlgorithms.hunks(diff.mappings.getSrcForDst(t).getLabel(), t.getLabel());
-                for (int[] hunk: hunks)
+            rtags.addTags(t.getPos(), String.format(DST_MV_SPAN, mappedClass(change), mappingIds.get(t)),
+                    t.getEndPos(), END_SPAN);
+            if (change.kind() == NodeChange.Kind.UPDATED)
+                for (int[] hunk : SequenceAlgorithms.hunks(change.counterpart().getLabel(), t.getLabel()))
                     rtags.addTags(t.getPos() + hunk[2], UPD_SPAN, t.getPos() + hunk[3], END_SPAN);
-            }
-            if (c.getInsertedDsts().contains(t)) {
-                rtags.addStartTag(t.getPos(), String.format(ID_SPAN, uId++));
-                rtags.addTags(t.getPos(), String.format(
-                                ADD_DEL_SPAN, "token add"), t.getEndPos(), END_SPAN);
-            }
         }
 
         StringWriter w1 = new StringWriter();
@@ -144,6 +125,10 @@ public final class HtmlDiffBuilder {
         r.close();
 
         dstDiff = w2.toString();
+    }
+
+    private static String mappedClass(NodeChange change) {
+        return change.kind() == NodeChange.Kind.MOVED ? "token mv" : "token upd";
     }
 
     public String getSrcDiff() {
