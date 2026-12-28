@@ -26,14 +26,20 @@ import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.matchers.optimal.TopDownMatcher;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
+import com.github.gumtreediff.tree.TreeValidator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 public class KotlinPsiTreeGeneratorTest {
     private final KotlinPsiTreeGenerator generator = new KotlinPsiTreeGenerator();
@@ -63,6 +69,51 @@ public class KotlinPsiTreeGeneratorTest {
         Tree dst = generator.generateFrom().string("class Foo { fun foo() { a += b } }").getRoot();
 
         assertTrue(onlyOneUpdate(src, dst));
+    }
+
+    static Stream<Arguments> provideDifferentCodes() {
+        return Stream.of(
+                arguments("val a = b + c", "val a = b - c"),
+                arguments("val a = b", "var a = b"),
+                arguments("val a = b as C", "val a = b as? C"),
+                arguments("val a = b?.c", "val a = b.c"),
+                arguments("val a = b!!", "val a = b"),
+                arguments("class A", "object A"),
+                arguments("data class A(val b: C)", "class A(val b: C)"),
+                arguments("val a: B? = c", "val a: B = c"),
+                arguments("val a by b", "val a = b"),
+                arguments("val a = \"b\"", "val a = \"\"\"b\"\"\""),
+                arguments("val a = b..c", "val a = b..<c"),
+                arguments("fun f() { for (a in b) c }", "fun f() { while (a) c }"),
+                arguments("fun f() { if (a) else b }", "fun f() { if (a) b }"),
+                arguments("fun f(vararg a: B) {}", "fun f(a: B) {}"),
+                arguments("fun f() = a", "fun f() { a }"),
+                arguments("val a = { b -> c }", "val a = { b; c }"),
+                arguments("val a = b[c]", "val a = b(c)"),
+                arguments("class A<in T>", "class A<out T>"),
+                arguments("import a.b", "import a.b as c"),
+                arguments("import a.*", "import a.b"),
+                arguments("val a = b === c", "val a = b == c"),
+                arguments("fun f() { a = b }", "fun f() { a += b }"),
+                arguments("fun f() { return@a }", "fun f() { return }"),
+                arguments("// a", "// b"),
+                arguments("/** a */ class B", "class B"),
+                arguments("val a = ::b", "val a = b"),
+                arguments("val a = \"$b\"", "val a = \"b\""),
+                arguments("val a = try { b } catch (c: D) { e }", "val a = try { b } finally { e }"),
+                arguments("class A { init { b } }", "class A { fun init() { b } }"),
+                arguments("class A { companion object }", "class A { object B }"),
+                arguments("val a = when (b) { is C -> d }", "val a = when (b) { !is C -> d }"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideDifferentCodes")
+    public void testDifferentCodesHaveDifferentTrees(String src, String dst) throws IOException {
+        TreeContext srcTree = generator.generateFrom().string(src);
+        TreeContext dstTree = generator.generateFrom().string(dst);
+        new TreeValidator().validate(srcTree);
+        new TreeValidator().validate(dstTree);
+        assertFalse(srcTree.getRoot().isIsomorphicTo(dstTree.getRoot()));
     }
 
     @Test
