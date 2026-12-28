@@ -57,23 +57,6 @@ public class Matchers extends Registry<String, Matcher, Register> {
     }
 
     /**
-     * Return the matcher with the given id. If the id do not corresponding to an existing matcher,
-     * the matcher with highest priority is returned.
-     *
-     * @see #getMatcher()
-     */
-    public synchronized Matcher getMatcherWithFallback(String id) {
-        if (id == null)
-            return getMatcher();
-
-        Matcher matcher = get(id);
-        if (matcher != null)
-            return matcher;
-        else
-            return getMatcher();
-    }
-
-    /**
      * Return matcher with the highest priority.
      *
      * @see Register#priority()
@@ -107,8 +90,13 @@ public class Matchers extends Registry<String, Matcher, Register> {
         defaultMatcherFactory = null;
     }
 
-    protected String getName(Register annotation, Class<? extends Matcher> clazz) {
-        return annotation.id();
+    @Override
+    protected String newIdFor(String oldId) {
+        return switch (oldId) {
+            case "gumtree-simple-stable" -> "gumtree-mutual";
+            case "gumtree-simple-auto" -> "gumtree-auto";
+            default -> null;
+        };
     }
 
     @Override

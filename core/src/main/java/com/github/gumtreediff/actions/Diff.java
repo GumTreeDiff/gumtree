@@ -79,7 +79,8 @@ public class Diff {
      * @param srcFile The path to the source file.
      * @param dstFile The path to the destination file.
      * @param treeGenerator The id of the tree generator to use.
-     * @param matcher The id of the the matcher to use.
+     * @param matcher The id of the matcher to use, null for the default one. An unknown id is rejected
+     *     with an IllegalArgumentException.
      * @param properties The set of options.
      * @throws IOException an IO exception is raised in case of IO problems related to the source
      *     or destination file.
@@ -89,16 +90,25 @@ public class Diff {
         TreeContext src = TreeGenerators.getInstance().getTree(srcFile, treeGenerator);
         TreeContext dst = TreeGenerators.getInstance().getTree(dstFile, treeGenerator);
 
-        return compute(src, dst, treeGenerator, matcher, properties);
+        return compute(src, dst, matcher, properties);
     }
 
-    private static Diff compute(TreeContext src, TreeContext dst, String treeGenerator,
-                               String matcher, GumtreeProperties properties) throws IOException {
-        Matcher m = Matchers.getInstance().getMatcherWithFallback(matcher);
+    private static Diff compute(TreeContext src, TreeContext dst,
+                                String matcher, GumtreeProperties properties) {
+        Matcher m = findMatcher(matcher);
         m.configure(properties);
         MappingStore mappings = m.match(src.getRoot(), dst.getRoot());
         EditScript editScript = new SimplifiedChawatheScriptGenerator().computeActions(mappings);
         return new Diff(src, dst, mappings, editScript);
+    }
+
+    /** The matcher with the given id, or the default one when it is null. */
+    private static Matcher findMatcher(String id) {
+        Matchers matchers = Matchers.getInstance();
+        Matcher matcher = id == null ? matchers.getMatcher() : matchers.getMatcher(id);
+        if (matcher == null)
+            throw new IllegalArgumentException("Unknown matcher " + matchers.describeUnknownId(id) + ".");
+        return matcher;
     }
 
     /**
@@ -106,7 +116,8 @@ public class Diff {
      * @param srcReader The reader to the source file.
      * @param dstReader The reader to the destination file.
      * @param treeGenerator The id of the tree generator to use.
-     * @param matcher The id of the the matcher to use.
+     * @param matcher The id of the matcher to use, null for the default one. An unknown id is rejected
+     *     with an IllegalArgumentException.
      * @param properties The set of options.
      * @throws IOException an IO exception is raised in case of IO problems related to the source
      *     or destination file.
@@ -115,7 +126,7 @@ public class Diff {
                                String matcher, GumtreeProperties properties) throws IOException {
         TreeContext src = TreeGenerators.getInstance().getTree(srcReader, treeGenerator);
         TreeContext dst = TreeGenerators.getInstance().getTree(dstReader, treeGenerator);
-        return compute(src, dst, treeGenerator, matcher, properties);
+        return compute(src, dst, matcher, properties);
     }
 
     /**
@@ -123,7 +134,8 @@ public class Diff {
      * @param srcFile The path to the source file.
      * @param dstFile The path to the destination file.
      * @param command The executable command in the form: command $FILE.
-     * @param matcher The id of the the matcher to use.
+     * @param matcher The id of the matcher to use, null for the default one. An unknown id is rejected
+     *     with an IllegalArgumentException.
      * @param properties The set of options.
      * @throws IOException an IO exception is raised in case of IO problems related to the source
      *     or destination file.
@@ -132,11 +144,7 @@ public class Diff {
                                String matcher, GumtreeProperties properties) throws IOException {
         TreeContext src = TreeGenerators.getInstance().getTreeFromCommand(srcFile, command);
         TreeContext dst = TreeGenerators.getInstance().getTreeFromCommand(dstFile, command);
-        Matcher m = Matchers.getInstance().getMatcherWithFallback(matcher);
-        m.configure(properties);
-        MappingStore mappings = m.match(src.getRoot(), dst.getRoot());
-        EditScript editScript = new SimplifiedChawatheScriptGenerator().computeActions(mappings);
-        return new Diff(src, dst, mappings, editScript);
+        return compute(src, dst, matcher, properties);
     }
 
     /**
@@ -144,7 +152,8 @@ public class Diff {
      * @param srcFile The path to the source file.
      * @param dstFile The path to the destination file.
      * @param treeGenerator The id of the tree generator to use.
-     * @param matcher The id of the the matcher to use.
+     * @param matcher The id of the matcher to use, null for the default one. An unknown id is rejected
+     *     with an IllegalArgumentException.
      * @throws IOException an IO exception is raised in case of IO problems related to the source
      *     or destination file.
      */

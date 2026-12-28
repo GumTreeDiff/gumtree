@@ -89,6 +89,13 @@ class TestDiffClients {
     }
 
     @Test
+    void givesTheNewNameOfARenamedMatcher() {
+        CommandRun run = CommandRun.of("textdiff", "-m", "gumtree-simple-stable", src, dst);
+        assertEquals(2, run.exitCode, run.toString());
+        assertThat(run.err, containsString("'gumtree-simple-stable', now named 'gumtree-mutual'"));
+    }
+
+    @Test
     void rejectsUnknownMatcher() {
         CommandRun run = CommandRun.of("textdiff", "-m", "nope", src, dst);
         assertEquals(2, run.exitCode, run.toString());

@@ -25,6 +25,7 @@
 ### Breaking changes for the API
 * The command line is parsed with picocli: the clients have a constructor without arguments and declare their options with annotations, the `Option` class is removed, and `AbstractDiffClient` is no longer generic
 * The actions are immutable: `Action.setNode` is removed
+* `Diff.compute` rejects an unknown matcher with an `IllegalArgumentException` instead of using the default one, and `Matchers.getMatcherWithFallback` is removed
 * `MappingStore.addMapping` throws an `IllegalArgumentException` when a node is already mapped to another one, and `removeMapping` ignores nodes that are not mapped together
 * `ChawatheScriptGenerator.initWith` and `generate` are private: use `computeActions`
 * `LineReader.positionFor(line, column)` is renamed `offsetFor`, and invalid positions throw an `IllegalArgumentException` instead of returning -1

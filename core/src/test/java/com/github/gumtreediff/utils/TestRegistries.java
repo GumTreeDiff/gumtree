@@ -99,12 +99,12 @@ public class TestRegistries {
                 FooMatcher.class.getAnnotation(com.github.gumtreediff.matchers.Register.class));
         assertNotNull(matchers.getMatcher("foo"));
         assertNull(matchers.getMatcher("bar"));
-        assertEquals(FooMatcher.class, matchers.getMatcherWithFallback("baz").getClass());
+        assertEquals(FooMatcher.class, matchers.getMatcher().getClass());
         matchers.install(BarMatcher.class,
                 BarMatcher.class.getAnnotation(com.github.gumtreediff.matchers.Register.class));
         assertNotNull(matchers.getMatcher("foo"));
         assertNotNull(matchers.getMatcher("bar"));
-        assertEquals(BarMatcher.class, matchers.getMatcherWithFallback("baz").getClass());
+        assertEquals(BarMatcher.class, matchers.getMatcher().getClass());
 
         final Set<?> snapshot = matchers.getEntries();
         matchers.install(UppercaseFooMatcher.class,

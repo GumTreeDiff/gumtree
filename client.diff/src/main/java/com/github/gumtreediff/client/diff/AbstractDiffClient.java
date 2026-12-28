@@ -72,10 +72,12 @@ public abstract class AbstractDiffClient extends Client {
             properties.put(configurationOption(matcherProperties.get(i)), matcherProperties.get(i + 1));
 
         if (matcherId != null && Matchers.getInstance().findById(matcherId) == null)
-            throw usageError("Unknown matcher '%s' (see 'gumtree list matchers').", matcherId);
+            throw usageError("Unknown matcher %s (see 'gumtree list matchers').",
+                    Matchers.getInstance().describeUnknownId(matcherId));
 
         if (treeGeneratorId != null && TreeGenerators.getInstance().findById(treeGeneratorId) == null)
-            throw usageError("Unknown tree generator '%s' (see 'gumtree list generators').", treeGeneratorId);
+            throw usageError("Unknown tree generator %s (see 'gumtree list generators').",
+                    TreeGenerators.getInstance().describeUnknownId(treeGeneratorId));
 
         if (!Files.exists(Paths.get(srcPath)))
             throw usageError("No such file or directory: %s", srcPath);

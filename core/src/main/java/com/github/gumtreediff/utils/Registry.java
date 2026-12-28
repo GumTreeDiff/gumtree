@@ -102,6 +102,27 @@ public abstract class Registry<K, C, A extends Annotation> {
     }
 
     /**
+     * Quotes an identifier that is not registered for an error message, with the new one when the
+     * component was renamed.
+     *
+     * @param id the identifier, which no entry has
+     */
+    public String describeUnknownId(String id) {
+        String newId = id == null ? null : newIdFor(id);
+        return newId == null ? "'" + id + "'" : "'" + id + "', now named '" + newId + "'";
+    }
+
+    /**
+     * The current identifier of a component renamed since a previous version.
+     *
+     * @param oldId an identifier that no entry has
+     * @return the new identifier, or {@code null} if no component had the old one
+     */
+    protected String newIdFor(String oldId) {
+        return null;
+    }
+
+    /**
      * Creates and adds an entry for a component class and its registration metadata.
      *
      * @param clazz the component class to register
