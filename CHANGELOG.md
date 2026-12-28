@@ -1,6 +1,6 @@
 # Changelog of GumTree
 
-## Unreleased
+## v5.0.0 (Hemlock)
 
 ### Highlights
 * `gumtree-mutual`, a new version of `gumtree-simple-stable`, is the default matcher

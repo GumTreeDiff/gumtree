@@ -19,7 +19,7 @@ inputs:
     default: '0'
   version:
     description: The GumTree release to use, by its tag. It must be nightly, or v5.0.0 or later.
-    default: nightly
+    default: v5.0.0
 
 outputs:
   url:
