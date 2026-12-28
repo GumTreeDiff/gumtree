@@ -22,6 +22,7 @@ import com.github.gumtreediff.gen.TreeGenerator;
 import org.atteo.classindex.ClassIndex;
 import org.junit.jupiter.api.Test;
 import org.treesitter.TSLanguage;
+import org.treesitter.TSSymbolType;
 
 import java.lang.reflect.Modifier;
 import java.util.Set;
@@ -105,6 +106,17 @@ public class TreeSitterRulesTest {
                 RuleTables.unknownNodes(new TreeSitterRules().flattenUnless("no_node", "no_part"), PYTHON));
         assertThrows(IllegalArgumentException.class,
                 () -> new TreeSitterRules().flatten("string").flattenUnless("string", "interpolation"));
+    }
+
+    @Test
+    public void testIgnoreTokenAndFlattenNodeWithSameName() {
+        RuleTables tables = tables(new TreeSitterRules().ignoreTokens("lambda").flatten("lambda"));
+        for (int symbol = 0; symbol < PYTHON.symbolCount(); symbol++)
+            if (PYTHON.symbolName(symbol).equals("lambda")) {
+                boolean token = PYTHON.symbolType(symbol) == TSSymbolType.TSSymbolTypeAnonymous;
+                assertEquals(token, RuleTables.get(tables.rootActions(), symbol).ignored());
+            }
+        assertThrows(IllegalArgumentException.class, () -> new TreeSitterRules().ignore("lambda").flatten("lambda"));
     }
 
     @Test

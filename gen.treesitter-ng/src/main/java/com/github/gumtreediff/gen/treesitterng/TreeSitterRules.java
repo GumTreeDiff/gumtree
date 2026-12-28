@@ -118,8 +118,12 @@ public final class TreeSitterRules {
     private TreeSitterRules check() {
         Set<String> allIgnored = new HashSet<>(ignored);
         allIgnored.addAll(ignoredTokens);
-        for (Set<String> others : List.of(kept, flattened, flattenedUnless.keySet(), aliases.keySet()))
+        for (Set<String> others : List.of(kept, aliases.keySet()))
             if (!Collections.disjoint(allIgnored, others))
+                throw new IllegalArgumentException("Ignored node with another rule, among " + others);
+        // a keyword has no children to remove, so the flattened node is another one with the same name
+        for (Set<String> others : List.of(flattened, flattenedUnless.keySet()))
+            if (!Collections.disjoint(ignored, others))
                 throw new IllegalArgumentException("Ignored node with another rule, among " + others);
         if (!Collections.disjoint(flattened, flattenedUnless.keySet()))
             throw new IllegalArgumentException("Node flattened twice, among " + flattened);

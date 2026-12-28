@@ -102,6 +102,13 @@ public class DifferentTreesTest {
                 arguments(new SwiftTreeSitterNgTreeGenerator(), "let x = (a: b)", "let x = (a, b)"),
                 arguments(new HaskellTreeSitterNgTreeGenerator(),
                         "f a = if a then b else c", "f a = if a then c else b"),
+                arguments(new HaskellTreeSitterNgTreeGenerator(), "infixl 5 +", "infixr 5 +"),
+                arguments(new HaskellTreeSitterNgTreeGenerator(), "x = (,)", "x = (,,)"),
+                arguments(new HaskellTreeSitterNgTreeGenerator(), "pattern A = B", "pattern A <- B"),
+                arguments(new HaskellTreeSitterNgTreeGenerator(), "x = M.a", "x = N.a"),
+                arguments(new HaskellTreeSitterNgTreeGenerator(), "x = do { a }", "x = mdo { a }"),
+                arguments(new HaskellTreeSitterNgTreeGenerator(), "data A = B !C", "data A = B C"),
+                arguments(new HaskellTreeSitterNgTreeGenerator(), "x = 1", "x = \"1\""),
                 arguments(new CMakeTreeSitterNgTreeGenerator(), "set(x \"a ${b}\")", "set(x \"c ${b}\")"),
                 arguments(new CMakeTreeSitterNgTreeGenerator(), "set(x a/${b})", "set(x c/${b})"));
     }
