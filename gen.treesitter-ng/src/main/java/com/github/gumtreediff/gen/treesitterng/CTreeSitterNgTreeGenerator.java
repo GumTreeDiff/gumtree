@@ -55,6 +55,7 @@ public final class CTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenera
                 .inside("initializer_pair", in -> in.ignoreTokens("="))
                 .inside("pointer_declarator", in -> in.ignoreTokens("*"))
                 .inside("abstract_pointer_declarator", in -> in.ignoreTokens("*"))
-                .inside("conditional_expression", in -> in.ignoreTokens("?"));
+                .inside("conditional_expression", in -> in.ignoreTokens("?"))
+                .inside("for_statement", in -> in.keep(";"));
     }
 }

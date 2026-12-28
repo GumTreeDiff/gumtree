@@ -50,8 +50,8 @@ public class TreeSitterRulesTest {
     @Test
     public void testNamesWithSpaces() {
         RuleTables tables = tables(new TreeSitterRules().alias("operator", "not in"));
-        assertEquals("operator", action(tables.rootActions(), "not in").type().name);
-        assertEquals("in", action(tables.rootActions(), "in").type().name);
+        assertEquals("operator", action(tables.rootTable().actions(), "not in").type().name);
+        assertEquals("in", action(tables.rootTable().actions(), "in").type().name);
     }
 
     @Test
@@ -60,13 +60,13 @@ public class TreeSitterRulesTest {
                 .ignore(":", "in")
                 .alias("general", "+", "-")
                 .inside("slice", in -> in.keep(":").ignore("-").alias("special", "+", "in")));
-        RuleTables.Action[] general = tables.childrenActions(symbol("module"));
+        RuleTables.Action[] general = children(tables, "module").actions();
         assertTrue(action(general, ":").ignored());
         assertTrue(action(general, "in").ignored());
         assertEquals("general", action(general, "+").type().name);
         assertFalse(action(general, "-").ignored());
 
-        RuleTables.Action[] slice = tables.childrenActions(symbol("slice"));
+        RuleTables.Action[] slice = children(tables, "slice").actions();
         assertFalse(action(slice, ":").ignored());
         assertFalse(action(slice, "in").ignored());
         assertEquals("special", action(slice, "in").type().name);
@@ -82,7 +82,7 @@ public class TreeSitterRulesTest {
         int kept = 0;
         for (int symbol = 0; symbol < PYTHON.symbolCount(); symbol++) {
             if (PYTHON.symbolName(symbol).equals("lambda")) {
-                if (RuleTables.get(tables.rootActions(), symbol).ignored())
+                if (RuleTables.get(tables.rootTable().actions(), symbol).ignored())
                     ignored++;
                 else
                     kept++;
@@ -97,15 +97,30 @@ public class TreeSitterRulesTest {
     @Test
     public void testFlattenUnless() {
         RuleTables tables = tables(new TreeSitterRules().flatten("list").flattenUnless("string", "interpolation"));
-        RuleTables.Action string = action(tables.rootActions(), "string");
+        RuleTables.Action string = action(tables.rootTable().actions(), "string");
         assertTrue(string.flattened());
         assertTrue(RuleTables.get(string.parts(), symbol("interpolation")));
         assertFalse(RuleTables.get(string.parts(), symbol("string_content")));
-        assertNull(action(tables.rootActions(), "list").parts());
+        assertNull(action(tables.rootTable().actions(), "list").parts());
         assertEquals(Set.of("no_node", "no_part"),
                 RuleTables.unknownNodes(new TreeSitterRules().flattenUnless("no_node", "no_part"), PYTHON));
         assertThrows(IllegalArgumentException.class,
                 () -> new TreeSitterRules().flatten("string").flattenUnless("string", "interpolation"));
+    }
+
+    @Test
+    public void testNestedInside() {
+        RuleTables tables = tables(new TreeSitterRules().ignoreTokens(",")
+                .inside("call", in -> in.inside("list", list -> list.keep(",")))
+                .inside("tuple", in -> in.keep(",")));
+        assertTrue(action(children(tables, "list").actions(), ",").ignored());
+        RuleTables.Table call = children(tables, "call");
+        assertTrue(action(call.actions(), ",").ignored());
+        RuleTables.Table list = tables.childrenTable(call, symbol("list"));
+        assertFalse(action(list.actions(), ",").ignored());
+        // further down, the rules of the language apply again
+        assertTrue(action(tables.childrenTable(list, symbol("list")).actions(), ",").ignored());
+        assertFalse(action(tables.childrenTable(list, symbol("tuple")).actions(), ",").ignored());
     }
 
     @Test
@@ -114,7 +129,7 @@ public class TreeSitterRulesTest {
         for (int symbol = 0; symbol < PYTHON.symbolCount(); symbol++)
             if (PYTHON.symbolName(symbol).equals("lambda")) {
                 boolean token = PYTHON.symbolType(symbol) == TSSymbolType.TSSymbolTypeAnonymous;
-                assertEquals(token, RuleTables.get(tables.rootActions(), symbol).ignored());
+                assertEquals(token, RuleTables.get(tables.rootTable().actions(), symbol).ignored());
             }
         assertThrows(IllegalArgumentException.class, () -> new TreeSitterRules().ignore("lambda").flatten("lambda"));
     }
@@ -122,8 +137,8 @@ public class TreeSitterRulesTest {
     @Test
     public void testSyntaxErrorsHaveAnAction() {
         RuleTables tables = tables(new TreeSitterRules().ignore("ERROR"));
-        assertTrue(RuleTables.get(tables.rootActions(), 65535).ignored());
-        assertSame(tables.rootActions(), tables.childrenActions(65535));
+        assertTrue(RuleTables.get(tables.rootTable().actions(), 65535).ignored());
+        assertSame(tables.rootTable(), tables.childrenTable(tables.rootTable(), 65535));
     }
 
     @Test
@@ -131,12 +146,14 @@ public class TreeSitterRulesTest {
         TreeSitterRules rules = new TreeSitterRules().ignore("nope", "(").inside("no_parent", in -> in.ignore("no"));
         assertEquals(Set.of("nope", "no_parent", "no"), RuleTables.unknownNodes(rules, PYTHON));
         assertThrows(IllegalStateException.class, () -> new TreeSitterRules().keep("("));
-        assertThrows(IllegalStateException.class,
-                () -> new TreeSitterRules().inside("call", in -> in.inside("list", list -> list)));
         assertThrows(IllegalArgumentException.class, () -> new TreeSitterRules().alias("a", "+").alias("b", "+"));
         assertThrows(IllegalArgumentException.class, () -> new TreeSitterRules().alias("a", "+").ignore("+"));
         assertThrows(IllegalArgumentException.class,
                 () -> new TreeSitterRules().inside("call", in -> in).inside("call", in -> in));
+    }
+
+    private static RuleTables.Table children(RuleTables tables, String parent) {
+        return tables.childrenTable(tables.rootTable(), symbol(parent));
     }
 
     private static RuleTables tables(TreeSitterRules rules) {

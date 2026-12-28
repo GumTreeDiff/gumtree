@@ -56,6 +56,10 @@ public class CSharpTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerat
                 .inside("type_argument_list", in -> in.ignoreTokens("<", ">"))
                 .inside("type_parameter_list", in -> in.ignoreTokens("<", ">"))
                 .inside("await_expression", in -> in.ignoreTokens("await"))
-                .inside("using_directive", in -> in.ignoreTokens("using"));
+                .inside("using_directive", in -> in.ignoreTokens("using"))
+                .inside("for_statement", in -> in.keep(";"))
+                .inside("type_parameter_constraint", in -> in.keep("class", "struct"))
+                .inside("array_rank_specifier", in -> in.keep(","))
+                .inside("record_declaration", in -> in.keep("struct"));
     }
 }

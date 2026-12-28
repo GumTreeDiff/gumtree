@@ -124,13 +124,13 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
             String content, int[] charOffsets, RuleTables tables, TSTree tree) {
         TreeContext context = new TreeContext();
         Deque<Tree> ancestors = new ArrayDeque<>();
-        Deque<RuleTables.Action[]> ancestorActions = new ArrayDeque<>();
-        RuleTables.Action[] actions = tables.rootActions();
+        Deque<RuleTables.Table> ancestorTables = new ArrayDeque<>();
+        RuleTables.Table table = tables.rootTable();
         try (TSTreeCursor cursor = new TSTreeCursor(tree.getRootNode())) {
             while (true) {
                 TSNode node = cursor.currentNode();
                 int symbol = node.getSymbol();
-                RuleTables.Action action = RuleTables.get(actions, symbol);
+                RuleTables.Action action = RuleTables.get(table.actions(), symbol);
                 if (!action.ignored()) {
                     int start = charOffset(charOffsets, node.getStartByte());
                     int end = charOffset(charOffsets, node.getEndByte());
@@ -143,8 +143,8 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
                         ancestors.peek().addChild(gumTree);
                     if (!isFlattened(action, cursor) && cursor.gotoFirstChild()) {
                         ancestors.push(gumTree);
-                        ancestorActions.push(actions);
-                        actions = tables.childrenActions(symbol);
+                        ancestorTables.push(table);
+                        table = tables.childrenTable(table, symbol);
                         continue;
                     }
                     // only the leaves and the flattened nodes have a label
@@ -155,7 +155,7 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
                         return context;
                     cursor.gotoParent();
                     ancestors.pop();
-                    actions = ancestorActions.pop();
+                    table = ancestorTables.pop();
                 }
             }
         }

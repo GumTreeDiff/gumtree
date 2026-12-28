@@ -105,11 +105,10 @@ public final class TreeSitterRules {
     }
 
     /**
-     * Adds rules for the direct children of a node, which win over the rules of the language.
+     * Adds rules for the direct children of a node, which win over the rules of the language. They can be nested,
+     * to concern a parent only when it is itself inside another node.
      */
     public TreeSitterRules inside(String parent, UnaryOperator<TreeSitterRules> rules) {
-        if (inside)
-            throw new IllegalStateException("The rules inside a parent only apply to its direct children");
         if (insides.put(parent, rules.apply(new TreeSitterRules(true))) != null)
             throw new IllegalArgumentException("Parent with two sets of rules: " + parent);
         return this;

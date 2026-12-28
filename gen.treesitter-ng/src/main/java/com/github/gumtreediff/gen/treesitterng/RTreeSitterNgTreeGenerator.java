@@ -44,6 +44,8 @@ public final class RTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenera
                                 "||", "&", "&&", "~", ":", "special"))
                 .inside("unary", in -> in.alias("unary_operator", "!", "-", "+", "~"))
                 .inside("default_argument", in -> in.ignoreTokens("="))
-                .inside("default_parameter", in -> in.ignoreTokens("="));
+                .inside("default_parameter", in -> in.ignoreTokens("="))
+                .inside("subset", in -> in.inside("arguments", arguments -> arguments.keep(",")))
+                .inside("subset2", in -> in.inside("arguments", arguments -> arguments.keep(",")));
     }
 }

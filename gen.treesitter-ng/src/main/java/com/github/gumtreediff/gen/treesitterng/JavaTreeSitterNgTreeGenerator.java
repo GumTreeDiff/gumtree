@@ -66,6 +66,7 @@ public final class JavaTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGen
                 .inside("element_value_pair", in -> in.ignoreTokens("="))
                 .inside("marker_annotation", in -> in.ignoreTokens("@"))
                 .inside("annotation", in -> in.ignoreTokens("@"))
-                .inside("switch_block_statement_group", in -> in.ignoreTokens(":"));
+                .inside("switch_block_statement_group", in -> in.ignoreTokens(":"))
+                .inside("for_statement", in -> in.keep(";"));
     }
 }

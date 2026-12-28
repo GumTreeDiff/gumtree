@@ -38,7 +38,7 @@ public final class SwiftTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGe
         return new TreeSitterRules()
                 .ignoreTokens("(", ")", "{", "}", "[", "]", ",", ";", ":", "->", "if", "for", "while", "repeat",
                         "switch", "case", "guard", "func", "import", "protocol", "init", "in")
-                .ignore("else")
+                .inside("guard_statement", in -> in.ignore("else"))
                 .flattenUnless("line_string_literal", "interpolated_expression")
                 .flattenUnless("multi_line_string_literal", "interpolated_expression")
                 .flattenUnless("raw_string_literal", "raw_str_interpolation")

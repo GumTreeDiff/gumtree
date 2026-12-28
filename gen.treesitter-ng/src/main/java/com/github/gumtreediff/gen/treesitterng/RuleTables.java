@@ -41,13 +41,20 @@ final class RuleTables {
     record Action(boolean ignored, boolean flattened, boolean[] parts, Type type) {
     }
 
+    /**
+     * What to do with the nodes found in the same place.
+     *
+     * @param actions the actions of the nodes, by symbol. The last one is for the syntax errors
+     * @param insides the tables of the children of the nodes that have their own rules, by symbol, or else null
+     */
+    record Table(Action[] actions, Table[] insides) {
+    }
+
     private final String[] names;
     /** Whether the symbols are keywords or punctuation marks. */
     private final boolean[] tokens;
-    /** The actions of the nodes, by symbol. The last one is for the syntax errors. */
-    private final Action[] actions;
-    /** The actions of the children of the nodes, by symbol of the parent. */
-    private final Action[][] childrenActions;
+    /** The rules of the language, for all the nodes that no {@code inside} rule concerns. */
+    private final Table general;
 
     RuleTables(TreeSitterRules rules, TSLanguage language) {
         names = new String[language.symbolCount() + 1];
@@ -61,16 +68,21 @@ final class RuleTables {
         Action[] defaults = new Action[names.length];
         for (int symbol = 0; symbol < names.length; symbol++)
             defaults[symbol] = new Action(false, false, null, TypeSet.type(names[symbol]));
-        actions = apply(rules, defaults);
-        childrenActions = new Action[names.length][];
-        Arrays.fill(childrenActions, actions);
+        Action[] actions = apply(rules, defaults);
+        general = new Table(actions, insides(rules, actions));
+    }
+
+    /** The tables of the parents that have rules, by symbol. These rules start from the general actions. */
+    private Table[] insides(TreeSitterRules rules, Action[] generalActions) {
+        Table[] insides = new Table[names.length];
         rules.insides().forEach((parent, insideRules) -> {
-            Action[] insideActions = apply(insideRules, actions);
+            Table inside = new Table(apply(insideRules, generalActions), insides(insideRules, generalActions));
             // several symbols can have the same name
             for (int symbol = 0; symbol < names.length; symbol++)
                 if (names[symbol].equals(parent))
-                    childrenActions[symbol] = insideActions;
+                    insides[symbol] = inside;
         });
+        return insides;
     }
 
     private Action[] apply(TreeSitterRules rules, Action[] base) {
@@ -104,14 +116,17 @@ final class RuleTables {
         return symbols;
     }
 
-    /** The actions of a root node. */
-    Action[] rootActions() {
-        return actions;
+    /** The table of a root node. */
+    Table rootTable() {
+        return general;
     }
 
-    /** The actions of the children of a node. */
-    Action[] childrenActions(int parentSymbol) {
-        return get(childrenActions, parentSymbol);
+    /** The table of the children of a node, which is itself in the given table. */
+    Table childrenTable(Table table, int parentSymbol) {
+        Table inside = get(table.insides(), parentSymbol);
+        if (inside == null)
+            inside = get(general.insides(), parentSymbol);
+        return inside == null ? general : inside;
     }
 
     /** Whether a symbol is marked. */

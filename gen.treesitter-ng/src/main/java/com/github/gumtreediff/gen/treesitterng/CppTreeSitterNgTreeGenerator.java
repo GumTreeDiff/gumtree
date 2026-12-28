@@ -59,6 +59,7 @@ public final class CppTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGene
                 .inside("template_argument_list", in -> in.ignoreTokens("<", ">"))
                 .inside("template_parameter_list", in -> in.ignoreTokens("<", ">"))
                 .inside("using_declaration", in -> in.keep("enum", "namespace"))
-                .inside("array_declarator", in -> in.keep("["));
+                .inside("array_declarator", in -> in.keep("["))
+                .inside("for_statement", in -> in.keep(";"));
     }
 }

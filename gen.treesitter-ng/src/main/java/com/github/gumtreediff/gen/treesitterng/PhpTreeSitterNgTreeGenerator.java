@@ -59,6 +59,10 @@ public final class PhpTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGene
                 .inside("conditional_expression", in -> in.ignoreTokens("?"))
                 .inside("property_element", in -> in.ignoreTokens("="))
                 .inside("array_creation_expression", in -> in.ignoreTokens("["))
-                .inside("subscript_expression", in -> in.ignoreTokens("["));
+                .inside("subscript_expression", in -> in.ignoreTokens("["))
+                .inside("for_statement", in -> in.keep(";"))
+                .inside("namespace_use_declaration", in -> in.keep("function"))
+                .inside("namespace_use_clause", in -> in.keep("function"))
+                .inside("list_literal", in -> in.keep(","));
     }
 }
