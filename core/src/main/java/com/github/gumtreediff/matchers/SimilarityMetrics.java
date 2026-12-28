@@ -33,11 +33,6 @@ public class SimilarityMetrics {
         return (double) numberOfMappedDescendants(src, dst, mappings) / (double) max;
     }
 
-    public static double overlapSimilarity(Tree src, Tree dst, MappingStore mappings) {
-        int min = Math.min(descendantCount(src), descendantCount(dst));
-        return (double) numberOfMappedDescendants(src, dst, mappings) / (double) min;
-    }
-
     public static double diceSimilarity(Tree src, Tree dst, MappingStore mappings) {
         return diceCoefficient(numberOfMappedDescendants(src, dst, mappings),
                 descendantCount(src), descendantCount(dst));

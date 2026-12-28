@@ -32,7 +32,7 @@ import java.io.StringWriter;
 import static j2html.TagCreator.*;
 
 /** The trees of both files, side by side with their mapped nodes on the same row, above the code. */
-public class TreeDiffView {
+class TreeDiffView {
 
     /** srcPath and dstPath are the paths of the files shown to the user. */
     public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, Diff diff, int id,

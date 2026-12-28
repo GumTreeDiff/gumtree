@@ -29,7 +29,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;
 
-public class HashBasedMapper {
+class HashBasedMapper {
     private final Long2ObjectMap<Pair<Set<Tree>, Set<Tree>>> mappings;
 
     public HashBasedMapper() {

@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
 
 import static j2html.TagCreator.*;
 
-public class DirectoryDiffView {
+class DirectoryDiffView {
 
     private static final String SEPARATOR = Pattern.quote(File.separator);
 

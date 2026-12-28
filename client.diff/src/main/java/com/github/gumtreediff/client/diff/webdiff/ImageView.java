@@ -29,7 +29,7 @@ import java.util.Set;
 import static j2html.TagCreator.*;
 
 /** Images shown as they are: a modified one before and after side by side, or a single one. */
-public final class ImageView {
+final class ImageView {
 
     /** Extensions of the binary images that browsers show (SVG images are text, shown as code). */
     private static final Set<String> EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif");

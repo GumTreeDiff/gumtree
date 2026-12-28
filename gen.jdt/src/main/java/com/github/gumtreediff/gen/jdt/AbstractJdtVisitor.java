@@ -100,10 +100,6 @@ public abstract class AbstractJdtVisitor extends ASTVisitor {
         return "Field " + ((VariableDeclarationFragment) d.fragments().get(0)).getName();
     }
 
-    protected Tree getCurrentParent() {
-        return trees.peek();
-    }
-
     protected void popNode() {
         trees.pop();
     }

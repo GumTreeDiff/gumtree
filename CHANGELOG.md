@@ -34,6 +34,8 @@
 * `LineReader.positionFor(line, column)` is renamed `offsetFor`, and invalid positions throw an `IllegalArgumentException` instead of returning -1
 * Remove `TreeClassifier`, its implementations and the `Diff` methods creating them: use `Diff.srcChanges` and `dstChanges`, which list the changed nodes with their counterparts
 * Remove the classes and methods that GumTree did not use: `ImmutableTree`, `MatrixDebugger`, `MultiMappingStore`, `ActionClusterFinder`, `TreeUtils.leafIterator`, `MappingStore.hasUnmappedSrcChildren` and `hasUnmappedDstChildren`
+* Remove `TreeContext.createFakeTree`, `Registry.findByClass`, `SimilarityMetrics.overlapSimilarity` and `AbstractJdtVisitor.getCurrentParent`, also unused
+* Hide internal classes: the XML writers of `core`, `AssociationMap`, `HashBasedMapper`, `PriorityTreeQueue`, `MappingComparators`, the HTML views of `client.diff`, and the CSS and JavaParser visitors
 * The classes of the renamed matchers are `MutualGumtree`, `AutoGumtree` and `MutualBottomUpMatcher` (formerly `SimpleGumtreeStable`, `SimpleGumtreeAuto` and `SimpleMarriageBottomUpMatcher`), and those of the removed ones are removed
 * The rules of the tree-sitter generators are in `AbstractTreeSitterNgGenerator.rules()`, which replaces `rules.yml` and `getLanguageName()`
 * `XmlTreeGenerator` moves to the `com.github.gumtreediff.gen.xml` package

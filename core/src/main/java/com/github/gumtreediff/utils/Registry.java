@@ -166,19 +166,6 @@ public abstract class Registry<K, C, A extends Annotation> {
     }
 
     /**
-     * Finds an entry by its component class.
-     *
-     * @param aClass the component class to search for
-     * @return the entry for that class, or {@code null} if none is found
-     */
-    public synchronized Entry findByClass(Class<? extends C> aClass) {
-        for (Entry e: entries)
-            if (e.clazz.equals(aClass))
-                return e;
-        return null;
-    }
-
-    /**
      * Returns a snapshot of the entries currently in this registry in registry order.
      *
      * @return an unmodifiable snapshot of the registry entries

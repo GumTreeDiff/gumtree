@@ -49,7 +49,7 @@ import java.util.Deque;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-public class JavaParserVisitor extends TreeVisitor {
+class JavaParserVisitor extends TreeVisitor {
 
     protected TreeContext context;
 

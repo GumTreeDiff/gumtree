@@ -30,7 +30,7 @@ import java.util.function.Function;
  * the same priority. Trees for which the metric value is less than minimumPriority are not appended
  * to the queue.
  */
-public interface PriorityTreeQueue {
+interface PriorityTreeQueue {
     Function<Tree, Integer> HEIGHT_PRIORITY_CALCULATOR = (Tree t) -> t.getMetrics().height;
     Function<Tree, Integer> SIZE_PRIORITY_CALCULATOR = (Tree t) -> t.getMetrics().size;
 

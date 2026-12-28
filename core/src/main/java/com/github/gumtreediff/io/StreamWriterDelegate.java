@@ -42,7 +42,7 @@ import javax.xml.stream.XMLStreamWriter;
  *
  * @author <a href="mailto:jk2006@engineer.com">John Kristian</a>
  */
-public abstract class StreamWriterDelegate implements XMLStreamWriter {
+abstract class StreamWriterDelegate implements XMLStreamWriter {
 
     protected StreamWriterDelegate(XMLStreamWriter out) {
         this.out = out;

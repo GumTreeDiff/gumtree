@@ -35,7 +35,7 @@ package com.github.gumtreediff.io;
  * Characters that represent line breaks and indentation. These are represented
  * as String-valued JavaBean properties.
  */
-public interface Indentation {
+interface Indentation {
 
     /** Two spaces; the default indentation. */
     String DEFAULT_INDENT = "  ";

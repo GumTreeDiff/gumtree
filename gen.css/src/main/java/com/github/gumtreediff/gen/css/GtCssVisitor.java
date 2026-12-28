@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
  * {@code Prelude}. The comments, the charset and the declarations that ph-css
  * does not understand are left out by ph-css, and read between the nodes.
  */
-public class GtCssVisitor implements ICSSVisitor {
+class GtCssVisitor implements ICSSVisitor {
     private static final String COMMENT = "/\\*[\\s\\S]*?\\*/";
     private static final String STRING =
             "\"[^\"\\\\]*+(?:\\\\[\\s\\S][^\"\\\\]*+)*+\""

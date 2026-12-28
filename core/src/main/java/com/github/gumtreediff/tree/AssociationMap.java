@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Map.Entry;
 
-public class AssociationMap {
+class AssociationMap {
     // FIXME or not, should we inline this class ? or use Entry to only have one list ? ... or both
     ArrayList<Object> values = new ArrayList<>();
     ArrayList<String> keys = new ArrayList<>();

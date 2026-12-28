@@ -46,12 +46,6 @@ public class TestSimilarityMetrics {
         assertEquals(0.6D, SimilarityMetrics.chawatheSimilarity(ms.src, ms.dst, ms));
     }
 
-    @Test
-    public void testOverlapSimilarity() {
-        MappingStore ms = getTestData();
-        assertEquals(0.75D, SimilarityMetrics.overlapSimilarity(ms.src, ms.dst, ms));
-    }
-
     private static MappingStore getTestData() {
         Tree t1 = SampleTrees.getDummySrc();
         Tree t2 = SampleTrees.getDummySrc();

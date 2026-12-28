@@ -77,14 +77,6 @@ public class TreeContext {
     }
 
     /**
-     * Utility method to create a fake tree with the given children.
-     * @see FakeTree#FakeTree(Tree...)
-     */
-    public Tree createFakeTree(Tree... trees) {
-        return new FakeTree(trees);
-    }
-
-    /**
      * Get the AST metadata with the given key.
      * There is no way to know if the metadata is really null or does not exists.
      *

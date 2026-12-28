@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-public class DefaultPriorityTreeQueue implements PriorityTreeQueue {
+class DefaultPriorityTreeQueue implements PriorityTreeQueue {
     private Function<Tree, Integer> priorityCalculator;
     private final Int2ObjectSortedMap<List<Tree>> trees;
     private int minimumPriority;

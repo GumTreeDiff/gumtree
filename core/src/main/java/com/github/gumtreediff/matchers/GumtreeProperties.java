@@ -88,8 +88,7 @@ public class GumtreeProperties {
         return tryConfigure(propertyName.name(), value);
     }
 
-    /** The value set for a property, or the given default, not stored, when none is set. */
-    public double tryConfigure(String propertyName, double value) {
+    private double tryConfigure(String propertyName, double value) {
         Object property = valueOf(propertyName);
         if (property != null) {
             try {

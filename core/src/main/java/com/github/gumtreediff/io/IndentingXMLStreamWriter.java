@@ -68,7 +68,7 @@ import javax.xml.stream.XMLStreamWriter;
  * 
  * @author <a href="mailto:jk2006@engineer.com">John Kristian</a>
  */
-public class IndentingXMLStreamWriter extends StreamWriterDelegate implements Indentation {
+class IndentingXMLStreamWriter extends StreamWriterDelegate implements Indentation {
 
     public IndentingXMLStreamWriter(XMLStreamWriter out) {
         super(out);

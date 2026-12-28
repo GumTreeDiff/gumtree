@@ -29,7 +29,7 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 
 import java.util.*;
 
-public class MappingComparators {
+class MappingComparators {
     public static class FullMappingComparator implements Comparator<Mapping> {
 
         private final SiblingsSimilarityMappingComparator siblingsComparator;

@@ -26,7 +26,7 @@ import java.io.File;
 
 import static j2html.TagCreator.*;
 
-public class TextDiffView {
+class TextDiffView {
 
     /**
      * srcPath and dstPath are the paths of the files shown to the user, and hasTree tells whether

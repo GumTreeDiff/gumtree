@@ -42,7 +42,7 @@ import java.util.Locale;
  * Standalone HTML page showing the diffs of the changed files side by side, one below the other,
  * with its style and script embedded so that it can be opened anywhere, offline.
  */
-public final class HtmlDiffView {
+final class HtmlDiffView {
     private final List<FileEntry> entries;
     private final FileDiff.Differ differ;
     private final boolean withFileList;

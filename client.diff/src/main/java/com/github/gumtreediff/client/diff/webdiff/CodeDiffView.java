@@ -34,7 +34,7 @@ import java.util.Set;
 import static j2html.TagCreator.*;
 
 /** The code of both files, colored with the changes of their trees. */
-public class CodeDiffView {
+class CodeDiffView {
 
     /** srcPath and dstPath are the paths of the files shown to the user. */
     public static HtmlTag build(File srcFile, File dstFile, String srcPath, String dstPath, Diff diff, int id,
