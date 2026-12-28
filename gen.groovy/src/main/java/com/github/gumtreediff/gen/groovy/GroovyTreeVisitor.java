@@ -77,6 +77,7 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
         module.getStatementBlock().getStatements().forEach(s -> s.visit(this));
         for (Tree t : root.postOrder())
             fixPosition(t);
+        GroovyComments.add(root, text);
         return context;
     }
 

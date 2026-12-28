@@ -121,10 +121,23 @@ public class TestGroovyTreeGenerator {
         "a: while (b) { } | while (b) { }",
         "class A extends B { } | class A implements B { }",
         "class A<T> { } | class A<T extends B> { }",
-        "@A(b = 1) int c | @A(d = 1) int c"
+        "@A(b = 1) int c | @A(d = 1) int c",
+        "// a | // b",
+        "a() { /* b */ } | a() { }"
     })
     public void testDifferentCodesHaveDifferentTrees(String src, String dst) throws IOException {
         assertFalse(parse(src).isIsomorphicTo(parse(dst)));
+    }
+
+    @Test
+    public void testComments() throws IOException {
+        String input = "#!/usr/bin/env groovy\n// 😀\na = 'http://b' /* c */ + \"d ${e /* f */} // g\" // h\n"
+                + "i = /j\\/\\/ \\/* k/\n/** l\n * m */\ndef n() {\n  o()\n  // p\n}\n";
+        Tree root = parse(input);
+        assertEquals(List.of("#!/usr/bin/env groovy", "// 😀", "/* c */", "/* f */", "// h",
+                "/** l\n * m */", "// p"), labels(root, "Comment"));
+        assertEquals("BlockStatement", StreamSupport.stream(root.preOrder().spliterator(), false)
+                .filter(t -> t.getLabel().equals("// p")).findFirst().orElseThrow().getParent().getType().name);
     }
 
     @Test
@@ -136,7 +149,7 @@ public class TestGroovyTreeGenerator {
     @Test
     public void testEmpty() throws IOException {
         assertTrue(parse("").isLeaf());
-        assertTrue(parse("// only a comment\n").isLeaf());
+        assertEquals(List.of("// only a comment"), labels(parse("// only a comment\n"), "Comment"));
     }
 
     @Test
