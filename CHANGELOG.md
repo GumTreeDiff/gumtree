@@ -27,6 +27,8 @@
 * Fix the JDT generator, which ignored the changes inside text blocks, from `a.B` to `a.B.*` in imports, and from `? extends` to `? super`
 * Fix the CSS generator, which ignored the changes of at-rules such as `@media`, of `!important`, of comments and of the code its parser skips
 * Fix the YAML generator, which failed on files with several documents, misread the keys after an alias, and ignored anchors, tags, quotes and comments
+* Fix the XML generator, which ignored comments, processing instructions and all that precedes the root element, and gave wrong positions to `<a/>`
+* **Breaking:** The XML trees have general types, such as `xml-element` and `xml-attribute`, with the names as leaves, and an `xml-document` as root
 * **Breaking:** The root of the YAML trees is `YamlStream`, which contains the documents
 * `textdiff` and `dotdiff` list the matches in the order of the source file, instead of an order that could change between two runs
 * The JDT generator parses `module-info.java` files

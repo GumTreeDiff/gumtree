@@ -20,124 +20,103 @@
 package com.github.gumtreediff.gen.xml;
 
 import com.github.gumtreediff.gen.Register;
-import com.github.gumtreediff.utils.Registry;
 import com.github.gumtreediff.gen.TreeGenerator;
+import com.github.gumtreediff.tree.DefaultTree;
 import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
+import com.github.gumtreediff.utils.Registry;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.*;
 import org.jsoup.parser.Parser;
-import org.jsoup.select.NodeVisitor;
 
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.util.Stack;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static com.github.gumtreediff.tree.TypeSet.type;
 
+/**
+ * The root is always an {@code xml-document}, as an element can be preceded by a declaration, a doctype or comments.
+ * The names of the elements and of the attributes are leaves of two different types, so that an element is never
+ * matched to an attribute.
+ */
 @Register(id = "xml-jsoup", accept = {"\\.xml$"}, priority = Registry.Priority.MAXIMUM)
 public class XmlTreeGenerator extends TreeGenerator {
-    private Stack<Tree> trees;
-    private TreeContext ctx;
+    private static final Pattern ATTRIBUTE_VALUE = Pattern.compile("\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>\"']+)");
 
     @Override
     public TreeContext generate(Reader r) throws IOException {
-        ctx = new TreeContext();
-        trees = new Stack<>();
-        StringBuilder builder = new StringBuilder();
+        String source = r.readAllAsString();
+        Parser parser = Parser.xmlParser();
+        parser.setTrackPosition(true);
+        Document document = Jsoup.parse(source, "", parser);
 
-        try (Reader reader = new BufferedReader(r)) {
-            char[] charBuffer = new char[8 * 1024];
-            int numCharsRead;
-            while ((numCharsRead = reader.read(charBuffer, 0,
-                    charBuffer.length)) != -1) {
-                builder.append(charBuffer, 0, numCharsRead);
-            }
-        }
-
-        try (InputStream inputStream = new ByteArrayInputStream(
-                builder.toString().getBytes(StandardCharsets.UTF_8))) {
-            Parser parser = Parser.xmlParser();
-            parser.setTrackPosition(true);
-            Document doc = Jsoup.parse(inputStream, StandardCharsets.UTF_8.name(), "", parser);
-            doc.traverse(new GumtreeNodeVisitor());
-        }
-
-        ctx.setRoot(ctx.getRoot().getChild(0));
-
+        TreeContext ctx = new TreeContext();
+        Tree root = createTree("xml-document", Tree.NO_LABEL, 0, source.length());
+        ctx.setRoot(root);
+        addChildren(root, document, source);
         return ctx;
     }
 
-    private class GumtreeNodeVisitor implements NodeVisitor {
-        @Override
-        public void head(Node node, int depth) {
-            Tree tree = null;
-            if (node instanceof Element)
-                tree = asTree((Element) node);
-            else if (node instanceof DataNode)
-                tree = asTree((DataNode) node);
-            else if (node instanceof TextNode)
-                tree = asTree((TextNode) node);
-
-            if (tree != null)
-                insertTree(tree);
+    private static void addChildren(Tree parent, Node node, String source) {
+        for (Node child : node.childNodes()) {
+            Tree tree = asTree(child, source);
+            if (tree == null)
+                continue;
+            parent.addChild(tree);
+            addChildren(tree, child, source);
         }
+    }
 
-        private void insertTree(Tree tree) {
-            if (!trees.isEmpty()) {
-                if (!dummyTextNode(tree))
-                    trees.peek().addChild(tree);
+    /** Returns null for the spaces between the elements. */
+    private static Tree asTree(Node node, String source) {
+        int start = node.sourceRange().startPos();
+        int end = node.sourceRange().endPos();
+        return switch (node) {
+            case Element element -> asTree(element, source, start, end);
+            case CDataNode data -> createTree("xml-cdata", data.getWholeText(), start, end);
+            case TextNode text -> {
+                String label = text.text().strip();
+                // a byte order mark can precede the document
+                yield label.isEmpty() || label.equals("\uFEFF") ? null : createTree("xml-text", label, start, end);
             }
-            else
-                ctx.setRoot(tree);
+            case Comment ignored -> createTree("xml-comment", source.substring(start, end), start, end);
+            case DocumentType ignored -> createTree("xml-doctype", source.substring(start, end), start, end);
+            default -> createTree("xml-instruction", source.substring(start, end), start, end);
+        };
+    }
 
-            trees.push(tree);
-        }
+    private static Tree asTree(Element element, String source, int start, int startTagEnd) {
+        // an element without an end tag ends with its start tag, or its last child
+        int end = Math.max(startTagEnd, element.endSourceRange().endPos());
+        Tree tree = createTree("xml-element", Tree.NO_LABEL, start, end);
+        int nameStart = start + 1;
+        tree.addChild(createTree("xml-element-name", element.tagName(), nameStart,
+                nameStart + element.tagName().length()));
+        for (Attribute attribute : element.attributes())
+            tree.addChild(asTree(attribute, source, startTagEnd));
+        return tree;
+    }
 
-        private boolean dummyTextNode(Tree tree) {
-            return tree.getType() == type("xml-text")
-                    && tree.getLabel().trim().isEmpty();
+    private static Tree asTree(Attribute attribute, String source, int startTagEnd) {
+        int start = attribute.sourceRange().nameRange().startPos();
+        int nameEnd = attribute.sourceRange().nameRange().endPos();
+        Tree tree = createTree("xml-attribute", Tree.NO_LABEL, start, nameEnd);
+        tree.addChild(createTree("xml-attribute-name", attribute.getKey(), start, nameEnd));
+        // jsoup leaves the quotes out of the value
+        Matcher value = ATTRIBUTE_VALUE.matcher(source).region(nameEnd, startTagEnd);
+        if (value.lookingAt()) {
+            tree.addChild(createTree("xml-attribute-value", attribute.getValue(), value.start(1), value.end()));
+            tree.setLength(value.end() - start);
         }
+        return tree;
+    }
 
-        @Override
-        public void tail(Node node, int depth) {
-            if (node instanceof Element  || node instanceof DataNode || node instanceof TextNode)
-                trees.pop();
-        }
-
-        private Tree asTree(Element element) {
-            Tree tree = ctx.createTree(type(element.tagName()));
-            int startPos = element.sourceRange().startPos();
-            int length = element.endSourceRange().endPos() - startPos;
-            tree.setPos(startPos);
-            tree.setLength(length);
-            for (Attribute attrXml : element.attributes()) {
-                Tree attrTree = ctx.createTree(type(attrXml.getKey()), attrXml.getValue());
-                startPos = attrXml.sourceRange().nameRange().startPos();
-                length = attrXml.sourceRange().valueRange().endPos() - startPos;
-                attrTree.setPos(startPos);
-                attrTree.setLength(length);
-                tree.addChild(attrTree);
-            }
-            return tree;
-        }
-
-        private Tree asTree(DataNode dataNode) {
-            Tree tree = ctx.createTree(type("xml-data"));
-            int startPos = dataNode.sourceRange().startPos();
-            int length = dataNode.sourceRange().endPos() - startPos;
-            tree.setPos(startPos);
-            tree.setLength(length);
-            return tree;
-        }
-
-        private Tree asTree(TextNode textXml) {
-            Tree tree = ctx.createTree(type("xml-text"), textXml.text());
-            int startPos = textXml.sourceRange().startPos();
-            int length = textXml.sourceRange().endPos() - startPos;
-            tree.setPos(startPos);
-            tree.setLength(length);
-            return tree;
-        }
+    private static Tree createTree(String type, String label, int start, int end) {
+        Tree tree = new DefaultTree(type(type), label);
+        tree.setPos(start);
+        tree.setLength(end - start);
+        return tree;
     }
 }
