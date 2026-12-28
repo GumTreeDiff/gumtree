@@ -19,10 +19,7 @@
 package com.github.gumtreediff.gen.cdt;
 
 import com.github.gumtreediff.gen.TreeGenerator;
-import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
-import com.github.gumtreediff.tree.TypeSet;
-import org.eclipse.cdt.core.dom.ast.IASTNode;
 import org.eclipse.cdt.core.dom.ast.IASTTranslationUnit;
 import org.eclipse.cdt.core.dom.parser.AbstractCLikeLanguage;
 import org.eclipse.cdt.core.parser.DefaultLogService;
@@ -60,32 +57,9 @@ abstract class AbstractCdtTreeGenerator extends TreeGenerator {
                     null,
                     ILanguage.OPTION_IS_SOURCE_UNIT,
                     new DefaultLogService());
-            TreeContext context = new TreeContext();
-            context.setRoot(createTree(context, unit, source, true));
-            return context;
+            return new CdtTreeConverter(source).convert(unit);
         } catch (CoreException e) {
             throw new IOException("Eclipse CDT could not parse " + fileName, e);
         }
-    }
-
-    private Tree createTree(TreeContext context, IASTNode node, String source, boolean root) {
-        IASTNode[] children = node.getChildren();
-        String label = children.length == 0 ? node.getRawSignature() : "";
-        if (label == null)
-            label = "";
-        Tree tree = context.createTree(TypeSet.type(node.getClass().getSimpleName()), label);
-        if (root) {
-            tree.setPos(0);
-            tree.setLength(source.length());
-        } else if (node.getFileLocation() != null) {
-            tree.setPos(node.getFileLocation().getNodeOffset());
-            tree.setLength(node.getFileLocation().getNodeLength());
-        } else {
-            tree.setPos(0);
-            tree.setLength(0);
-        }
-        for (IASTNode child : children)
-            tree.addChild(createTree(context, child, source, false));
-        return tree;
     }
 }
