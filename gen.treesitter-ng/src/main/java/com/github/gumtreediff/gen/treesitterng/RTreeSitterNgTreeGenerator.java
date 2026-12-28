@@ -32,4 +32,18 @@ public final class RTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenera
     protected TSLanguage getTreeSitterLanguage() {
         return R_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ",", "if", "else", "for", "while", "repeat",
+                        "function", "in")
+                .flatten("string", "identifier", "special")
+                .inside("binary", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "^", "<", ">", "<=", ">=", "==", "!=", "|",
+                                "||", "&", "&&", "~", ":", "special"))
+                .inside("unary", in -> in.alias("unary_operator", "!", "-", "+", "~"))
+                .inside("default_argument", in -> in.ignoreTokens("="))
+                .inside("default_parameter", in -> in.ignoreTokens("="));
+    }
 }

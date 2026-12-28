@@ -21,6 +21,7 @@ package com.github.gumtreediff.gen.treesitterng;
 import com.github.gumtreediff.tree.Type;
 import com.github.gumtreediff.tree.TypeSet;
 import org.treesitter.TSLanguage;
+import org.treesitter.TSSymbolType;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -36,11 +37,13 @@ final class RuleTables {
     /** The symbol of the syntax errors, which is not one of the symbols of the grammar. */
     private static final int ERROR_SYMBOL = 65535;
 
-    /** What to do with a node. */
-    record Action(boolean ignored, boolean flattened, Type type) {
+    /** What to do with a node. The parts, by symbol, prevent it from being flattened. They can be null. */
+    record Action(boolean ignored, boolean flattened, boolean[] parts, Type type) {
     }
 
     private final String[] names;
+    /** Whether the symbols are keywords or punctuation marks. */
+    private final boolean[] tokens;
     /** The actions of the nodes, by symbol. The last one is for the syntax errors. */
     private final Action[] actions;
     /** The actions of the children of the nodes, by symbol of the parent. */
@@ -48,13 +51,16 @@ final class RuleTables {
 
     RuleTables(TreeSitterRules rules, TSLanguage language) {
         names = new String[language.symbolCount() + 1];
-        for (int symbol = 0; symbol < names.length - 1; symbol++)
+        tokens = new boolean[names.length];
+        for (int symbol = 0; symbol < names.length - 1; symbol++) {
             names[symbol] = language.symbolName(symbol);
+            tokens[symbol] = isToken(language, symbol);
+        }
         names[names.length - 1] = language.symbolName(ERROR_SYMBOL);
 
         Action[] defaults = new Action[names.length];
         for (int symbol = 0; symbol < names.length; symbol++)
-            defaults[symbol] = new Action(false, false, TypeSet.type(names[symbol]));
+            defaults[symbol] = new Action(false, false, null, TypeSet.type(names[symbol]));
         actions = apply(rules, defaults);
         childrenActions = new Action[names.length][];
         Arrays.fill(childrenActions, actions);
@@ -72,14 +78,30 @@ final class RuleTables {
         for (int symbol = 0; symbol < names.length; symbol++) {
             String name = names[symbol];
             String alias = rules.aliases().get(name);
-            boolean flattened = rules.flattened().contains(name);
+            Set<String> parts = rules.flattenedUnless().get(name);
+            boolean flattened = rules.flattened().contains(name) || parts != null;
             boolean kept = rules.kept().contains(name) || flattened || alias != null;
             result[symbol] = new Action(
-                    rules.ignored().contains(name) || (base[symbol].ignored() && !kept),
+                    rules.ignored().contains(name) || (tokens[symbol] && rules.ignoredTokens().contains(name))
+                            || (base[symbol].ignored() && !kept),
                     base[symbol].flattened() || flattened,
+                    flattened ? symbols(parts) : base[symbol].parts(),
                     alias == null ? base[symbol].type() : TypeSet.type(alias));
         }
         return result;
+    }
+
+    private static boolean isToken(TSLanguage language, int symbol) {
+        return language.symbolType(symbol) == TSSymbolType.TSSymbolTypeAnonymous;
+    }
+
+    private boolean[] symbols(Set<String> nodes) {
+        if (nodes == null)
+            return null;
+        boolean[] symbols = new boolean[names.length];
+        for (int symbol = 0; symbol < names.length; symbol++)
+            symbols[symbol] = nodes.contains(names[symbol]);
+        return symbols;
     }
 
     /** The actions of a root node. */
@@ -90,6 +112,11 @@ final class RuleTables {
     /** The actions of the children of a node. */
     Action[] childrenActions(int parentSymbol) {
         return get(childrenActions, parentSymbol);
+    }
+
+    /** Whether a symbol is marked. */
+    static boolean get(boolean[] symbols, int symbol) {
+        return symbols[symbol == ERROR_SYMBOL ? symbols.length - 1 : symbol];
     }
 
     /** The element of a table for a symbol. */
@@ -103,9 +130,18 @@ final class RuleTables {
         for (Collection<String> named : List.of(rules.ignored(), rules.kept(), rules.flattened(),
                 rules.aliases().keySet(), rules.insides().keySet()))
             nodes.addAll(named);
+        rules.flattenedUnless().forEach((node, parts) -> {
+            nodes.add(node);
+            nodes.addAll(parts);
+        });
         nodes.remove(language.symbolName(ERROR_SYMBOL));
         for (int symbol = 0; symbol < language.symbolCount(); symbol++)
             nodes.remove(language.symbolName(symbol));
+        Set<String> tokens = new TreeSet<>(rules.ignoredTokens());
+        for (int symbol = 0; symbol < language.symbolCount(); symbol++)
+            if (isToken(language, symbol))
+                tokens.remove(language.symbolName(symbol));
+        nodes.addAll(tokens);
         for (TreeSitterRules insideRules : rules.insides().values())
             nodes.addAll(unknownNodes(insideRules, language));
         return nodes;

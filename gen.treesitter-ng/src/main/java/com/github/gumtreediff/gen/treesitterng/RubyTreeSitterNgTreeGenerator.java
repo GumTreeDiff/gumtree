@@ -32,4 +32,40 @@ public final class RubyTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGen
     protected TSLanguage getTreeSitterLanguage() {
         return RUBY_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "[", "]", "{", "}", ",", ";", "def", "end", "if", "elsif", "else",
+                        "unless", "while", "until", "for", "case", "when", "class", "module", "begin", "rescue",
+                        "ensure", "return", "break", "next", "yield", "then", "do", "=>", "?", ":", "->", "|",
+                        "\"", "`", "alias", "in")
+                .flattenUnless("string", "interpolation")
+                .flattenUnless("regex", "interpolation")
+                .flattenUnless("delimited_symbol", "interpolation")
+                .flattenUnless("subshell", "interpolation")
+                .flattenUnless("heredoc_body", "interpolation")
+                .alias("assignment", "operator_assignment")
+                .inside("binary", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "**", "||", "&&", "|", "^", "&", "==",
+                                "!=", ">", ">=", "<=", "<", "<<", ">>", "===", "=~", "!~", "<=>", "and", "or"))
+                .inside("unary", in -> in.alias("unary_operator", "!", "~", "-", "+", "not", "defined?"))
+                .inside("operator_assignment", in -> in
+                        .alias("assignment_operator", "+=", "-=", "*=", "**=", "/=", "||=", "|=", "&&=", "&=",
+                                "%=", ">>=", "<<=", "^="))
+                .inside("assignment", in -> in.alias("assignment_operator", "="))
+                .inside("call", in -> in.alias("call_operator", ".", "&.", "::"))
+                .inside("scope_resolution", in -> in.ignoreTokens("::"))
+                .inside("singleton_method", in -> in.ignoreTokens("."))
+                .inside("superclass", in -> in.ignoreTokens("<"))
+                .inside("optional_parameter", in -> in.ignoreTokens("="))
+                .inside("splat_argument", in -> in.ignoreTokens("*"))
+                .inside("splat_parameter", in -> in.ignoreTokens("*"))
+                .inside("hash_splat_argument", in -> in.ignoreTokens("**"))
+                .inside("hash_splat_parameter", in -> in.ignoreTokens("**"))
+                .inside("block_argument", in -> in.ignoreTokens("&"))
+                .inside("block_parameter", in -> in.ignoreTokens("&"))
+                .inside("singleton_class", in -> in.ignoreTokens("<<"))
+                .inside("interpolation", in -> in.ignoreTokens("#{"));
+    }
 }

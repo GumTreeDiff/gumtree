@@ -36,13 +36,35 @@ public final class PythonTreeSitterNgTreeGenerator extends AbstractTreeSitterNgG
     @Override
     protected TreeSitterRules rules() {
         return new TreeSitterRules()
-                .ignore("(", ")", "{", "}", "[", "]", ".", ":", ",", "def", "for", "in", "if", "with", "return")
-                .flatten("string")
-                .alias("comparison_operator_literal", "==", "<=", ">=", "!=", "<", ">", "<>")
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ".", ":", ",", "def", "for", "in", "if", "with",
+                        "return", "class", "while", "elif", "else", "try", "except", "finally", "pass", "break",
+                        "continue", "import", "raise", "lambda", "assert", "del", "global", "nonlocal")
+                .ignore("string_end")
+                .flattenUnless("string", "interpolation")
+                .flatten("string_content", "format_specifier", "import_prefix")
+                .alias("comparison_operator_literal", "==", "<=", ">=", "!=", "<", ">", "<>", "is", "is not",
+                        "not in")
                 .alias("logical_operator_literal", "and", "or")
                 .alias("assignment", "augmented_assignment")
-                .alias("assignment_operator_literal", "=", "-=", "+=", "*=", "/=", "//=", "%=", "**=")
-                .inside("default_parameter", in -> in.ignore("="))
-                .inside("wildcard_import", in -> in.ignore("*"));
+                .alias("assignment_operator_literal", "=", "-=", "+=", "*=", "/=", "//=", "%=", "**=", "@=", "&=",
+                        "|=", "^=", ">>=", "<<=")
+                .inside("binary_operator", in -> in
+                        .alias("arithmetic_operator_literal", "+", "-", "*", "/", "//", "%", "**", "@")
+                        .alias("bitwise_operator_literal", "&", "|", "^", "<<", ">>"))
+                .inside("unary_operator", in -> in.alias("unary_operator_literal", "+", "-", "~"))
+                .inside("comparison_operator", in -> in.alias("comparison_operator_literal", "in"))
+                .inside("slice", in -> in.keep(":"))
+                .inside("default_parameter", in -> in.ignoreTokens("="))
+                .inside("typed_default_parameter", in -> in.ignoreTokens("="))
+                .inside("keyword_argument", in -> in.ignoreTokens("="))
+                .inside("wildcard_import", in -> in.ignoreTokens("*"))
+                .inside("import_from_statement", in -> in.ignoreTokens("from"))
+                .inside("not_operator", in -> in.ignoreTokens("not"))
+                .inside("list_splat", in -> in.ignoreTokens("*"))
+                .inside("dictionary_splat", in -> in.ignoreTokens("**"))
+                .inside("list_splat_pattern", in -> in.ignoreTokens("*"))
+                .inside("dictionary_splat_pattern", in -> in.ignoreTokens("**"))
+                .inside("await", in -> in.ignoreTokens("await"))
+                .inside("decorator", in -> in.ignoreTokens("@"));
     }
 }

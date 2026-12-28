@@ -31,6 +31,6 @@ public class OcamlTreeSitterNgTreeGeneratorTest {
     @Test
     public void testHelloWorld() throws IOException {
         TreeContext src = generator.generateFrom().string("let () = print_endline \"Hello, World!\"");
-        assertEquals(12, src.getRoot().getMetrics().size);
+        assertEquals(8, src.getRoot().getMetrics().size);
     }
 }

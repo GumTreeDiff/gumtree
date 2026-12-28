@@ -36,6 +36,6 @@ public class CppTreeSitterNgTreeGeneratorTest {
                 + "    cout << \"Hello World\";\n"
                 + "    return 0;\n"
                 + "}");
-        assertEquals(32, src.getRoot().getMetrics().size);
+        assertEquals(19, src.getRoot().getMetrics().size);
     }
 }

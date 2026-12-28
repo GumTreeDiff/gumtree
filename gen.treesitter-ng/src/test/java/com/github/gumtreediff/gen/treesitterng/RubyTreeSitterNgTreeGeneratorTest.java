@@ -31,6 +31,6 @@ public class RubyTreeSitterNgTreeGeneratorTest {
     @Test
     public void testHelloWorld() throws IOException {
         TreeContext src = generator.generateFrom().string("puts \"Hello World\"");
-        assertEquals(8, src.getRoot().getMetrics().size);
+        assertEquals(5, src.getRoot().getMetrics().size);
     }
 }

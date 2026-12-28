@@ -36,6 +36,15 @@ public final class OcamlTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGe
     @Override
     protected TreeSitterRules rules() {
         return new TreeSitterRules()
-                .flatten("string");
+                .ignoreTokens("(", ")", "[", "]", "{", "}", ",", ";", ".", "->", "let", "and", "=", "if", "then",
+                        "else", "match", "with", "fun", "function", "module", "struct", "end", "open", "type",
+                        "sig", "include", "val", "when", "begin", "while", "do", "done", "for", "as", "try", "|]",
+                        "[|", "|")
+                .flatten("string", "quoted_string", "character")
+                .inside("or_pattern", in -> in.keep("|"))
+                .inside("labeled_argument", in -> in.ignoreTokens(":"))
+                .inside("typed_expression", in -> in.ignoreTokens(":"))
+                .inside("typed_pattern", in -> in.ignoreTokens(":"))
+                .inside("value_specification", in -> in.ignoreTokens(":"));
     }
 }

@@ -37,7 +37,7 @@ public class JavaTreeSitterNgTreeGeneratorTest {
                 + "        System.out.println(\"Hello World!\"); \n"
                 + "    }\n"
                 + "}");
-        assertEquals(27, src.getRoot().getMetrics().size);
+        assertEquals(24, src.getRoot().getMetrics().size);
     }
 
     @Test
@@ -84,5 +84,4 @@ public class JavaTreeSitterNgTreeGeneratorTest {
                 "class Foo { void foo() { a ^= b; } }").getRoot();
         assertTrue(TreeSitterNgTestUtils.onlyOneUpdate(src, dst));
     }
-    
 }

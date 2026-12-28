@@ -31,6 +31,6 @@ public class SwiftTreeSitterNgTreeGeneratorTest {
     @Test
     public void testHelloWorld() throws IOException {
         TreeContext src = generator.generateFrom().string("print(\"Hello, World!\")");
-        assertEquals(12, src.getRoot().getMetrics().size);
+        assertEquals(7, src.getRoot().getMetrics().size);
     }
 }

@@ -35,8 +35,10 @@ public final class KotlinTreeSitterNgTreeGenerator extends AbstractTreeSitterNgG
     @Override
     protected TreeSitterRules rules() {
         return new TreeSitterRules()
-                .ignore(";", ".", ")", "(", ":", ",", "}", "{", "$", "if", "for", "try", "catch", "finally", "else",
-                        "while", "do", "when", "import")
+                .ignoreTokens(";", ".", ")", "(", ":", ",", "}", "{", "$", "if", "for", "try", "catch", "finally",
+                        "else", "while", "do", "when", "import", "[", "]", "${", "package")
+                .flatten("character_literal")
+                .flattenUnless("string_literal", "interpolated_identifier", "interpolated_expression")
                 .alias("type_keyword", "class", "interface", "object")
                 .alias("type_body", "class_body", "enum_class_body")
                 .alias("jump_keyword", "return", "throw", "break", "continue")
@@ -58,8 +60,8 @@ public final class KotlinTreeSitterNgTreeGenerator extends AbstractTreeSitterNgG
                 .alias("logical_operator", "&&", "||")
                 .alias("increment_operator", "++", "--")
                 .alias("bitwise_operator", "&")
-                .alias("affectation_operator", "+=", "-=", "*=", "/=", "=")
-                .alias("arithmetic_operator", "-", "+", "/", "*")
+                .alias("affectation_operator", "+=", "-=", "*=", "/=", "%=", "=")
+                .alias("arithmetic_operator", "-", "+", "/", "*", "%")
                 .alias("property_declaration_keyword", "val", "var")
                 .alias("range_creation_operator", "..")
                 .alias("non-null_assertion_operator", "!!")
@@ -71,10 +73,11 @@ public final class KotlinTreeSitterNgTreeGenerator extends AbstractTreeSitterNgG
                 .alias("elvis_operator", "?:")
                 .alias("arrow", "->")
                 .alias("at", "@")
-                .inside("setter", in -> in.ignore("set"))
-                .inside("getter", in -> in.ignore("get"))
-                .inside("type_arguments", in -> in.ignore("<", ">"))
-                .inside("type_parameters", in -> in.ignore("<", ">"))
+                .inside("navigation_suffix", in -> in.alias("access_operator", ".", "?.", "::"))
+                .inside("setter", in -> in.ignoreTokens("set"))
+                .inside("getter", in -> in.ignoreTokens("get"))
+                .inside("type_arguments", in -> in.ignoreTokens("<", ">"))
+                .inside("type_parameters", in -> in.ignoreTokens("<", ">"))
                 .inside("comparison_expression", in -> in.alias("comparison_operator", "<", ">"))
                 .inside("variance_modifier", in -> in
                         .alias("inverter_keyword", "in")

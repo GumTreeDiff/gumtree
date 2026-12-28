@@ -74,6 +74,40 @@ public class TreeSitterRulesTest {
     }
 
     @Test
+    public void testIgnoredTokens() {
+        // lambda is a keyword and the node that contains it
+        RuleTables tables = tables(new TreeSitterRules().ignoreTokens("lambda"));
+        int ignored = 0;
+        int kept = 0;
+        for (int symbol = 0; symbol < PYTHON.symbolCount(); symbol++) {
+            if (PYTHON.symbolName(symbol).equals("lambda")) {
+                if (RuleTables.get(tables.rootActions(), symbol).ignored())
+                    ignored++;
+                else
+                    kept++;
+            }
+        }
+        assertEquals(1, ignored);
+        assertTrue(kept >= 1);
+        assertEquals(Set.of("call"),
+                RuleTables.unknownNodes(new TreeSitterRules().ignoreTokens("call", "lambda"), PYTHON));
+    }
+
+    @Test
+    public void testFlattenUnless() {
+        RuleTables tables = tables(new TreeSitterRules().flatten("list").flattenUnless("string", "interpolation"));
+        RuleTables.Action string = action(tables.rootActions(), "string");
+        assertTrue(string.flattened());
+        assertTrue(RuleTables.get(string.parts(), symbol("interpolation")));
+        assertFalse(RuleTables.get(string.parts(), symbol("string_content")));
+        assertNull(action(tables.rootActions(), "list").parts());
+        assertEquals(Set.of("no_node", "no_part"),
+                RuleTables.unknownNodes(new TreeSitterRules().flattenUnless("no_node", "no_part"), PYTHON));
+        assertThrows(IllegalArgumentException.class,
+                () -> new TreeSitterRules().flatten("string").flattenUnless("string", "interpolation"));
+    }
+
+    @Test
     public void testSyntaxErrorsHaveAnAction() {
         RuleTables tables = tables(new TreeSitterRules().ignore("ERROR"));
         assertTrue(RuleTables.get(tables.rootActions(), 65535).ignored());

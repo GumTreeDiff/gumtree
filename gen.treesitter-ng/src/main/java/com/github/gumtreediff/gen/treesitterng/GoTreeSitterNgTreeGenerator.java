@@ -36,7 +36,24 @@ public final class GoTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGener
     @Override
     protected TreeSitterRules rules() {
         return new TreeSitterRules()
-                .ignore("(", ")", "{", "}", ".")
-                .flatten("interpreted_string_literal");
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ".", ",", ";", "if", "else", "for", "return", "func",
+                        "type", "var", "const", "struct", "interface", "map", "package", "import", "switch",
+                        "case", "select", "go", "defer", "break", "continue", "fallthrough", "goto", "range")
+                .flatten("interpreted_string_literal", "raw_string_literal")
+                .inside("binary_expression", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "||", "&&", "|", "^", "&", "==", "!=",
+                                ">", ">=", "<=", "<", "<<", ">>", "&^"))
+                .inside("unary_expression", in -> in.alias("unary_operator", "+", "-", "!", "^", "*", "&", "<-"))
+                .inside("assignment_statement", in -> in
+                        .alias("assignment_operator", "=", "*=", "/=", "%=", "+=", "-=", "<<=", ">>=", "&=", "^=",
+                                "|=", "&^="))
+                .inside("short_var_declaration", in -> in.ignoreTokens(":="))
+                .inside("var_spec", in -> in.ignoreTokens("="))
+                .inside("const_spec", in -> in.ignoreTokens("="))
+                .inside("pointer_type", in -> in.ignoreTokens("*"))
+                .inside("keyed_element", in -> in.ignoreTokens(":"))
+                .inside("expression_case", in -> in.ignoreTokens(":"))
+                .inside("type_case", in -> in.ignoreTokens(":"))
+                .inside("default_case", in -> in.ignoreTokens("default", ":"));
     }
 }

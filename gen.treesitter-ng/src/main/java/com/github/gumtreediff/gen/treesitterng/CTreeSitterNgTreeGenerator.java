@@ -32,4 +32,29 @@ public final class CTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenera
     protected TSLanguage getTreeSitterLanguage() {
         return C_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ",", ";", ":", "if", "else", "for", "while", "do",
+                        "switch", "case", "break", "continue", "return", "goto", "struct", "union", "enum",
+                        "typedef", "sizeof", "#include", "#define", "#if", "#endif", "#else", "#elif")
+                .flatten("string_literal", "char_literal")
+                .inside("binary_expression", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "||", "&&", "|", "^", "&", "==", "!=",
+                                ">", ">=", "<=", "<", "<<", ">>"))
+                .inside("unary_expression", in -> in.alias("unary_operator", "!", "~", "-", "+"))
+                .inside("pointer_expression", in -> in.alias("unary_operator", "*", "&"))
+                .inside("assignment_expression", in -> in
+                        .alias("assignment_operator", "=", "*=", "/=", "%=", "+=", "-=", "<<=", ">>=", "&=", "^=",
+                                "|="))
+                .inside("update_expression", in -> in.alias("update_operator", "--", "++"))
+                .inside("field_expression", in -> in.alias("access_operator", ".", "->"))
+                .inside("field_designator", in -> in.ignoreTokens("."))
+                .inside("init_declarator", in -> in.ignoreTokens("="))
+                .inside("initializer_pair", in -> in.ignoreTokens("="))
+                .inside("pointer_declarator", in -> in.ignoreTokens("*"))
+                .inside("abstract_pointer_declarator", in -> in.ignoreTokens("*"))
+                .inside("conditional_expression", in -> in.ignoreTokens("?"));
+    }
 }

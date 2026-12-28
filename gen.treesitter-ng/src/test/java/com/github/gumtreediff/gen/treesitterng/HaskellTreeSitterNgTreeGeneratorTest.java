@@ -32,6 +32,6 @@ public class HaskellTreeSitterNgTreeGeneratorTest {
     public void testHelloWorld() throws IOException {
         TreeContext src = generator.generateFrom().string("main = putStrLn \"Hello World!\"");
         System.out.println(src.toString());
-        assertEquals(10, src.getRoot().getMetrics().size);
+        assertEquals(9, src.getRoot().getMetrics().size);
     }
 }

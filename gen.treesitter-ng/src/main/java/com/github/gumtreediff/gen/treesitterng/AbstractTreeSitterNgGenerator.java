@@ -141,7 +141,7 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
                         context.setRoot(gumTree);
                     else
                         ancestors.peek().addChild(gumTree);
-                    if (!action.flattened() && cursor.gotoFirstChild()) {
+                    if (!isFlattened(action, cursor) && cursor.gotoFirstChild()) {
                         ancestors.push(gumTree);
                         ancestorActions.push(actions);
                         actions = tables.childrenActions(symbol);
@@ -159,6 +159,16 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
                 }
             }
         }
+    }
+
+    private static boolean isFlattened(RuleTables.Action action, TSTreeCursor cursor) {
+        if (!action.flattened() || action.parts() == null || !cursor.gotoFirstChild())
+            return action.flattened();
+        boolean hasPart = RuleTables.get(action.parts(), cursor.currentNode().getSymbol());
+        while (!hasPart && cursor.gotoNextSibling())
+            hasPart = RuleTables.get(action.parts(), cursor.currentNode().getSymbol());
+        cursor.gotoParent();
+        return !hasPart;
     }
 
     protected abstract TSLanguage getTreeSitterLanguage();

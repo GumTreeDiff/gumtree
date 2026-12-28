@@ -31,6 +31,6 @@ public class TypeScriptTreeSitterNgTreeGeneratorTest {
     @Test
     public void testHelloWorld() throws IOException {
         TreeContext src = generator.generateFrom().string("alert('Hello World!');");
-        assertEquals(12, src.getRoot().getMetrics().size);
+        assertEquals(6, src.getRoot().getMetrics().size);
     }
 }

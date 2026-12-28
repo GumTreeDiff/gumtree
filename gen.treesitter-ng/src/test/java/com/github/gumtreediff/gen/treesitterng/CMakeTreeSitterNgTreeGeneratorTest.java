@@ -33,6 +33,6 @@ public class CMakeTreeSitterNgTreeGeneratorTest {
         TreeContext src = generator.generateFrom().string("project(HelloWorld)\n"
                 + "cmake_minimum_required(VERSION 3.0)\n"
                 + "add_executable(hello_world main.cpp)");
-        assertEquals(26, src.getRoot().getMetrics().size);
+        assertEquals(20, src.getRoot().getMetrics().size);
     }
 }

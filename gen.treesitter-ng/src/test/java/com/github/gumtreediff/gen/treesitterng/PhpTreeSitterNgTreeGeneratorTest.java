@@ -33,6 +33,6 @@ public class PhpTreeSitterNgTreeGeneratorTest {
         TreeContext src = generator.generateFrom().string("<?php\n"
                 + "echo \"Hello World!\";\n"
                 + "?>");
-        assertEquals(11, src.getRoot().getMetrics().size);
+        assertEquals(6, src.getRoot().getMetrics().size);
     }
 }

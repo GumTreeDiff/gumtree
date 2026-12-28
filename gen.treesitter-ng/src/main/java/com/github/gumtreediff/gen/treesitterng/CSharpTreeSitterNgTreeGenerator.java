@@ -32,4 +32,30 @@ public class CSharpTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerat
     protected TSLanguage getTreeSitterLanguage() {
         return CSHARP_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ",", ";", ":", ".", "=>", "if", "else", "for",
+                        "foreach", "while", "do", "switch", "case", "break", "continue", "return", "throw", "try",
+                        "catch", "finally", "new", "class", "struct", "interface", "enum", "namespace", "yield",
+                        "typeof")
+                .flatten("string_literal", "character_literal", "interpolation_format_clause")
+                .flattenUnless("interpolated_string_expression", "interpolation")
+                .inside("binary_expression", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "||", "&&", "|", "^", "&", "==", "!=",
+                                ">", ">=", "<=", "<", "<<", ">>", "??"))
+                .inside("prefix_unary_expression", in -> in
+                        .alias("unary_operator", "!", "~", "-", "+", "++", "--", "&", "*", "^"))
+                .inside("postfix_unary_expression", in -> in.alias("unary_operator", "++", "--", "!"))
+                .inside("assignment_expression", in -> in
+                        .alias("assignment_operator", "=", "*=", "/=", "%=", "+=", "-=", "<<=", ">>=", "&=", "^=",
+                                "|=", "??=", ">>>="))
+                .inside("conditional_expression", in -> in.ignoreTokens("?"))
+                .inside("variable_declarator", in -> in.ignoreTokens("="))
+                .inside("type_argument_list", in -> in.ignoreTokens("<", ">"))
+                .inside("type_parameter_list", in -> in.ignoreTokens("<", ">"))
+                .inside("await_expression", in -> in.ignoreTokens("await"))
+                .inside("using_directive", in -> in.ignoreTokens("using"));
+    }
 }

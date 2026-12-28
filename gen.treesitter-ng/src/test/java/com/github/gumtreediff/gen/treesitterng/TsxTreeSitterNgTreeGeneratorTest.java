@@ -33,6 +33,6 @@ public class TsxTreeSitterNgTreeGeneratorTest {
         TreeContext src = generator.generateFrom().string(
                 "const root = ReactDOM.createRoot(document.getElementById('root'));\n" +
                 "root.render(<h1>Hello, world!</h1>);");
-        assertEquals(47, src.getRoot().getMetrics().size);
+        assertEquals(28, src.getRoot().getMetrics().size);
     }
 }

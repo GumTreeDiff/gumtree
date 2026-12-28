@@ -32,4 +32,33 @@ public final class PhpTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGene
     protected TSLanguage getTreeSitterLanguage() {
         return PHP_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "{", "}", ",", ";", ":", "]", "->", "::", "=>", "$", "if", "else",
+                        "elseif", "for", "foreach", "while", "do", "switch", "case", "break", "continue",
+                        "return", "throw", "try", "catch", "finally", "new", "function", "class", "interface",
+                        "extends", "as", "echo", "default", "namespace")
+                .flatten("string")
+                .flattenUnless("encapsed_string", "variable_name", "dynamic_variable_name",
+                        "member_access_expression", "nullsafe_member_access_expression", "subscript_expression",
+                        "function_call_expression", "member_call_expression", "nullsafe_member_call_expression",
+                        "scoped_call_expression", "scoped_property_access_expression")
+                .alias("assignment_expression", "augmented_assignment_expression")
+                .inside("binary_expression", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "||", "&&", "|", "^", "&", "==", "!=",
+                                ">", ">=", "<=", "<", "<<", ">>", ".", "**", "===", "!==", "<>", "<=>", "??",
+                                "and", "or", "xor", "instanceof"))
+                .inside("unary_op_expression", in -> in.alias("unary_operator", "+", "-", "~", "!"))
+                .inside("assignment_expression", in -> in.alias("assignment_operator", "="))
+                .inside("augmented_assignment_expression", in -> in
+                        .alias("assignment_operator", "**=", "*=", "/=", "%=", "+=", "-=", ".=", "<<=", ">>=",
+                                "&=", "^=", "|=", "??="))
+                .inside("update_expression", in -> in.alias("update_operator", "++", "--"))
+                .inside("conditional_expression", in -> in.ignoreTokens("?"))
+                .inside("property_element", in -> in.ignoreTokens("="))
+                .inside("array_creation_expression", in -> in.ignoreTokens("["))
+                .inside("subscript_expression", in -> in.ignoreTokens("["));
+    }
 }

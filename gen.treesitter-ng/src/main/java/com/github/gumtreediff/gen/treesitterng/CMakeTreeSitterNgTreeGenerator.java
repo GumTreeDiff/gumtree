@@ -32,4 +32,11 @@ public final class CMakeTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGe
     protected TSLanguage getTreeSitterLanguage() {
         return CMAKE_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")")
+                .flatten("quoted_argument", "unquoted_argument", "bracket_argument");
+    }
 }

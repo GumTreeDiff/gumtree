@@ -36,8 +36,44 @@ public final class RustTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGen
     @Override
     protected TreeSitterRules rules() {
         return new TreeSitterRules()
-                .ignore(";", ".", ",", "(", ")", "{", "}", "[", "]", "::", ":", "fn", "->")
-                .flatten("string_literal", "scoped_identifier", "visibility_modifier")
-                .alias("identifier", "scoped_identifier");
+                .ignoreTokens(";", ".", ",", "(", ")", "{", "}", "[", "]", "::", ":", "fn", "->", "if", "else",
+                        "for", "while", "loop", "match", "return", "break", "continue", "let", "struct", "enum",
+                        "impl", "trait", "mod", "use", "where")
+                .flatten("string_literal", "raw_string_literal", "scoped_identifier", "visibility_modifier",
+                        "line_comment", "block_comment")
+                .alias("identifier", "scoped_identifier")
+                .alias("assignment_expression", "compound_assignment_expr")
+                .inside("binary_expression", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "||", "&&", "|", "^", "&", "==", "!=",
+                                ">", ">=", "<=", "<", "<<", ">>"))
+                .inside("unary_expression", in -> in.alias("unary_operator", "-", "*", "!"))
+                .inside("assignment_expression", in -> in.alias("assignment_operator", "="))
+                .inside("compound_assignment_expr", in -> in
+                        .alias("assignment_operator", "*=", "/=", "%=", "+=", "-=", "<<=", ">>=", "&=", "^=",
+                                "|="))
+                .inside("let_declaration", in -> in.ignoreTokens("="))
+                .inside("const_item", in -> in.ignoreTokens("const", "="))
+                .inside("static_item", in -> in.ignoreTokens("static", "="))
+                .inside("type_item", in -> in.ignoreTokens("type", "="))
+                .inside("match_arm", in -> in.ignoreTokens("=>"))
+                .inside("type_arguments", in -> in.ignoreTokens("<", ">"))
+                .inside("type_parameters", in -> in.ignoreTokens("<", ">"))
+                .inside("array_expression", in -> in.keep(";"))
+                .inside("token_tree", in -> in
+                        .keep(";", ".", ",", "::", ":", "fn", "->", "[", "{", "if", "else", "for", "while",
+                                "loop", "match", "return", "break", "continue", "let", "struct", "enum", "impl",
+                                "trait", "mod", "use", "where"))
+                .inside("token_tree_pattern", in -> in
+                        .keep(";", ".", ",", "::", ":", "fn", "->", "[", "{", "if", "else", "for", "while",
+                                "loop", "match", "return", "break", "continue", "let", "struct", "enum", "impl",
+                                "trait", "mod", "use", "where"))
+                .inside("token_repetition", in -> in
+                        .keep(";", ".", ",", "::", ":", "fn", "->", "[", "{", "if", "else", "for", "while",
+                                "loop", "match", "return", "break", "continue", "let", "struct", "enum", "impl",
+                                "trait", "mod", "use", "where"))
+                .inside("token_repetition_pattern", in -> in
+                        .keep(";", ".", ",", "::", ":", "fn", "->", "[", "{", "if", "else", "for", "while",
+                                "loop", "match", "return", "break", "continue", "let", "struct", "enum", "impl",
+                                "trait", "mod", "use", "where"));
     }
 }

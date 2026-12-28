@@ -32,4 +32,29 @@ public final class SwiftTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGe
     protected TSLanguage getTreeSitterLanguage() {
         return SWIFT_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ",", ";", ":", "->", "if", "for", "while", "repeat",
+                        "switch", "case", "guard", "func", "import", "protocol", "init", "in")
+                .ignore("else")
+                .flattenUnless("line_string_literal", "interpolated_expression")
+                .flattenUnless("multi_line_string_literal", "interpolated_expression")
+                .flattenUnless("raw_string_literal", "raw_str_interpolation")
+                .inside("navigation_suffix", in -> in.ignoreTokens("."))
+                .inside("interpolated_expression", in -> in.keep(":"))
+                .inside("import_declaration", in -> in.keep("func"))
+                .inside("dictionary_type", in -> in.keep(":"))
+                .inside("tuple_expression", in -> in.keep(":"))
+                .inside("ternary_expression", in -> in.ignoreTokens("?"))
+                .inside("type_arguments", in -> in.ignoreTokens("<", ">"))
+                .inside("type_parameters", in -> in.ignoreTokens("<", ">"))
+                .inside("comparison_expression", in -> in.alias("binary_operator", "<", ">", "<=", ">="))
+                .inside("equality_expression", in -> in.alias("binary_operator", "==", "!=", "===", "!=="))
+                .inside("additive_expression", in -> in.alias("binary_operator", "+", "-"))
+                .inside("multiplicative_expression", in -> in.alias("binary_operator", "*", "/", "%"))
+                .inside("assignment", in -> in.alias("assignment_operator", "=", "+=", "-=", "*=", "/=", "%="))
+                .inside("value_arguments", in -> in.keep("["));
+    }
 }

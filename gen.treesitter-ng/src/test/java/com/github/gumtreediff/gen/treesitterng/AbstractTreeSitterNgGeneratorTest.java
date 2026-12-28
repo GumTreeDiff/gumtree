@@ -122,13 +122,17 @@ public class AbstractTreeSitterNgGeneratorTest {
 
     @Test
     public void testFlattenedAndAncestorRules() throws IOException {
-        // the rules flatten python strings, and ignore parentheses, commas and = inside default_parameter
+        // the rules ignore parentheses, commas and = inside default_parameter
         String content = "def g(a=1):\n    print(f\"a {b} c\", 'é')\n";
         TreeContext ctx = generator.generateFrom().string(content);
         assertSourceRanges(content, ctx.getRoot());
-        Tree string = findFirst(ctx.getRoot(), "string", null);
-        assertEquals("f\"a {b} c\"", string.getLabel());
-        assertTrue(string.isLeaf());
+        // only the strings that contain code keep their children
+        assertTrue(findFirst(ctx.getRoot(), "string", "'é'").isLeaf());
+        Tree string = findFirst(ctx.getRoot(), "string", "");
+        assertEquals("string_start", string.getChild(0).getType().name);
+        assertEquals("a ", string.getChild(1).getLabel());
+        assertEquals("b", string.getChild("2.0").getLabel());
+        assertEquals(" c", string.getChild(3).getLabel());
         assertNull(findFirst(ctx.getRoot(), "(", null));
         assertNull(findFirst(ctx.getRoot(), ",", null));
         Tree defaultParameter = findFirst(ctx.getRoot(), "default_parameter", null);

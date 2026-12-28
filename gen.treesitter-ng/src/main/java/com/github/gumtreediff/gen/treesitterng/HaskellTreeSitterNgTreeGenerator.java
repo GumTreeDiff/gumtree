@@ -31,4 +31,12 @@ public final class HaskellTreeSitterNgTreeGenerator extends AbstractTreeSitterNg
     protected TSLanguage getTreeSitterLanguage() {
         return HASKELL_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "[", "]", ",", "`", "=", "->", "<-", "::", "=>", "module", "import",
+                        "case", "of", "if", "then", "else", "let", "in", "class", "instance", "data", "type",
+                        "deriving", "infixl", "infixr", "infix");
+    }
 }

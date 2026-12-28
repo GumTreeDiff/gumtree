@@ -32,4 +32,33 @@ public final class CppTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGene
     protected TSLanguage getTreeSitterLanguage() {
         return CPP_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ",", ";", ":", "::", "if", "else", "for", "while",
+                        "do", "switch", "case", "break", "continue", "return", "goto", "struct", "union", "enum",
+                        "typedef", "sizeof", "template", "using", "namespace", "throw", "try", "catch", "new",
+                        "#include", "#define", "#if", "#endif", "#else", "#elif")
+                .flatten("string_literal", "char_literal", "raw_string_literal")
+                .inside("binary_expression", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "||", "&&", "|", "^", "&", "==", "!=",
+                                ">", ">=", "<=", "<", "<<", ">>", "<=>"))
+                .inside("unary_expression", in -> in.alias("unary_operator", "!", "~", "-", "+"))
+                .inside("pointer_expression", in -> in.alias("unary_operator", "*", "&"))
+                .inside("assignment_expression", in -> in
+                        .alias("assignment_operator", "=", "*=", "/=", "%=", "+=", "-=", "<<=", ">>=", "&=", "^=",
+                                "|="))
+                .inside("update_expression", in -> in.alias("update_operator", "--", "++"))
+                .inside("field_expression", in -> in.alias("access_operator", ".", "->", ".*"))
+                .inside("field_designator", in -> in.ignoreTokens("."))
+                .inside("initializer_pair", in -> in.ignoreTokens("="))
+                .inside("pointer_declarator", in -> in.ignoreTokens("*"))
+                .inside("abstract_pointer_declarator", in -> in.ignoreTokens("*"))
+                .inside("conditional_expression", in -> in.ignoreTokens("?"))
+                .inside("template_argument_list", in -> in.ignoreTokens("<", ">"))
+                .inside("template_parameter_list", in -> in.ignoreTokens("<", ">"))
+                .inside("using_declaration", in -> in.keep("enum", "namespace"))
+                .inside("array_declarator", in -> in.keep("["));
+    }
 }

@@ -32,4 +32,40 @@ public final class JavaScriptTreeSitterNgTreeGenerator extends AbstractTreeSitte
     protected TSLanguage getTreeSitterLanguage() {
         return JAVASCRIPT_TREE_SITTER_LANGUAGE;
     }
+
+    @Override
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignoreTokens("(", ")", "{", "}", "[", "]", ",", ";", ":", ".", "...", "=>", "`", "${", "if",
+                        "else", "for", "while", "do", "switch", "case", "break", "continue", "return", "throw",
+                        "try", "catch", "finally", "function", "class", "extends", "new", "import", "from",
+                        "export", "yield", "debugger", "with")
+                .flatten("string", "regex")
+                .flattenUnless("template_string", "template_substitution")
+                .alias("assignment_expression", "augmented_assignment_expression")
+                .inside("binary_expression", in -> in
+                        .alias("binary_operator", "+", "-", "*", "/", "%", "||", "&&", "|", "^", "&", "==", "!=",
+                                ">", ">=", "<=", "<", "<<", ">>", "**", "===", "!==", ">>>", "??", "instanceof",
+                                "in"))
+                .inside("unary_expression", in -> in
+                        .alias("unary_operator", "!", "~", "-", "+", "typeof", "void", "delete"))
+                .inside("assignment_expression", in -> in.alias("assignment_operator", "="))
+                .inside("augmented_assignment_expression", in -> in
+                        .alias("assignment_operator", "+=", "-=", "*=", "/=", "%=", "^=", "&=", "|=", ">>=",
+                                ">>>=", "<<=", "**=", "&&=", "||=", "??="))
+                .inside("update_expression", in -> in.alias("update_operator", "++", "--"))
+                .inside("ternary_expression", in -> in.ignoreTokens("?"))
+                .inside("await_expression", in -> in.ignoreTokens("await"))
+                .inside("switch_default", in -> in.ignoreTokens("default"))
+                .inside("variable_declaration", in -> in.ignoreTokens("var"))
+                .inside("variable_declarator", in -> in.ignoreTokens("="))
+                .inside("assignment_pattern", in -> in.ignoreTokens("="))
+                .inside("array_pattern", in -> in.keep(","))
+                .inside("field_definition", in -> in.ignoreTokens("="))
+                .inside("lexical_declaration", in -> in.alias("declaration_kind", "const", "let"))
+                .inside("jsx_opening_element", in -> in.ignoreTokens("<", ">"))
+                .inside("jsx_closing_element", in -> in.ignoreTokens("</", ">"))
+                .inside("jsx_self_closing_element", in -> in.ignoreTokens("<", "/>"))
+                .inside("jsx_attribute", in -> in.ignoreTokens("="));
+    }
 }

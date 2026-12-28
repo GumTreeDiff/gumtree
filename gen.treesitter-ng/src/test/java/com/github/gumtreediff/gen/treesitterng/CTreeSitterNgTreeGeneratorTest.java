@@ -35,6 +35,6 @@ public class CTreeSitterNgTreeGeneratorTest {
                 + "   printf(\"Hello, World!\");\n"
                 + "   return 0;\n"
                 + "}");
-        assertEquals(29, src.getRoot().getMetrics().size);
+        assertEquals(16, src.getRoot().getMetrics().size);
     }
 }
