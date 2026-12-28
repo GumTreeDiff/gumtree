@@ -51,6 +51,8 @@ public class JsonTreeGenerator extends TreeGenerator {
                 consumeToken(tk, p, ctx);
                 tk = p.nextToken();
             }
+            if (ctx.getRoot() == null)
+                throw new IllegalArgumentException("The file has no JSON value");
         }
         catch (Exception e) {
             throw new SyntaxException(this, r, e);

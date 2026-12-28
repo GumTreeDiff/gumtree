@@ -76,7 +76,7 @@
 ### Fixes
 * Fix the generators that ignored some changes: JDT (text blocks, `a.B` to `a.B.*` in imports, `? extends` to `? super`), JavaParser (operators, `extends` to `implements`), CSS (at-rules such as `@media`, `!important`, comments), YAML (anchors, tags, quotes, comments), XML (comments, all that precedes the root), JSON (`1` to `"1"`), and tree-sitter (such as `a[b:]` to `a[:b]` in Python)
 * Fix the YAML generator, which failed on files with several documents and misread the keys after an alias
-* Fix the JSON generator, which failed on `null` and nested the fields following an object or an array inside it
+* Fix the JSON generator, which failed on `null`, gave no tree for an empty file and nested the fields following an object or an array inside it
 * Fix the C# tree-sitter generator, which never handled `.cs` files and competed with the C generator for `.c` files
 * Fix the positions of the CSS, JSON, XML, YAML, srcML and tree-sitter generators, in particular after an emoji or a non-ASCII character, and those of `LineReader` and `FakeTree`
 * Fix the matchers that could map a node twice (`gumtree-classic`, `gumtree-hybrid`, `xy`), map two roots of different types, or crash when a whole file is copied or nested in the other version

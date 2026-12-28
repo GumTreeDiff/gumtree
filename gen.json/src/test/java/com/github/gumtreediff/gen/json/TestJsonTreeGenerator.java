@@ -105,6 +105,13 @@ public class TestJsonTreeGenerator {
     }
 
     @Test
+    public void testNoValue() {
+        for (String input : new String[] {"", " \n"})
+            Assertions.assertThrows(SyntaxException.class,
+                    () -> new JsonTreeGenerator().generateFrom().string(input));
+    }
+
+    @Test
     public void testSeveralValues() {
         Assertions.assertThrows(SyntaxException.class,
                 () -> new JsonTreeGenerator().generateFrom().string("{} {}"));
