@@ -67,6 +67,29 @@ public class TestSequenceAlgorithms {
     }
 
     @Test
+    public void testIsostructureAndLabels() {
+        List<Tree> l1 = List.of(call("check", "a"), call("check", "b"));
+        List<Tree> l2 = List.of(call("log", "n"), call("check", "x"), call("check", "y"));
+        assertArrayEquals(new int[][] { {0, 0}, {1, 1} },
+                SequenceAlgorithms.longestCommonSubsequenceWithIsostructure(l1, l2).toArray());
+        assertArrayEquals(new int[][] { {0, 1}, {1, 2} },
+                SequenceAlgorithms.longestCommonSubsequenceWithIsostructureAndLabels(l1, l2).toArray());
+    }
+
+    @Test
+    public void testLabelsNeverReduceTheNumberOfPairs() {
+        // pairing the two calls to check would leave the others alone
+        List<Tree> l1 = List.of(call("check", "a"), call("b", "c"), call("d", "e"));
+        List<Tree> l2 = List.of(call("f", "g"), call("h", "i"), call("check", "a"));
+        assertArrayEquals(new int[][] { {0, 0}, {1, 1}, {2, 2} },
+                SequenceAlgorithms.longestCommonSubsequenceWithIsostructureAndLabels(l1, l2).toArray());
+    }
+
+    private static Tree call(String name, String argument) {
+        return node("call", node("name", name), node("string", argument));
+    }
+
+    @Test
     public void testLcs() {
         String s1 = "abcdefg";
         String s2 = "agcefd";

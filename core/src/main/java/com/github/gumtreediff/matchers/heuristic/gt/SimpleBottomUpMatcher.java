@@ -216,8 +216,7 @@ public class SimpleBottomUpMatcher implements Matcher {
             if (!mappings.isDstMapped(c))
                 unmappedDstChildren.add(c);
 
-        List<int[]> lcs = SequenceAlgorithms.longestCommonSubsequenceWithIsostructure(
-                unmappedSrcChildren, unmappedDstChildren);
+        List<int[]> lcs = commonStructures(unmappedSrcChildren, unmappedDstChildren);
         for (int[] x : lcs) {
             var t1 = unmappedSrcChildren.get(x[0]);
             var t2 = unmappedDstChildren.get(x[1]);
@@ -225,6 +224,11 @@ public class SimpleBottomUpMatcher implements Matcher {
                     TreeUtils.preOrder(t1)) && mappings.areDstsUnmapped(TreeUtils.preOrder(t2)))
                 mappings.addMappingRecursively(t1, t2);
         }
+    }
+
+    /** The pairs of indexes of the nodes of same structure to match, in the order of both lists. */
+    protected List<int[]> commonStructures(List<Tree> srcs, List<Tree> dsts) {
+        return SequenceAlgorithms.longestCommonSubsequenceWithIsostructure(srcs, dsts);
     }
 
     protected void histogramMatching(MappingStore mappings, Tree src, Tree dst) {

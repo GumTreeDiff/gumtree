@@ -103,6 +103,7 @@
 * **Breaking:** `gumtree-mutual` (formerly `gumtree-simple-stable`) is the default matcher instead of `gumtree-simple`, and `gumtree-simple-auto` is renamed `gumtree-auto`. Their classes are renamed `MutualGumtree`, `AutoGumtree` and `MutualBottomUpMatcher` (formerly `SimpleGumtreeStable`, `SimpleGumtreeAuto` and `SimpleMarriageBottomUpMatcher`)
 * `gumtree-pq` gives the children of its matched nodes a last chance matching, like the other GumTree matchers
 * **Breaking:** `gumtree-mutual` matches a node with its best candidate whatever their similarity by default (a `bu_minsim` of 0, NaN restores the threshold adapted to their sizes)
+* `gumtree-mutual` keeps the most labels when it matches similar siblings, so that a statement inserted before others no longer shifts them all
 * Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
 * Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
 * Add an Eclipse CDT-based generator for C and C++ code

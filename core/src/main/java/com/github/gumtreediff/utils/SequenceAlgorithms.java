@@ -23,8 +23,11 @@ package com.github.gumtreediff.utils;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiPredicate;
+import java.util.stream.IntStream;
 
 import com.github.gumtreediff.tree.Tree;
 
@@ -199,6 +202,82 @@ public final class SequenceAlgorithms {
                     lengths[i + 1][j + 1] = Math.max(lengths[i + 1][j], lengths[i][j + 1]);
 
         return extractIndexes(lengths, s0.size(), s1.size());
+    }
+
+    /**
+     * Returns, among the longest common subsequences of
+     * {@link #longestCommonSubsequenceWithIsostructure(List, List)}, one whose pairs have the most labels in common, at
+     * the same places.
+     *
+     * @return a list of size 2 int arrays that corresponds
+     *     to match of index in sequence 1 to index in sequence 2.
+     */
+    public static List<int[]> longestCommonSubsequenceWithIsostructureAndLabels(List<Tree> s0, List<Tree> s1) {
+        // in most cases, there is no choice to make
+        if (s0.isEmpty() || s1.isEmpty())
+            return new ArrayList<>();
+        if (haveSameStructures(s0, s1))
+            return IntStream.range(0, s0.size()).mapToObj(i -> new int[] {i, i}).toList();
+
+        // comparing numbers is much faster than comparing labels
+        Map<String, Integer> numbers = new HashMap<>();
+        int[][] labels0 = new int[s0.size()][];
+        int[][] labels1 = new int[s1.size()][];
+        // a pair is worth more than all the labels
+        long pair = 1L << Integer.SIZE;
+        long[][] scores = new long[s0.size() + 1][s1.size() + 1];
+        for (int i = 0; i < s0.size(); i++)
+            for (int j = 0; j < s1.size(); j++) {
+                long score = Math.max(scores[i + 1][j], scores[i][j + 1]);
+                if (s0.get(i).isIsoStructuralTo(s1.get(j))) {
+                    if (labels0[i] == null)
+                        labels0[i] = labelNumbers(s0.get(i), numbers);
+                    if (labels1[j] == null)
+                        labels1[j] = labelNumbers(s1.get(j), numbers);
+                    score = Math.max(score, scores[i][j] + pair + countEqual(labels0[i], labels1[j]));
+                }
+                scores[i + 1][j + 1] = score;
+            }
+
+        List<int[]> indexes = new ArrayList<>();
+        for (int x = s0.size(), y = s1.size(); x != 0 && y != 0; ) {
+            if (scores[x][y] == scores[x - 1][y]) x--;
+            else if (scores[x][y] == scores[x][y - 1]) y--;
+            else indexes.add(new int[] {--x, --y});
+        }
+        Collections.reverse(indexes);
+        return indexes;
+    }
+
+    private static boolean haveSameStructures(List<Tree> s0, List<Tree> s1) {
+        if (s0.size() != s1.size())
+            return false;
+        for (int i = 0; i < s0.size(); i++)
+            if (!s0.get(i).isIsoStructuralTo(s1.get(i)))
+                return false;
+        return true;
+    }
+
+    /** The numbers of the labels of a tree, in pre-order, or 0 for a node without label. */
+    private static int[] labelNumbers(Tree tree, Map<String, Integer> numbers) {
+        int[] labels = new int[tree.getMetrics().size];
+        int position = 0;
+        for (Tree node : tree.preOrder()) {
+            if (node.hasLabel()) {
+                numbers.putIfAbsent(node.getLabel(), numbers.size() + 1);
+                labels[position] = numbers.get(node.getLabel());
+            }
+            position++;
+        }
+        return labels;
+    }
+
+    private static int countEqual(int[] labels0, int[] labels1) {
+        int equal = 0;
+        for (int i = 0; i < labels0.length; i++)
+            if (labels0[i] != 0 && labels0[i] == labels1[i])
+                equal++;
+        return equal;
     }
 
     private static List<int[]> extractIndexes(int[][] lengths, int length1, int length2) {

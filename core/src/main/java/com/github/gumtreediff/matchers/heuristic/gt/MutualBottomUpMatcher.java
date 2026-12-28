@@ -24,6 +24,7 @@ package com.github.gumtreediff.matchers.heuristic.gt;
 import com.github.gumtreediff.matchers.MappingStore;
 import com.github.gumtreediff.matchers.SimilarityMetrics;
 import com.github.gumtreediff.tree.Tree;
+import com.github.gumtreediff.utils.SequenceAlgorithms;
 
 import java.util.List;
 
@@ -43,6 +44,9 @@ import java.util.List;
  * children changed, and with them their ancestors. On Java and Python files, it gave diffs changing
  * 3% fewer nodes than the adaptive threshold of {@link SimpleBottomUpMatcher}, which can still be
  * chosen with a {@code bu_minsim} of NaN.
+ *
+ * <p>When the last chance matching can match the children of same structure in several ways, it takes the one that
+ * keeps the most labels, instead of the one closest to the start.
  */
 public class MutualBottomUpMatcher extends SimpleBottomUpMatcher {
     private static final double DEFAULT_SIM_THRESHOLD = 0;
@@ -62,6 +66,11 @@ public class MutualBottomUpMatcher extends SimpleBottomUpMatcher {
         // The similarity is not symmetric: the source node comes first.
         return bestCandidate(dst, getSrcCandidates(mappings, dst),
             candidate -> SimilarityMetrics.chawatheSimilarity(candidate, dst, mappings));
+    }
+
+    @Override
+    protected List<int[]> commonStructures(List<Tree> srcs, List<Tree> dsts) {
+        return SequenceAlgorithms.longestCommonSubsequenceWithIsostructureAndLabels(srcs, dsts);
     }
 
     protected List<Tree> getSrcCandidates(MappingStore mappings, Tree dst) {
