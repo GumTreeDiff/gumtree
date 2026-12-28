@@ -6,6 +6,6 @@ plugins {
 description = 'GumTree tree generator for XML code (JSoup based).'
 
 dependencies {
-    implementation project(':core')
+    api project(':core')
     implementation 'org.jsoup:jsoup:1.24.1'
 }

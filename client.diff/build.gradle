@@ -6,8 +6,8 @@ plugins {
 description = 'GumTree diff client.'
 
 dependencies {
-	implementation project(':core')
-	implementation project(':client')
+	api project(':core')
+	api project(':client')
 	implementation 'com.j2html:j2html:1.6.0'
 	implementation 'com.google.code.gson:gson:2.15.0'
 	// A small generator, to run the commands in the tests.

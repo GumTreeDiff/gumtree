@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    implementation project(':core')
+    api project(':core')
     antlr 'org.antlr:antlr4:4.13.0'
 }
 

@@ -1,5 +1,4 @@
 plugins {
-    id 'java-library'
     id 'java-conv'
     id 'maven-conv'
 }
@@ -7,7 +6,7 @@ plugins {
 description = 'GumTree abstract client module.'
 
 dependencies {
-    implementation project(':core')
+    api project(':core')
     // Clients declare their options with picocli annotations.
     api 'info.picocli:picocli:4.7.7'
     // A small generator, to run the commands in the tests.

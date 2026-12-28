@@ -89,6 +89,7 @@
 
 ### Distribution and benchmark
 * The distribution is smaller: it leaves out the code of the libraries that GumTree does not use
+* The Maven modules expose the `core` module, so that depending on a generator is enough to compile with its trees
 * The Docker image is published for each release with a tag for its version, `latest` being the last release instead of the last nightly build. It is based on Ubuntu 26.04 and has srcML 1.2.0
 * The benchmark compares `mutual`, `simple` and `pq` by default. It warms up the matchers, interleaves their runs so that none is favored, and times each one 3 times per case (`-Pruns`, `-PwarmUp`)
 * The benchmark report analyzes the latest run, or the one given by `-Preport=<file.csv>`

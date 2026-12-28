@@ -6,7 +6,7 @@ plugins {
 description = 'GumTree tree generator for CSS code based on ph-css.'
 
 dependencies {
-	implementation project(':core')
+	api project(':core')
 	implementation 'com.helger:ph-css:8.4.1'
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
 }

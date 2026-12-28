@@ -6,6 +6,6 @@ plugins {
 description = 'GumTree tree generator for JSON code (Jackson based).'
 
 dependencies {
-    implementation project(':core')
+    api project(':core')
     implementation 'com.fasterxml.jackson.core:jackson-core:2.23.1'
 }

@@ -6,7 +6,7 @@ plugins {
 description = 'GumTree tree generator for Kotlin using Kotlin PSI.'
 
 dependencies {
-    implementation project(':core')
+    api project(':core')
     implementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0'
 
     // kotlin-compiler-embeddable only exposes kotlin-stdlib at runtime, but its

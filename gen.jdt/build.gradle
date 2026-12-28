@@ -6,6 +6,6 @@ plugins {
 description = 'GumTree tree generator for Java code (Eclipse JDT based).'
 
 dependencies {
-	implementation project(':core')
-	implementation 'org.eclipse.jdt:org.eclipse.jdt.core:3.48.0'
+	api project(':core')
+	api 'org.eclipse.jdt:org.eclipse.jdt.core:3.48.0'
 }
