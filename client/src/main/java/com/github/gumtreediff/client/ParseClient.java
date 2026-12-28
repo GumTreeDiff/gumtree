@@ -37,7 +37,8 @@ import java.util.Map;
 @Register(name = "parse", description = "Parse files and dump the resulting trees.")
 public class ParseClient extends Client {
     @Option(names = "-f", paramLabel = "<format>",
-            description = "Output format: ${COMPLETION-CANDIDATES} (default: ${DEFAULT-VALUE}).")
+            description = "Output format: ${COMPLETION-CANDIDATES} (default: ${DEFAULT-VALUE}). "
+                    + "GumTree can read XML back, but not COMPACTXML, which has no positions.")
     OutputFormat format = OutputFormat.TEXT;
 
     @Option(names = "-o", paramLabel = "<path>", description = "Output file, or directory when parsing "
@@ -58,7 +59,8 @@ public class ParseClient extends Client {
     @Override
     protected void validate() {
         if (generator != null && TreeGenerators.getInstance().findById(generator) == null)
-            throw usageError("Unknown tree generator '%s' (see 'gumtree list generators').", generator);
+            throw usageError("Unknown tree generator %s (see 'gumtree list generators').",
+                    TreeGenerators.getInstance().describeUnknownId(generator));
         for (String file : files)
             if (!Files.isRegularFile(Paths.get(file)))
                 throw usageError("No such file: %s", file);
@@ -116,13 +118,13 @@ public class ParseClient extends Client {
         XML("xml") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
-                return TreeIoUtils.toCompactXml(ctx);
+                return TreeIoUtils.toXml(ctx);
             }
         },
-        FULLXML("xml") {
+        COMPACTXML("xml") {
             @Override
             TreeIoUtils.TreeSerializer getSerializer(TreeContext ctx) {
-                return TreeIoUtils.toXml(ctx);
+                return TreeIoUtils.toCompactXml(ctx);
             }
         },
         DOT("dot") {

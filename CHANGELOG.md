@@ -21,6 +21,7 @@
 * Webdiff has a tree diff (`/tree-diff`), a code diff (`/code-diff`, formerly monaco) and a text diff (`/text-diff`, formerly monaco-native). The classic, Mergely and edit script views are removed: use `htmldiff` and `textdiff` for the first and the last
 * The trees of CSS, JSON, XML, YAML and all the tree-sitter languages have different types or labels. In particular, the XML trees have general types, such as `xml-element` and `xml-attribute`, with the names as leaves, and an `xml-document` as root, and the root of the YAML trees is `YamlStream`
 * The command line rejects unknown options and invalid arguments, with exit code 2
+* The `XML` format of `parse` is the one that GumTree can read back, formerly `FULLXML`. The former `XML`, without the positions, is `COMPACTXML`
 
 ### Breaking changes for the API
 * The command line is parsed with picocli: the clients have a constructor without arguments and declare their options with annotations, the `Option` class is removed, and `AbstractDiffClient` is no longer generic
@@ -82,6 +83,7 @@
 * Fix the views, which ignored a leaf inserted or deleted along with its parent when a sibling was kept
 * Fix `textdiff`, which crashed in JSON and XML when a whole tree is inserted as the root, and listed the matches in an order that could change
 * Fix `parse` with several files, which printed only the first tree and failed to write them to the `-o` directory
+* Fix the errors on a file or an `-x` command that does not give a tree in the XML format of GumTree
 * Fix `setOption(bu_minsim, …)`, rejected by the matchers that use it, and webdiff, where a matcher chosen in the settings kept the defaults of those used before it
 * Fix the directory comparator, which did not skip hidden files and did not sort the files by path
 

@@ -66,6 +66,16 @@ public class TestTreeIoUtils {
     }
 
     @Test
+    public void testReadingSomethingElseThanATree() {
+        String[] invalid = {"", "class A {}", "<root><Foo label=\"a\"/></root>", "<tree pos=\"0\" length=\"1\"/>"};
+        for (String xml : invalid) {
+            IOException e = assertThrows(IOException.class,
+                    () -> TreeIoUtils.fromXml().generateFrom().string(xml), xml);
+            assertTrue(e.getMessage().startsWith("Not a tree in the XML format of GumTree"), e.getMessage());
+        }
+    }
+
+    @Test
     public void testLineReader() throws IOException {
         LineReader lr = new LineReader(new StringReader("foo\nbar\nbaz\n"));
         int intValueOfChar;

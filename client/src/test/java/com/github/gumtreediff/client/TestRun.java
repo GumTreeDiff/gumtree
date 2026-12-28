@@ -110,6 +110,16 @@ public class TestRun {
     }
 
     @Test
+    void readsItsXmlFormat() throws IOException {
+        Path xml = dir.resolve("a.gxml");
+        CommandRun write = CommandRun.of("parse", "-f", "xml", "-o", xml.toString(), a);
+        assertEquals(0, write.exitCode, write.toString());
+        CommandRun read = CommandRun.of("parse", xml.toString());
+        assertEquals(0, read.exitCode, read.toString());
+        assertEquals(CommandRun.of("parse", a).out, read.out);
+    }
+
+    @Test
     void rejectsMissingFile() {
         CommandRun run = CommandRun.of("parse", dir.resolve("missing.json").toString());
         assertEquals(2, run.exitCode, run.toString());

@@ -785,6 +785,8 @@ public final class TreeIoUtils {
                         StartElement s = (StartElement) e;
                         if (!s.getName().getLocalPart().equals("tree")) // FIXME need to deal with options
                             continue;
+                        if (s.getAttributeByName(TYPE) == null)
+                            throw new IOException("Not a tree in the XML format of GumTree: a tree has no type.");
                         Type type = type(s.getAttributeByName(TYPE).getValue());
 
                         Tree t = context.createTree(type, labelForAttribute(s, LABEL));
@@ -806,11 +808,14 @@ public final class TreeIoUtils {
                         trees.removeFirst();
                     }
                 }
-                return context;
-            } catch (Exception e) {
-                e.printStackTrace();
+            } catch (IOException e) {
+                throw e;
+            } catch (Exception e) { // from the XML parser or a metadata unserializer
+                throw new IOException("Not a tree in the XML format of GumTree: " + e.getMessage(), e);
             }
-            return null;
+            if (context.getRoot() == null)
+                throw new IOException("Not a tree in the XML format of GumTree: it has no <tree> element.");
+            return context;
         }
 
         private static String labelForAttribute(StartElement s, QName attrName) {
