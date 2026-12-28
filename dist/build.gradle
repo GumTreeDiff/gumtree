@@ -24,6 +24,8 @@ dependencies {
     api project(':gen.treesitter-ng')
     api project(':gen.xml')
     api project(':gen.yaml')
+    // Without it, slf4j, which ph-css uses, warns that it has nowhere to log.
+    runtimeOnly 'org.slf4j:slf4j-nop:2.0.20'
 }
 
 shadowJar {
@@ -36,6 +38,7 @@ shadowJar {
         exclude(dependency('com.helger:ph-css:.*'))
         exclude(dependency('dev.tamboui:.*:.*'))
         exclude(dependency('io.github.bonede:.*:.*'))
+        exclude(dependency('org.slf4j:slf4j-nop:.*'))
     }
 
     archiveBaseName.set('gumtree')

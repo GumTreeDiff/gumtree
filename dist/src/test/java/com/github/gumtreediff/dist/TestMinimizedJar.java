@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -49,18 +50,28 @@ public class TestMinimizedJar {
     @TempDir
     static Path actual;
 
+    @TempDir
+    static Path logs;
+
     @BeforeAll
     static void dumpTrees() throws Exception {
         Process complete = dump(System.getProperty("java.class.path"), expected);
         Process minimized = dump(TEST_CLASSES + File.pathSeparator + JAR, actual);
-        assertEquals(0, complete.waitFor());
-        assertEquals(0, minimized.waitFor());
+        assertEquals(0, complete.waitFor(), Files.readString(logs.resolve(expected.getFileName())));
+        assertEquals(0, minimized.waitFor(), Files.readString(logs.resolve(actual.getFileName())));
+    }
+
+    @Test
+    void doesNotWarnAboutLogging() throws IOException {
+        String errors = Files.readString(logs.resolve(actual.getFileName()));
+        assertFalse(errors.contains("SLF4J"), errors);
     }
 
     private static Process dump(String classPath, Path output) throws IOException {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         return new ProcessBuilder(java, "--enable-native-access=ALL-UNNAMED", "-cp", classPath,
-                DumpTrees.class.getName(), SAMPLES, output.toString()).inheritIO().start();
+                DumpTrees.class.getName(), SAMPLES, output.toString()).inheritIO()
+                .redirectError(logs.resolve(output.getFileName()).toFile()).start();
     }
 
     static List<String> trees() throws IOException {
