@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterC;
 
-@Register(id = "c-treesitter-ng", accept = "\\.[ch]$", priority = Registry.Priority.HIGH)
+@Register(id = "c-treesitter", accept = "\\.[ch]$", priority = Registry.Priority.HIGH)
 public final class CTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     private static final TSLanguage C_TREE_SITTER_LANGUAGE = new TreeSitterC();
 

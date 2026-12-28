@@ -82,7 +82,7 @@ public class TreeGenerators extends Registry<String, TreeGenerator, Register> {
             if (e.id.equals(generator))
                 return e.instantiate(null).generateFrom().file(file);
 
-        throw new UnsupportedOperationException("No generator \"" + generator + "\" found.");
+        throw new UnsupportedOperationException("Unknown tree generator " + describeUnknownId(generator) + ".");
     }
 
     /**
@@ -97,7 +97,7 @@ public class TreeGenerators extends Registry<String, TreeGenerator, Register> {
             if (e.id.equals(generator))
                 return e.instantiate(null).generateFrom().reader(stream);
 
-        throw new UnsupportedOperationException("No generator \"" + generator + "\" found.");
+        throw new UnsupportedOperationException("Unknown tree generator " + describeUnknownId(generator) + ".");
     }
 
     public TreeContext getTreeFromCommand(String file, String command) throws IOException {
@@ -129,6 +129,13 @@ public class TreeGenerators extends Registry<String, TreeGenerator, Register> {
      */
     public boolean hasGeneratorForFile(String file) {
         return get(file) != null;
+    }
+
+    /** The tree-sitter generators were named after the library that they use, treesitter-ng. */
+    @Override
+    protected String newIdFor(String oldId) {
+        String newId = oldId.replaceFirst("-treesitter-ng$", "-treesitter");
+        return !newId.equals(oldId) && has(newId) ? newId : null;
     }
 
     @Override

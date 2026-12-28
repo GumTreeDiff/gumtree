@@ -134,10 +134,10 @@ public class KotlinPsiTreeGeneratorTest {
         TreeGenerators generators = TreeGenerators.getInstance();
 
         assertEquals("kotlin-psi", generators.find("Example.kt").id);
-        assertNotNull(generators.findById("kotlin-treesitter-ng"));
+        assertNotNull(generators.findById("kotlin-treesitter"));
         // By priority, not by the order of their ids.
         assertTrue(generators.findById("kotlin-psi").priority
-                < generators.findById("kotlin-treesitter-ng").priority);
+                < generators.findById("kotlin-treesitter").priority);
     }
 
     @Test

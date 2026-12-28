@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterTsx;
 
-@Register(id = "tsx-treesitter-ng", accept = {"\\.tsx$"}, priority = Registry.Priority.MAXIMUM)
+@Register(id = "tsx-treesitter", accept = {"\\.tsx$"}, priority = Registry.Priority.MAXIMUM)
 public final class TsxTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage TSX_TREE_SITTER_LANGUAGE = new TreeSitterTsx();
 

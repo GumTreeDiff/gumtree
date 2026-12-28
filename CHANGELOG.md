@@ -16,6 +16,7 @@
 * The `gumtree-simple-stable` and `gumtree-simple-auto` matchers are renamed `gumtree-mutual` and `gumtree-auto`
 * `gumtree-auto` keeps the configuration of lowest perceived cost instead of the shortest edit script
 * Remove many matchers: `gumtree-assignment`, `gumtree-contextual`, `gumtree-simple-id`, `gumtree-hybrid-id`, `gumtree-simple-auto-st`, `longestCommonSequence`, `change-distiller`, `theta`, `rted-theta` (its AGPL-3.0 license is incompatible with LGPL-3.0) and all the other `-theta` matchers, with the `cd_*` properties
+* The tree-sitter generators are renamed from `<language>-treesitter-ng` to `<language>-treesitter`, for instance `python-treesitter`
 * Remove the `js-rhino` generator, which failed on much of the modern JavaScript, and the `java-cdjdt` generator
 * Remove `swingdiff`, replaced by the tree diff of webdiff, and the `cluster` client
 * Webdiff has a tree diff (`/tree-diff`), a code diff (`/code-diff`, formerly monaco) and a text diff (`/text-diff`, formerly monaco-native). The classic, Mergely and edit script views are removed: use `htmldiff` and `textdiff` for the first and the last

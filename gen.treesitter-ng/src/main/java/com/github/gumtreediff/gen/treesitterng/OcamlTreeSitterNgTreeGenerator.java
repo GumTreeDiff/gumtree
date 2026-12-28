@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterOcaml;
 
-@Register(id = "ocaml-treesitter-ng", accept = "\\.ml$", priority = Registry.Priority.MAXIMUM)
+@Register(id = "ocaml-treesitter", accept = "\\.ml$", priority = Registry.Priority.MAXIMUM)
 public final class OcamlTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage OCAML_TREE_SITTER_LANGUAGE = new TreeSitterOcaml();
 

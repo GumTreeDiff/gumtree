@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterSwift;
 
-@Register(id = "swift-treesitter-ng", accept = "\\.swift$", priority = Registry.Priority.HIGH)
+@Register(id = "swift-treesitter", accept = "\\.swift$", priority = Registry.Priority.HIGH)
 public final class SwiftTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage SWIFT_TREE_SITTER_LANGUAGE = new TreeSitterSwift();
 

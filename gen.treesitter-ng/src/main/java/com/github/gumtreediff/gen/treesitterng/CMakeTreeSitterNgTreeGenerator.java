@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterCmake;
 
-@Register(id = "cmake-treesitter-ng", accept = {"\\.cmake$", ".*CMakeLists.txt$"}, priority = Registry.Priority.MAXIMUM)
+@Register(id = "cmake-treesitter", accept = {"\\.cmake$", ".*CMakeLists.txt$"}, priority = Registry.Priority.MAXIMUM)
 public final class CMakeTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     private static final TSLanguage CMAKE_TREE_SITTER_LANGUAGE = new TreeSitterCmake();
 

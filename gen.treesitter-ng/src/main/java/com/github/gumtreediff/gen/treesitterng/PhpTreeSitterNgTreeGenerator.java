@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterPhp;
 
-@Register(id = "php-treesitter-ng", accept = "\\.php$", priority = Registry.Priority.MAXIMUM)
+@Register(id = "php-treesitter", accept = "\\.php$", priority = Registry.Priority.MAXIMUM)
 public final class PhpTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage PHP_TREE_SITTER_LANGUAGE = new TreeSitterPhp();
 

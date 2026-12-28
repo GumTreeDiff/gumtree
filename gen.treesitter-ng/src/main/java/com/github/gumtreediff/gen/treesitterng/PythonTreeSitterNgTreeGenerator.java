@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterPython;
 
-@Register(id = "python-treesitter-ng", accept = "\\.py$", priority = Registry.Priority.MAXIMUM)
+@Register(id = "python-treesitter", accept = "\\.py$", priority = Registry.Priority.MAXIMUM)
 public final class PythonTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage PYTHON_TREE_SITTER_LANGUAGE = new TreeSitterPython();
 

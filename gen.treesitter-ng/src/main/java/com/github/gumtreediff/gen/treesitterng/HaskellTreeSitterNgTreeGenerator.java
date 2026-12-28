@@ -23,7 +23,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterHaskell;
 
-@Register(id = "haskell-treesitter-ng", accept = "\\.hs$", priority = Registry.Priority.MAXIMUM)
+@Register(id = "haskell-treesitter", accept = "\\.hs$", priority = Registry.Priority.MAXIMUM)
 public final class HaskellTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage HASKELL_TREE_SITTER_LANGUAGE = new TreeSitterHaskell();
 

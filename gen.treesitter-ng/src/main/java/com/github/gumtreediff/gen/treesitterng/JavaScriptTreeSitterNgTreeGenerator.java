@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterJavascript;
 
-@Register(id = "js-treesitter-ng", accept = "\\.(js|jsx|mjs|cjs)$", priority = Registry.Priority.HIGH)
+@Register(id = "js-treesitter", accept = "\\.(js|jsx|mjs|cjs)$", priority = Registry.Priority.HIGH)
 public final class JavaScriptTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage JAVASCRIPT_TREE_SITTER_LANGUAGE = new TreeSitterJavascript();
 

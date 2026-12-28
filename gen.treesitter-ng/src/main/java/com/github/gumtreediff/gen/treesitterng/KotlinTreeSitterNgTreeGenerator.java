@@ -23,7 +23,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterKotlin;
 
-@Register(id = "kotlin-treesitter-ng", accept = "\\.kt$", priority = Registry.Priority.HIGH)
+@Register(id = "kotlin-treesitter", accept = "\\.kt$", priority = Registry.Priority.HIGH)
 public final class KotlinTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage KOTLIN_TREE_SITTER_LANGUAGE = new TreeSitterKotlin();
 

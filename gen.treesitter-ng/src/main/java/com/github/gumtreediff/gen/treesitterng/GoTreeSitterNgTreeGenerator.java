@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterGo;
 
-@Register(id = "go-treesitter-ng", accept = "\\.go$", priority = Registry.Priority.MAXIMUM)
+@Register(id = "go-treesitter", accept = "\\.go$", priority = Registry.Priority.MAXIMUM)
 public final class GoTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     private static final TSLanguage GO_TREE_SITTER_LANGUAGE = new TreeSitterGo();
 

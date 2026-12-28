@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CSharpTreeSitterNgTreeGeneratorTest {
     private final CSharpTreeSitterNgTreeGenerator generator = new CSharpTreeSitterNgTreeGenerator();
@@ -38,7 +39,14 @@ public class CSharpTreeSitterNgTreeGeneratorTest {
     @Test
     public void testHandlesCSharpFilesOnly() {
         TreeGenerators generators = TreeGenerators.getInstance();
-        assertEquals("cs-treesitter-ng", generators.find("Program.cs").id);
-        assertEquals("c-treesitter-ng", generators.find("main.c").id);
+        assertEquals("cs-treesitter", generators.find("Program.cs").id);
+        assertEquals("c-treesitter", generators.find("main.c").id);
+    }
+
+    @Test
+    void givesTheNewNameOfARenamedGenerator() {
+        UnsupportedOperationException e = assertThrows(UnsupportedOperationException.class,
+                () -> TreeGenerators.getInstance().getTree("Program.cs", "cs-treesitter-ng"));
+        assertEquals("Unknown tree generator 'cs-treesitter-ng', now named 'cs-treesitter'.", e.getMessage());
     }
 }

@@ -24,7 +24,7 @@ import com.github.gumtreediff.utils.Registry;
 import org.treesitter.TSLanguage;
 import org.treesitter.TreeSitterRuby;
 
-@Register(id = "ruby-treesitter-ng", accept = "\\.rb$", priority = Registry.Priority.HIGH)
+@Register(id = "ruby-treesitter", accept = "\\.rb$", priority = Registry.Priority.HIGH)
 public final class RubyTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage RUBY_TREE_SITTER_LANGUAGE = new TreeSitterRuby();
 
