@@ -1,143 +1,94 @@
 # Changelog of GumTree
 
 ## Unreleased
-* Webdiff has a new tree diff, which shows both syntax trees side by side with the mapped nodes on the same row, linked to the code. Buttons switch between the views of a file
-* **Breaking:** The former tree diff of webdiff is renamed code diff (`/code-diff`, `CodeDiffView`), and its edit script view is removed (`textdiff` prints the edit script)
-* **Breaking:** Remove `swingdiff` and its classes, along with the RSyntaxTextArea dependency: the tree diff of webdiff replaces it
-* Add `tuidiff`, which shows the diff of two files or folders in the terminal, and works with `git difftool -d`
-* **Breaking:** `WebDiff.DEFAULT_RENAME_THRESHOLD` moves to `RenameOptions.DEFAULT_THRESHOLD`
-* `htmldiff` aligns the lines of both files, numbers them, folds the unchanged ones and has buttons and shortcuts to visit the changes, still in a single page
-* `htmldiff` compares folders, with the list of the changed files and all their diffs in one page (`--no-far-lines` makes it smaller)
-* `htmldiff` compares the lines of the files that have no tree generator or that cannot be parsed, instead of failing
-* The Docker image is published for each release, with a tag for its version, and `latest` is the last release instead of the last nightly build
-* **Breaking:** Remove the `gen.js` module and its `js-rhino` generator, which failed on much of the modern JavaScript: `js-treesitter-ng`, already the default, replaces it
-* The Docker image is based on Ubuntu 26.04 and has srcML 1.2.0
-* A GitHub action, `.github/actions/htmldiff`, shows the changes of a pull request in an `htmldiff` page
-* The nodes selected in the code diff of `webdiff` keep the color of their change
-* **Breaking:** `HtmlDiffView.build` takes the changed files as `FileEntry` objects, and a function computing their diffs
-* **Breaking:** Remove `HtmlDiffBuilder`, which `htmldiff` no longer uses
-* Webdiff has buttons and shortcuts (`N` and `P`) to go to the next and previous changed file without returning to the file list
-* Fix the JSON generator, which failed on `null`, nested the fields following an object or array inside it, and gave too short positions
-* Fix the positions of the YAML and srcML generators after an emoji, or any character that takes two Java chars
-* Fix `LineReader`, which gave a wrong column for the offset of a newline and did not count a lone `\r` as the end of a line
-* **Breaking:** `LineReader.positionFor(line, column)` is renamed to `offsetFor`, and invalid positions throw an `IllegalArgumentException` instead of returning -1
-* Add a Kotlin script generator (`kotlin-script-psi`) for `.kts` files, including Gradle build files (`.gradle.kts`)
-* Add a Groovy generator (`groovy-apache`) for `.groovy` files and Gradle build files (`.gradle`), based on the parser of Apache Groovy
-* The distribution leaves out the code of the libraries that GumTree does not use
-* Fix the JDT generator, which ignored the changes inside text blocks, from `a.B` to `a.B.*` in imports, and from `? extends` to `? super`
-* Fix the CSS generator, which ignored the changes of at-rules such as `@media`, of `!important`, of comments and of the code its parser skips
-* Fix the YAML generator, which failed on files with several documents, misread the keys after an alias, and ignored anchors, tags, quotes and comments
-* Fix the XML generator, which ignored comments, processing instructions and all that precedes the root element, and gave wrong positions to `<a/>`
-* The JSON generator tells `"1"` from `1`: the labels of the values are their source text, with the quotes
-* **Breaking:** The XML trees have general types, such as `xml-element` and `xml-attribute`, with the names as leaves, and an `xml-document` as root
-* **Breaking:** The root of the YAML trees is `YamlStream`, which contains the documents
-* `textdiff` and `dotdiff` list the matches in the order of the source file, instead of an order that could change between two runs
-* The JDT generator parses `module-info.java` files
-* The tree-sitter generators leave out the keywords and punctuation that carry no information, in all the languages, and turn a change of operator into an update
-* The JavaScript generator accepts `.jsx`, `.mjs` and `.cjs` files, and the default C++ generator `.cxx`, `.hxx` and `.H` files
-* Fix the tree-sitter generators, which ignored some changes, such as `a[b:]` to `a[:b]` in Python, or in the strings of R and CMake
-* The tree-sitter generators keep the code inside strings as nodes, such as the `{user}` of `f"hi {user}"` in Python
-* **Breaking:** The rules of the tree-sitter generators are in `AbstractTreeSitterNgGenerator.rules()`, which replaces `rules.yml` and `getLanguageName()`
-* The JavaParser generator (`java-javaparser`) accepts the syntax added since Java 11, such as records
-* Fix the JavaParser generator, which ignored many changes, such as those of the operators or from `extends` to `implements`
-* Depend on `fastutil-core` instead of the full `fastutil`, which makes the distribution about 17 MB smaller
-* Fix the matchers mapping two nodes to the same one, and the edit script missing a deletion, when a whole file is nested in the other version
-* Fix the matchers crashing when a whole file is copied several times in the other version
-* Fix `gumtree-classic` and `gumtree-hybrid`, which could map a node twice
-* The matchers no longer map two roots of different types, such as those of an empty and a non-empty Python file
-* **Breaking:** `MappingStore.addMapping` throws an `IllegalArgumentException` when a node is already mapped to another one, and `removeMapping` ignores nodes that are not mapped together
-* **Breaking:** Remove `MappingStore.hasUnmappedSrcChildren` and `hasUnmappedDstChildren`, which GumTree no longer used
-* **Breaking:** Remove `MatrixDebugger`, which GumTree did not use
-* **Breaking:** Remove `MultiMappingStore`, which GumTree no longer used
-* **Breaking:** Remove `TreeUtils.leafIterator`, which GumTree no longer used and which missed leaves
-* Fix the edit script, which missed the update or the move of the root, and some deletions when the roots are not mapped
-* **Breaking:** `ChawatheScriptGenerator.initWith` and `generate` are now private: use `computeActions`
-* Generate edit scripts much faster when a node has thousands of children
-* `gumtree-pq` is about 10% faster
-* Fix `InsertDeleteChawatheScriptGenerator`, whose scripts could insert or delete a node twice
-* Fix `textdiff` crashing in JSON and XML when a whole tree is inserted as the root
-* Fix `Action`, which had no `hashCode`: equal actions were duplicated in a `HashSet`
-* **Breaking:** Actions are immutable: `Action.setNode`, which GumTree did not use, is removed
-* Fix the positions of `FakeTree`, which started at its last child and ended at its first one
-* Add `Diff.srcChanges` and `dstChanges`, which list the changed nodes of a tree with their counterparts
-* **Breaking:** Remove `TreeClassifier`, its implementations and the `Diff` methods creating them: use `Diff.srcChanges` and `dstChanges`
-* Fix the views and `tuidiff`, which ignored a leaf inserted or deleted along with its parent when a sibling was kept
-* `gumtree-hybrid` reuses the bottom-up phase of `gumtree-simple` instead of its own copy
-* Fix `setOption(bu_minsim, …)`, rejected by `gumtree-simple`, `gumtree-mutual`, `gumtree-pq` and `gumtree-hybrid` although they use it
-* Fix the edit script generator and the webdiff label highlighting running out of memory on long sequences: they use Myers' LCS algorithm, in linear space
-* Fix webdiff, where a matcher chosen in the settings kept the defaults of the matchers used before it: `GumtreeProperties.tryConfigure` no longer stores the default it returns
-* The benchmark report analyzes only the latest run, or the one given by `-Preport=<file.csv>`
-* **Breaking:** Remove `ImmutableTree`, a read-only copy of a tree that GumTree did not use
-* The benchmark no longer favors the matchers listed last: after one untimed run each, the timed runs interleave the matchers in an order that rotates from case to case
-* The benchmark times each matcher 3 times per case instead of 5 (`-Pruns=N` sets it)
-* The benchmark compares `mutual`, `simple` and `pq` by default instead of only `mutual` (`-Pmatchers` still selects the matchers)
-* The benchmark warms up the matchers on the first 20 cases of each dataset (`-PwarmUp=N`, 0 to disable) and computes the tree metrics before timing them
-* **Breaking:** GumTree now requires Java 25 or later
-* **Breaking:** Removed the `rted-theta` matcher and the RTED algorithm, whose AGPL-3.0 license is incompatible with GumTree's LGPL-3.0
-* **Breaking:** The command line is parsed with picocli. Clients have a no-argument constructor and declare their options with picocli annotations, the `Option` class is removed, and `AbstractDiffClient` is no longer generic
-* The command line reports invalid arguments in one line with exit code 2, rejects unknown options, suggests the closest command on a typo, and accepts `--`, `--option=value` and case-insensitive formats
-* Fix `parse` with several files, which printed only the first tree and failed to write them to the `-o` directory
-* `list properties` shows the matcher properties accepted by `-M` and the `gt.srcml.path` system property, instead of a stale list
-* **Breaking:** Remove the `cluster` client and the `ActionClusterFinder` it used, along with the jgrapht dependency
-* Webdiff rejects an invalid port or rename threshold instead of ignoring it
-* **Breaking:** Webdiff runs on the JDK's built-in HTTP server instead of SparkJava, dropping `spark-core` and `slf4j-nop`. `WebDiff.configureSpark` is replaced by `createServer`
-* Fix the C# tree-sitter generator, which never handled `.cs` files and competed with the C generator for `.c` files
-* **Breaking:** Remove the `gen.antlr3` module and its `antlr3-conv` build convention: ANTLR 3 is no longer maintained and no generator used it
-* **Breaking:** `XmlTreeGenerator` moves from the `com.github.gumtreediff.gen.json` package to `com.github.gumtreediff.gen.xml`, so that the `gen.xml` and `gen.json` jars no longer share a package
-* The JSON generator (`gen.json`) is published to Maven Central like the other generators
-* The Kotlin PSI generator (`kotlin-psi`) is the default for `.kt` files by priority: the tree-sitter one (`kotlin-treesitter-ng`) drops to high priority instead of tying with it
-* **Breaking:** Remove the `longestCommonSequence`, `change-distiller-theta` and `gumtree-simple-id-theta` matchers, along with the `LcsMatcher` and `ChangeDistillerParallelLeavesMatcher` classes
-* **Breaking:** Remove the `gumtree-simple-auto-st` matcher and its `SimpleGumtreeAutoMt` class, a single-threaded copy of the auto matcher
-* Fix the edit script generators, which left the destination root attached to a fake parent, so it was no longer a root for later matchers and scripts on the same trees
-* `gumtree-auto` uses about 45% less CPU time for the same mappings
-* Add edit costs to compare the mappings of matchers (`com.github.gumtreediff.actions.cost`): `PerceivedEditCost` weighs the changes as a reader perceives them, `NodeEditCost` counts the changed nodes
-* **Breaking:** `gumtree-auto` keeps the configuration of lowest `PerceivedEditCost` instead of the shortest edit script, and also tries a `bu_minsim` of 0
-* The bottom-up phases of `gumtree-simple` and `gumtree-mutual` are about 30% faster and the top-down phase about twice as fast, for the same mappings
-* **Breaking:** Remove the `change-distiller` and `theta` matchers, the `ChangeDistillerLeavesMatcher`, `ChangeDistillerBottomUpMatcher` and `IdenticalSubtreeMatcherThetaA` classes, and the `cd_labsim`, `cd_maxleaves`, `cd_structsim1` and `cd_structsim2` properties
-* Fix the `xy` matcher, whose mappings could change from one run to the next
-* Fix the `xy` matcher, which could map several source nodes to the same destination node
-* **Breaking:** Remove the ChangeDistiller-style Java generator (`java-cdjdt`, `CdJdtTreeGenerator`), along with the ChangeDistiller code it contained (`EntityType`, Apache-2.0)
-* **Breaking:** Remove the `gumtree-assignment` and `gumtree-contextual` matchers and the `AssignmentMatcher`, `ContextualMatcher` and `HungarianAlgorithm` classes
-* **Breaking:** Remove the `gumtree-simple-id` and `gumtree-hybrid-id` matchers and the `IdMatcher` class (the JDT generators still set the `id` metadata)
-* **Breaking:** Remove the `gumtree-classic-theta` matcher and its MTDiff optimizations (`LcsOptMatcherThetaB`, `UnmappedLeavesMatcherThetaC`, `InnerNodesMatcherThetaD`, `LeafMoveMatcherThetaE`, `CrossMoveMatcherThetaF`)
-* **Breaking:** `gumtree-mutual` (formerly `gumtree-simple-stable`) is the default matcher instead of `gumtree-simple`, and `gumtree-simple-auto` is renamed `gumtree-auto`. Their classes are renamed `MutualGumtree`, `AutoGumtree` and `MutualBottomUpMatcher` (formerly `SimpleGumtreeStable`, `SimpleGumtreeAuto` and `SimpleMarriageBottomUpMatcher`)
-* `gumtree-pq` gives the children of its matched nodes a last chance matching, like the other GumTree matchers
-* **Breaking:** `gumtree-mutual` matches a node with its best candidate whatever their similarity by default (a `bu_minsim` of 0, NaN restores the threshold adapted to their sizes)
+
+### Highlights
+* `gumtree-mutual`, a new version of `gumtree-simple-stable`, is the default matcher
+* Webdiff is redesigned: new tree diff, code diff and text diff views, dark mode, and navigation between changes and files
+* `tuidiff` shows the diff of two files or folders in the terminal, and works with `git difftool -d`
+* `htmldiff` shows the diff of two files or folders in a single page, and a GitHub action (`.github/actions/htmldiff`) uses it for pull requests
+* New generators for Kotlin, Kotlin scripts, Groovy and Gradle files, and for C and C++ with Eclipse CDT
+* The generators were checked language by language, and see many changes that they ignored
+
+### Breaking changes for users
+* GumTree requires Java 25 or later, instead of 17
+* The default matcher is `gumtree-mutual` instead of `gumtree-simple`. By default, it matches a node with its best candidate whatever their similarity (a `bu_minsim` of 0, NaN restores the threshold adapted to their sizes)
+* The `gumtree-simple-stable` and `gumtree-simple-auto` matchers are renamed `gumtree-mutual` and `gumtree-auto`
+* `gumtree-auto` keeps the configuration of lowest perceived cost instead of the shortest edit script
+* Remove many matchers: `gumtree-assignment`, `gumtree-contextual`, `gumtree-simple-id`, `gumtree-hybrid-id`, `gumtree-simple-auto-st`, `longestCommonSequence`, `change-distiller`, `theta`, `rted-theta` (its AGPL-3.0 license is incompatible with LGPL-3.0) and all the other `-theta` matchers, with the `cd_*` properties
+* Remove the `js-rhino` generator, which failed on much of the modern JavaScript, and the `java-cdjdt` generator
+* Remove `swingdiff`, replaced by the tree diff of webdiff, and the `cluster` client
+* Webdiff has a tree diff (`/tree-diff`), a code diff (`/code-diff`, formerly monaco) and a text diff (`/text-diff`, formerly monaco-native). The classic, Mergely and edit script views are removed: use `htmldiff` and `textdiff` for the first and the last
+* The trees of CSS, JSON, XML, YAML and all the tree-sitter languages have different types or labels. In particular, the XML trees have general types, such as `xml-element` and `xml-attribute`, with the names as leaves, and an `xml-document` as root, and the root of the YAML trees is `YamlStream`
+* The command line rejects unknown options and invalid arguments, with exit code 2
+
+### Breaking changes for the API
+* The command line is parsed with picocli: the clients have a constructor without arguments and declare their options with annotations, the `Option` class is removed, and `AbstractDiffClient` is no longer generic
+* The actions are immutable: `Action.setNode` is removed
+* `MappingStore.addMapping` throws an `IllegalArgumentException` when a node is already mapped to another one, and `removeMapping` ignores nodes that are not mapped together
+* `ChawatheScriptGenerator.initWith` and `generate` are private: use `computeActions`
+* `LineReader.positionFor(line, column)` is renamed `offsetFor`, and invalid positions throw an `IllegalArgumentException` instead of returning -1
+* Remove `TreeClassifier`, its implementations and the `Diff` methods creating them: use `Diff.srcChanges` and `dstChanges`, which list the changed nodes with their counterparts
+* Remove the classes and methods that GumTree did not use: `ImmutableTree`, `MatrixDebugger`, `MultiMappingStore`, `ActionClusterFinder`, `TreeUtils.leafIterator`, `MappingStore.hasUnmappedSrcChildren` and `hasUnmappedDstChildren`
+* The classes of the renamed matchers are `MutualGumtree`, `AutoGumtree` and `MutualBottomUpMatcher` (formerly `SimpleGumtreeStable`, `SimpleGumtreeAuto` and `SimpleMarriageBottomUpMatcher`), and those of the removed ones are removed
+* The rules of the tree-sitter generators are in `AbstractTreeSitterNgGenerator.rules()`, which replaces `rules.yml` and `getLanguageName()`
+* `XmlTreeGenerator` moves to the `com.github.gumtreediff.gen.xml` package
+* Remove the `gen.js` and `gen.antlr3` modules
+* Webdiff runs on the HTTP server of the JDK instead of SparkJava: `WebDiff.createServer` replaces `configureSpark`
+
+### Clients
+* `htmldiff` aligns the lines of both files, numbers them, folds the unchanged ones, has shortcuts to visit the changes and works offline. It compares folders (`--no-far-lines` makes the page smaller), and compares the lines of the files that cannot be parsed
+* Webdiff's tree diff shows both syntax trees side by side, with the mapped nodes on the same row, linked to the code
+* Webdiff's code diff scrolls both sides together, and highlights a selected moved or updated node with its counterpart
+* Webdiff's text diff has syntax highlighting, shows whitespace-only changes and collapses the long unchanged regions
+* Webdiff has shortcuts to visit the changes (`n` / `p`) and the files (`N` / `P`), to search (⌘F / Ctrl+F), and to list them all (`?`)
+* Webdiff's settings offer the matcher, the generator, bundled monospace fonts, and palettes for the change colors, including a colorblind-friendly one
+* Webdiff and the directory comparator pair moved and renamed files, like git (`--rename-threshold`, `--no-renames`), and detect binary files. Webdiff shows images side by side
+* Webdiff works offline, without loading Bootstrap and jQuery from CDNs, and reports a port already in use and invalid options
+* The labels of `dotdiff` are configurable and keep their original content
+* The command line suggests the closest command on a typo, and accepts `--`, `--option=value` and case-insensitive formats
+* `list properties` shows the properties that the matchers accept
+* New GumTree logo
+
+### Generators
+* Add Kotlin generators based on the Kotlin compiler for `.kt` files (`kotlin-psi`, the default) and `.kts` files (`kotlin-script-psi`)
+* Add a generator for Groovy and Gradle files (`groovy-apache`), based on the parser of Apache Groovy
+* Add generators for C and C++ based on Eclipse CDT (`c-cdt` and `cpp-cdt`), tree-sitter remaining the default
+* The tree-sitter generators are 2 to 10 times faster
+* The tree-sitter generators leave out the keywords and punctuation that carry no information, turn a change of operator into an update, and keep the code inside strings, such as the `{user}` of `f"hi {user}"` in Python
+* The JavaScript generator accepts `.jsx`, `.mjs` and `.cjs` files, and the C++ one `.cxx`, `.hxx` and `.H` files
+* The JavaParser generator accepts the syntax added since Java 11, such as records, and the JDT one accepts `module-info.java`
+* The JSON generator is in the distribution and on Maven Central
+
+### Matchers and edit scripts
 * `gumtree-mutual` keeps the most labels when it matches similar siblings, so that a statement inserted before others no longer shifts them all
-* Webdiff answers 404 instead of 500 for an unknown file id, serves file contents as plain text, and reports a port already in use as an error with exit code 1
-* Enable native access for tree-sitter so the JDK no longer warns about restricted method calls
-* Add an Eclipse CDT-based generator for C and C++ code
-* Webdiff matcher and tree generator selection is available only on GumTree diff views
-* Add a Kotlin PSI-based tree generator alongside the Kotlin tree-sitter generator
-* Fix plugin discovery and restore the JSON generator in the CLI distribution
-* Fix the CSS generator's node positions, which were one character too far
-* Make DOT diff labels configurable and preserve their original content
-* Tree-sitter generators are 2–10× faster, label multi-line nodes with their source text, and compute correct offsets after non-ASCII characters and byte order marks
-* Webdiff's tree diff view (formerly the Monaco view) scrolls both sides together, highlights a selected moved or updated node with its counterpart, and navigates changes with `n` / `p` (`t` / `b` for top and bottom)
-* Remove Webdiff's Mergely view, which duplicated the text diff view (formerly monaco-native). The text diff view now has syntax highlighting
-* Remove Webdiff's classic view. The `htmldiff` client still produces its page, now standalone and working offline
-* Webdiff no longer loads Bootstrap and jQuery from CDNs, so its pages work offline
-* Webdiff's views are named after what they show: tree diff, text diff and edit script (formerly monaco, monaco-native and raw), with matching URLs
-* Webdiff's toolbar shows the color legend, previous / next change buttons, a settings dialog for the matcher and tree generator, and a keyboard shortcuts help (`?`)
-* Webdiff has a dark mode, which follows the system or is forced by a theme button
-* Webdiff's buttons are neutral except the main actions, Quit is red only on hover, and sync scroll is an on / off switch
-* Webdiff shows code in JetBrains Mono by default, and its settings offer other bundled monospace fonts (SIL Open Font License) and the font size
-* Webdiff's settings offer palettes for the change colors: classic, soft, ocean and colorblind-friendly (Okabe-Ito), each in light and dark
-* Fix webdiff's text diff, which could be edited and did not follow window resizing
-* Webdiff's tree diff picks syntax highlighting from the file name like the text diff, which shows whitespace-only changes and collapses long unchanged regions
-* Update the bundled Monaco editor from 0.52.2 to 0.58.0
-* Webdiff's tree and text diffs open Monaco's search on ⌘F / Ctrl+F from anywhere in the page, in the last clicked side, and list it in their keyboard help
-* Webdiff's code panes have a thin header naming the side (before / after) and the file path, replacing the large file name titles
-* Webdiff's file list and edit script are centered and capped in width on wide screens, while the tree and text diffs keep the whole window
-* Webdiff's deleted and added files headings use the change colors of the chosen palette, in light and dark
-* Webdiff's text diff uses the palette of change colors too, which its settings now offer
-* Webdiff's file list is sorted by path, dims the folders so that file names stand out, and explains how to pair a deleted file with an added one
-* New GumTree logo (`doc/gumtree-logo.svg` and `doc/gumtree-logo-name.svg`), used by webdiff as favicon and in its file list
-* Webdiff's file list opens a file's best view from its name, shows only the views that apply to each file, and shows deleted and added files on their own
-* Webdiff pairs moved and renamed files automatically, like git. `--rename-threshold` sets the minimum similarity (50% by default) and `--no-renames` disables it
-* Webdiff marks binary files and disables their text views, and shows images before and after side by side
-* The directory comparator can detect moved and renamed files (`detectRenames`) and tell binary files
-* The directory comparator sorts its files by path and skips hidden files as intended (only hidden folders were skipped)
+* `gumtree-pq` gives the children of its matched nodes a last chance matching, like the other GumTree matchers
+* The top-down phase is about twice as fast, the bottom-up phase of `gumtree-simple` and `gumtree-mutual` 30% faster, and `gumtree-auto` uses 45% less CPU time
+* The edit scripts are generated much faster when a node has thousands of children, and use much less memory on long sequences
+* Add edit costs to compare the mappings of matchers: `PerceivedEditCost` weighs the changes as a reader perceives them, `NodeEditCost` counts the changed nodes
+
+### Fixes
+* Fix the generators that ignored some changes: JDT (text blocks, `a.B` to `a.B.*` in imports, `? extends` to `? super`), JavaParser (operators, `extends` to `implements`), CSS (at-rules such as `@media`, `!important`, comments), YAML (anchors, tags, quotes, comments), XML (comments, all that precedes the root), JSON (`1` to `"1"`), and tree-sitter (such as `a[b:]` to `a[:b]` in Python)
+* Fix the YAML generator, which failed on files with several documents and misread the keys after an alias
+* Fix the JSON generator, which failed on `null` and nested the fields following an object or an array inside it
+* Fix the C# tree-sitter generator, which never handled `.cs` files and competed with the C generator for `.c` files
+* Fix the positions of the CSS, JSON, XML, YAML, srcML and tree-sitter generators, in particular after an emoji or a non-ASCII character, and those of `LineReader` and `FakeTree`
+* Fix the matchers that could map a node twice (`gumtree-classic`, `gumtree-hybrid`, `xy`), map two roots of different types, or crash when a whole file is copied or nested in the other version
+* Fix the `xy` matcher, whose mappings could change from one run to the next
+* Fix the edit scripts, which missed the update or the move of the root, and some deletions, and left the destination root attached to a fake parent
+* Fix `InsertDeleteChawatheScriptGenerator`, whose scripts could insert or delete a node twice
+* Fix `Action`, which had no `hashCode`: equal actions were duplicated in a `HashSet`
+* Fix the views, which ignored a leaf inserted or deleted along with its parent when a sibling was kept
+* Fix `textdiff`, which crashed in JSON and XML when a whole tree is inserted as the root, and listed the matches in an order that could change
+* Fix `parse` with several files, which printed only the first tree and failed to write them to the `-o` directory
+* Fix `setOption(bu_minsim, …)`, rejected by the matchers that use it, and webdiff, where a matcher chosen in the settings kept the defaults of those used before it
+* Fix the directory comparator, which did not skip hidden files and did not sort the files by path
+
+### Distribution and benchmark
+* The distribution is smaller: it leaves out the code of the libraries that GumTree does not use
+* The Docker image is published for each release with a tag for its version, `latest` being the last release instead of the last nightly build. It is based on Ubuntu 26.04 and has srcML 1.2.0
+* The benchmark compares `mutual`, `simple` and `pq` by default. It warms up the matchers, interleaves their runs so that none is favored, and times each one 3 times per case (`-Pruns`, `-PwarmUp`)
+* The benchmark report analyzes the latest run, or the one given by `-Preport=<file.csv>`
 
 ## v4.1.0
 * Registries discover annotated matchers, generators, and clients when first accessed
