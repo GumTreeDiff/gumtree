@@ -19,16 +19,25 @@
 
 package com.github.gumtreediff.gen.json;
 
+import com.github.gumtreediff.gen.SyntaxException;
+import com.github.gumtreediff.tree.*;
+import com.github.gumtreediff.tree.Tree;
+import com.github.gumtreediff.tree.TreeContext;
+import com.github.gumtreediff.tree.TreeValidator;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.github.gumtreediff.gen.SyntaxException;
-import com.github.gumtreediff.tree.*;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 public class TestJsonTreeGenerator {
     @Test
@@ -93,5 +102,37 @@ public class TestJsonTreeGenerator {
         String input = "{ \"foo\" = \"bar\" }";
         Assertions.assertThrows(SyntaxException.class,
                 () -> new JsonTreeGenerator().generateFrom().string(input));
+    }
+
+    @Test
+    public void testSeveralValues() {
+        Assertions.assertThrows(SyntaxException.class,
+                () -> new JsonTreeGenerator().generateFrom().string("{} {}"));
+    }
+
+    static Stream<Arguments> provideDifferentCodes() {
+        return Stream.of(
+                arguments("1", "2"),
+                arguments("1", "\"1\""),
+                arguments("null", "\"null\""),
+                arguments("true", "\"true\""),
+                arguments("{\"a\": 1}", "{\"b\": 1}"),
+                arguments("{\"a\": []}", "{\"a\": {}}"),
+                arguments("[1, 2]", "[[1, 2]]"),
+                arguments("1.0", "1"),
+                arguments("[]", "[[]]"),
+                arguments("{\"a\": \"b\\n\"}", "{\"a\": \"b\\\\n\"}"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideDifferentCodes")
+    public void testDifferentCodesHaveDifferentTrees(String src, String dst) throws IOException {
+        assertFalse(parse(src).isIsomorphicTo(parse(dst)));
+    }
+
+    private static Tree parse(String input) throws IOException {
+        TreeContext context = new JsonTreeGenerator().generateFrom().string(input);
+        new TreeValidator().validate(context);
+        return context.getRoot();
     }
 }

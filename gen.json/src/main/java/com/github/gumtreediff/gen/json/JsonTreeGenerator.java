@@ -74,8 +74,10 @@ public class JsonTreeGenerator extends TreeGenerator {
             }
             default -> {
                 // Jackson reads a string lazily: its end is known only after getting its text.
-                Tree value = addTree(ctx, "Value", p.getText(), pos);
-                endValue(value, (int) p.currentLocation().getCharOffset());
+                p.getText();
+                int end = (int) p.currentLocation().getCharOffset();
+                // The source text keeps the quotes, which tell "1" from 1.
+                endValue(addTree(ctx, "Value", text.substring(pos, end), pos), end);
             }
         }
     }
@@ -83,8 +85,11 @@ public class JsonTreeGenerator extends TreeGenerator {
     private Tree addTree(TreeContext ctx, String type, String label, int pos) {
         Tree tree = ctx.createTree(type(type), label);
         tree.setPos(pos);
-        if (trees.empty())
+        if (trees.empty()) {
+            if (ctx.getRoot() != null)
+                throw new IllegalArgumentException("Several values in the file");
             ctx.setRoot(tree);
+        }
         else
             tree.setParentAndUpdateChildren(trees.peek());
         return tree;
