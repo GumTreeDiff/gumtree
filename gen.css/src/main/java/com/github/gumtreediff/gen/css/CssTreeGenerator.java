@@ -37,7 +37,8 @@ import java.io.*;
 public class CssTreeGenerator extends TreeGenerator {
     @Override
     public TreeContext generate(Reader r) throws IOException {
-        LineReader lr = new LineReader(r);
+        String source = r.readAllAsString();
+        LineReader lr = new LineReader(new StringReader(source));
         CSSCharStream s = new CSSCharStream(lr);
         s.setTabSize(1);
         final ParserCSS30TokenManager th = new ParserCSS30TokenManager(s);
@@ -49,7 +50,7 @@ public class CssTreeGenerator extends TreeGenerator {
                     CSSReader.getDefaultInterpretErrorHandler(),
                     true,
                     p.styleSheet());
-            GtCssVisitor v = new GtCssVisitor(sheet, lr);
+            GtCssVisitor v = new GtCssVisitor(sheet, lr, source);
             CSSVisitor.visitCSS(sheet, v);
             return v.getTreeContext();
         }
