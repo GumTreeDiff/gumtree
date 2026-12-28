@@ -26,15 +26,9 @@ import org.treesitter.TreeSitterHaskell;
 @Register(id = "haskell-treesitter-ng", accept = "\\.hs$", priority = Registry.Priority.MAXIMUM)
 public final class HaskellTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage HASKELL_TREE_SITTER_LANGUAGE = new TreeSitterHaskell();
-    private static final String HASKELL_LANGUAGE_NAME = "haskell";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return HASKELL_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return HASKELL_LANGUAGE_NAME;
     }
 }

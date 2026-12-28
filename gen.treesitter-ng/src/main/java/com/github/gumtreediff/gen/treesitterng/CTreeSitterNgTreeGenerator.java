@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterC;
 @Register(id = "c-treesitter-ng", accept = "\\.[ch]$", priority = Registry.Priority.HIGH)
 public final class CTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     private static final TSLanguage C_TREE_SITTER_LANGUAGE = new TreeSitterC();
-    private static final String C_LANGUAGE_NAME = "c";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return C_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return C_LANGUAGE_NAME;
     }
 }

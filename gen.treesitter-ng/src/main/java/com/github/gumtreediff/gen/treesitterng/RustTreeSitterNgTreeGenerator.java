@@ -27,7 +27,6 @@ import org.treesitter.TreeSitterRust;
 @Register(id = "rust-treesitter-ng", accept = "\\.rs$", priority = Registry.Priority.HIGH)
 public final class RustTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage RUST_TREE_SITTER_LANGUAGE = new TreeSitterRust();
-    private static final String RUST_LANGUAGE_NAME = "rust";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
@@ -35,7 +34,10 @@ public final class RustTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGen
     }
 
     @Override
-    protected String getLanguageName() {
-        return RUST_LANGUAGE_NAME;
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignore(";", ".", ",", "(", ")", "{", "}", "[", "]", "::", ":", "fn", "->")
+                .flatten("string_literal", "scoped_identifier", "visibility_modifier")
+                .alias("identifier", "scoped_identifier");
     }
 }

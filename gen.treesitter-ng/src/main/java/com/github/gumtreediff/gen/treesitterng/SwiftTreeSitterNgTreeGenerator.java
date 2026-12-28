@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterSwift;
 @Register(id = "swift-treesitter-ng", accept = "\\.swift$", priority = Registry.Priority.HIGH)
 public final class SwiftTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage SWIFT_TREE_SITTER_LANGUAGE = new TreeSitterSwift();
-    private static final String SWIFT_LANGUAGE_NAME = "swift";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return SWIFT_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return SWIFT_LANGUAGE_NAME;
     }
 }

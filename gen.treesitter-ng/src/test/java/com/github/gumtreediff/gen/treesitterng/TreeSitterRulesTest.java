@@ -1,0 +1,110 @@
+/*
+ * This file is part of GumTree.
+ *
+ * GumTree is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * GumTree is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with GumTree.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Copyright 2021 Jean-Rémy Falleri <jr.falleri@gmail.com>
+ */
+package com.github.gumtreediff.gen.treesitterng;
+
+import com.github.gumtreediff.gen.TreeGenerator;
+import org.atteo.classindex.ClassIndex;
+import org.junit.jupiter.api.Test;
+import org.treesitter.TSLanguage;
+
+import java.lang.reflect.Modifier;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class TreeSitterRulesTest {
+    private static final TSLanguage PYTHON = new PythonTreeSitterNgTreeGenerator().getTreeSitterLanguage();
+
+    @Test
+    public void testRulesOnlyNameNodesOfTheGrammars() throws ReflectiveOperationException {
+        int languages = 0;
+        for (Class<? extends TreeGenerator> generatorClass : ClassIndex.getSubclasses(TreeGenerator.class)) {
+            if (Modifier.isAbstract(generatorClass.getModifiers()))
+                continue;
+            if (generatorClass.getDeclaredConstructor().newInstance() instanceof AbstractTreeSitterNgGenerator g) {
+                assertEquals(Set.of(), RuleTables.unknownNodes(g.rules(), g.getTreeSitterLanguage()),
+                        generatorClass.getSimpleName());
+                languages++;
+            }
+        }
+        assertTrue(languages >= 18, languages + " languages");
+    }
+
+    @Test
+    public void testNamesWithSpaces() {
+        RuleTables tables = tables(new TreeSitterRules().alias("operator", "not in"));
+        assertEquals("operator", action(tables.rootActions(), "not in").type().name);
+        assertEquals("in", action(tables.rootActions(), "in").type().name);
+    }
+
+    @Test
+    public void testRulesInsideAParentWin() {
+        RuleTables tables = tables(new TreeSitterRules()
+                .ignore(":", "in")
+                .alias("general", "+", "-")
+                .inside("slice", in -> in.keep(":").ignore("-").alias("special", "+", "in")));
+        RuleTables.Action[] general = tables.childrenActions(symbol("module"));
+        assertTrue(action(general, ":").ignored());
+        assertTrue(action(general, "in").ignored());
+        assertEquals("general", action(general, "+").type().name);
+        assertFalse(action(general, "-").ignored());
+
+        RuleTables.Action[] slice = tables.childrenActions(symbol("slice"));
+        assertFalse(action(slice, ":").ignored());
+        assertFalse(action(slice, "in").ignored());
+        assertEquals("special", action(slice, "in").type().name);
+        assertEquals("special", action(slice, "+").type().name);
+        assertTrue(action(slice, "-").ignored());
+    }
+
+    @Test
+    public void testSyntaxErrorsHaveAnAction() {
+        RuleTables tables = tables(new TreeSitterRules().ignore("ERROR"));
+        assertTrue(RuleTables.get(tables.rootActions(), 65535).ignored());
+        assertSame(tables.rootActions(), tables.childrenActions(65535));
+    }
+
+    @Test
+    public void testMistakes() {
+        TreeSitterRules rules = new TreeSitterRules().ignore("nope", "(").inside("no_parent", in -> in.ignore("no"));
+        assertEquals(Set.of("nope", "no_parent", "no"), RuleTables.unknownNodes(rules, PYTHON));
+        assertThrows(IllegalStateException.class, () -> new TreeSitterRules().keep("("));
+        assertThrows(IllegalStateException.class,
+                () -> new TreeSitterRules().inside("call", in -> in.inside("list", list -> list)));
+        assertThrows(IllegalArgumentException.class, () -> new TreeSitterRules().alias("a", "+").alias("b", "+"));
+        assertThrows(IllegalArgumentException.class, () -> new TreeSitterRules().alias("a", "+").ignore("+"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new TreeSitterRules().inside("call", in -> in).inside("call", in -> in));
+    }
+
+    private static RuleTables tables(TreeSitterRules rules) {
+        return new RuleTables(rules, PYTHON);
+    }
+
+    private static RuleTables.Action action(RuleTables.Action[] actions, String name) {
+        return RuleTables.get(actions, symbol(name));
+    }
+
+    private static int symbol(String name) {
+        for (int symbol = 0; symbol < PYTHON.symbolCount(); symbol++)
+            if (PYTHON.symbolName(symbol).equals(name))
+                return symbol;
+        throw new IllegalArgumentException(name);
+    }
+}

@@ -26,7 +26,6 @@ import org.treesitter.TreeSitterJava;
 @Register(id = "java-treesitter-ng", accept = "\\.java$", priority = Registry.Priority.HIGH)
 public final class JavaTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage JAVA_TREE_SITTER_LANGUAGE = new TreeSitterJava();
-    private static final String JAVA_LANGUAGE_NAME = "java";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
@@ -34,7 +33,28 @@ public final class JavaTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGen
     }
 
     @Override
-    protected String getLanguageName() {
-        return JAVA_LANGUAGE_NAME;
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignore(";", ".", ",", "{", "}", "(", ")", "[", "]", "import", "return", "for", "if", "else",
+                        "while", "break", "yield", "do", "throw")
+                .flatten("scoped_identifier", "integral_type", "array_type", "generic_type",
+                        "scoped_type_identifier", "type_parameter")
+                .alias("affectation_operator", "+=", "-=", "*=", "/=", "=", "|=", "&=", "^=")
+                .alias("arithmetic_operator", "-", "+", "/", "*")
+                .alias("comparison_operator", "==", "<=", ">=", "!=")
+                .alias("logical_operator", "&&", "||")
+                .alias("increment_operator", "++", "--")
+                .alias("bitwise_operator", "&", "|", "^")
+                .alias("identifier", "scoped_identifier")
+                .alias("visibility", "public", "protected", "private")
+                .alias("type_declaration", "class_declaration", "interface_declaration", "enum_declaration")
+                .alias("type", "integral_type", "type_identifier", "array_type", "generic_type", "void_type",
+                        "boolean_type", "scoped_type_identifier")
+                .alias("for_statement", "enhanced_for_statement")
+                .alias("type_keyword", "class", "interface", "enum")
+                .alias("type_body", "class_body", "interface_body", "enum_body")
+                .inside("type_parameters", in -> in.ignore("<", ">"))
+                .inside("binary_expression", in -> in.alias("comparison_operator", "<", ">"))
+                .inside("enhanced_for_statement", in -> in.alias("for_iterated", ":"));
     }
 }

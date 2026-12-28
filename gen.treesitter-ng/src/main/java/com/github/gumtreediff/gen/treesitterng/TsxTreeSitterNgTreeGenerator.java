@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterTsx;
 @Register(id = "tsx-treesitter-ng", accept = {"\\.tsx$"}, priority = Registry.Priority.MAXIMUM)
 public final class TsxTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage TSX_TREE_SITTER_LANGUAGE = new TreeSitterTsx();
-    private static final String TSX_LANGUAGE_NAME = "tsx";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return TSX_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return TSX_LANGUAGE_NAME;
     }
 }

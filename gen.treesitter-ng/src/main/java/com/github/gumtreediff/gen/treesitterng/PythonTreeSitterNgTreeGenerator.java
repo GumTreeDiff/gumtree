@@ -27,7 +27,6 @@ import org.treesitter.TreeSitterPython;
 @Register(id = "python-treesitter-ng", accept = "\\.py$", priority = Registry.Priority.MAXIMUM)
 public final class PythonTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage PYTHON_TREE_SITTER_LANGUAGE = new TreeSitterPython();
-    private static final String PYTHON_LANGUAGE_NAME = "python";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
@@ -35,7 +34,15 @@ public final class PythonTreeSitterNgTreeGenerator extends AbstractTreeSitterNgG
     }
 
     @Override
-    protected String getLanguageName() {
-        return PYTHON_LANGUAGE_NAME;
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignore("(", ")", "{", "}", "[", "]", ".", ":", ",", "def", "for", "in", "if", "with", "return")
+                .flatten("string")
+                .alias("comparison_operator_literal", "==", "<=", ">=", "!=", "<", ">", "<>")
+                .alias("logical_operator_literal", "and", "or")
+                .alias("assignment", "augmented_assignment")
+                .alias("assignment_operator_literal", "=", "-=", "+=", "*=", "/=", "//=", "%=", "**=")
+                .inside("default_parameter", in -> in.ignore("="))
+                .inside("wildcard_import", in -> in.ignore("*"));
     }
 }

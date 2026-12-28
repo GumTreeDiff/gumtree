@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterCpp;
 @Register(id = "cpp-treesitter-ng", accept = "\\.(CC?|cpp|cc|hh?|hpp)$")
 public final class CppTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     private static final TSLanguage CPP_TREE_SITTER_LANGUAGE = new TreeSitterCpp();
-    private static final String CPP_LANGUAGE_NAME = "cpp";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return CPP_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return CPP_LANGUAGE_NAME;
     }
 }

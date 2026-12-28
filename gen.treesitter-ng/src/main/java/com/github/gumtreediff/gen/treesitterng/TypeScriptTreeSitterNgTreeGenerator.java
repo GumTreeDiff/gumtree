@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterTypescript;
 @Register(id = "ts-treesitter-ng", accept = {"\\.ts$"}, priority = Registry.Priority.MAXIMUM)
 public final class TypeScriptTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage TYPESCRIPT_TREE_SITTER_LANGUAGE = new TreeSitterTypescript();
-    private static final String TYPESCRIPT_LANGUAGE_NAME = "typescript";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return TYPESCRIPT_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return TYPESCRIPT_LANGUAGE_NAME;
     }
 }

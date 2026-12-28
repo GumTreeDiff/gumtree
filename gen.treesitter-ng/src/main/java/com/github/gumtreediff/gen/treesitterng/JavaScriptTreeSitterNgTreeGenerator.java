@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterJavascript;
 @Register(id = "js-treesitter-ng", accept = "\\.js$", priority = Registry.Priority.HIGH)
 public final class JavaScriptTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage JAVASCRIPT_TREE_SITTER_LANGUAGE = new TreeSitterJavascript();
-    private static final String JAVASCRIPT_LANGUAGE_NAME = "javascript";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return JAVASCRIPT_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return JAVASCRIPT_LANGUAGE_NAME;
     }
 }

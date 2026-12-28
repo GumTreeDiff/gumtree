@@ -23,7 +23,6 @@ import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.tree.TypeSet;
 import org.treesitter.*;
-import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -38,21 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
 
-    private static final String RULES_FILE = "rules.yml";
-
-    private static final String YAML_IGNORED = "ignored";
-    private static final String YAML_LABEL_IGNORED = "label_ignored";
-    private static final String YAML_FLATTENED = "flattened";
-    private static final String YAML_ALIASED = "aliased";
-
-    private static final Map<String, Map<String, Object>> RULES;
-
-    private static final Map<String, LanguageRules> LANGUAGE_RULES = new ConcurrentHashMap<>();
-
-    static {
-        Yaml yaml = new Yaml();
-        RULES = yaml.load(Thread.currentThread().getContextClassLoader().getResourceAsStream(RULES_FILE));
-    }
+    private static final Map<Class<?>, RuleTables> TABLES = new ConcurrentHashMap<>();
 
     @Override
     protected TreeContext generate(Reader r) throws IOException {
@@ -69,12 +54,12 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
         byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
         // one char per byte means that the byte offsets are already char offsets
         int[] charOffsets = bytes.length == content.length() ? null : charOffsets(content, bytes.length);
-        LanguageRules rules = LANGUAGE_RULES.computeIfAbsent(getLanguageName(),
-                name -> new LanguageRules(RULES.getOrDefault(name, Collections.emptyMap())));
+        RuleTables tables = TABLES.computeIfAbsent(getClass(),
+                generator -> new RuleTables(rules(), getTreeSitterLanguage()));
         try (TSParser parser = new TSParser()) {
             parser.setLanguage(getTreeSitterLanguage());
             try (TSTree tree = parse(parser, bytes)) {
-                return generateFromTreeSitterTree(content, charOffsets, rules, tree);
+                return generateFromTreeSitterTree(content, charOffsets, tables, tree);
             }
         }
     }
@@ -132,97 +117,45 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
     }
 
     /**
-     * try match node's type or node and its ancestors' types in given ruleSet.
-     *
-     * @param ruleSet a rule's list or rule's ketSet if the rule is a map.
-     * @param node the node to match.
-     * @return matched types. null if not matched.
-     */
-    protected static String matchNodeOrAncestorTypes(Collection<String> ruleSet, TSNode node) {
-        int depth = 1;
-        String nodeType = node.getType();
-        StringBuilder typesBuilder = new StringBuilder(nodeType);
-        int maxDepthInRuleSet = 1;
-        for (String rule : ruleSet) {
-            String[] ruleTypes = rule.split(" ");
-            if (ruleTypes.length > maxDepthInRuleSet) {
-                maxDepthInRuleSet = ruleTypes.length;
-            }
-            if (ruleTypes.length == 1 && rule.equals(nodeType)) {
-                // matched directly
-                return nodeType;
-            }
-        }
-        // the parent is computed from the root by tree-sitter, so it is only computed when needed
-        TSNode ancestor = node.getParent();
-        while (!ancestor.isNull() && depth <= maxDepthInRuleSet) {
-            typesBuilder.insert(0, ' ');
-            typesBuilder.insert(0, ancestor.getType());
-            String typesString = typesBuilder.toString();
-            if (ruleSet.contains(typesString)) {
-                return typesString;
-            }
-            ancestor = ancestor.getParent();
-            depth++;
-        }
-        return null;
-    }
-
-    /**
-     * Traverses the tree-sitter tree with a tree cursor, keeping the types of the ancestors of the current node
-     * for the rules, instead of asking tree-sitter for the parent of each node.
+     * Traverses the tree-sitter tree with a tree cursor. Reading a value from a tree-sitter node is much slower
+     * than applying the rules, so only the needed values are read.
      */
     private static TreeContext generateFromTreeSitterTree(
-            String content, int[] charOffsets, LanguageRules rules, TSTree tree) {
+            String content, int[] charOffsets, RuleTables tables, TSTree tree) {
         TreeContext context = new TreeContext();
-        List<String> ancestorTypes = new ArrayList<>();
         Deque<Tree> ancestors = new ArrayDeque<>();
+        Deque<RuleTables.Action[]> ancestorActions = new ArrayDeque<>();
+        RuleTables.Action[] actions = tables.rootActions();
         try (TSTreeCursor cursor = new TSTreeCursor(tree.getRootNode())) {
             while (true) {
                 TSNode node = cursor.currentNode();
-                String nodeType = node.getType();
-                boolean visitChildren = false;
-                Tree gumTree = null;
-                if (rules.ignored.match(nodeType, ancestorTypes) == null) {
-                    boolean ignoreLabel = rules.labelIgnored.match(nodeType, ancestorTypes) != null;
-                    String type = nodeType;
-                    String aliasedTypes = rules.aliased.match(nodeType, ancestorTypes);
-                    if (aliasedTypes != null)
-                        type = rules.aliases.get(aliasedTypes);
-                    boolean flatten = rules.flattened.match(nodeType, ancestorTypes) != null;
+                int symbol = node.getSymbol();
+                RuleTables.Action action = RuleTables.get(actions, symbol);
+                if (!action.ignored()) {
                     int start = charOffset(charOffsets, node.getStartByte());
                     int end = charOffset(charOffsets, node.getEndByte());
-                    int childCount = node.getChildCount();
-                    // attach label for non ignore-label leafs or flattened nodes
-                    if ((childCount == 0 && !ignoreLabel) || flatten)
-                        gumTree = context.createTree(TypeSet.type(type), content.substring(start, end));
-                    else
-                        gumTree = context.createTree(TypeSet.type(type));
+                    Tree gumTree = context.createTree(action.type());
                     gumTree.setPos(start);
                     gumTree.setLength(end - start);
                     if (ancestors.isEmpty())
                         context.setRoot(gumTree);
                     else
                         ancestors.peek().addChild(gumTree);
-                    // if node was flattened, ignore children
-                    visitChildren = !flatten && childCount > 0;
+                    if (!action.flattened() && cursor.gotoFirstChild()) {
+                        ancestors.push(gumTree);
+                        ancestorActions.push(actions);
+                        actions = tables.childrenActions(symbol);
+                        continue;
+                    }
+                    // only the leaves and the flattened nodes have a label
+                    gumTree.setLabel(content.substring(start, end));
                 }
-                else if (ancestors.isEmpty()) {
-                    // the root is ignored
-                    return context;
-                }
-                if (visitChildren && cursor.gotoFirstChild()) {
-                    ancestors.push(gumTree);
-                    ancestorTypes.add(nodeType);
-                    continue;
-                }
-                while (!cursor.gotoNextSibling()) {
-                    if (ancestors.isEmpty() || !cursor.gotoParent())
-                        return context;
-                    ancestors.pop();
-                    ancestorTypes.remove(ancestorTypes.size() - 1);
+                while (ancestors.isEmpty() || !cursor.gotoNextSibling()) {
                     if (ancestors.isEmpty())
                         return context;
+                    cursor.gotoParent();
+                    ancestors.pop();
+                    actions = ancestorActions.pop();
                 }
             }
         }
@@ -230,7 +163,12 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
 
     protected abstract TSLanguage getTreeSitterLanguage();
 
-    protected abstract String getLanguageName();
+    /**
+     * The rules that adapt the trees of the language, none by default.
+     */
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules();
+    }
 
     private TreeContext emptyContext() {
         TreeContext ctx = new TreeContext();
@@ -239,63 +177,5 @@ public abstract class AbstractTreeSitterNgGenerator extends TreeGenerator {
         root.setLength(0);
         ctx.setRoot(root);
         return ctx;
-    }
-
-    /**
-     * The rules of a language in rules.yml.
-     */
-    private static class LanguageRules {
-        private final RuleSet ignored;
-        private final RuleSet labelIgnored;
-        private final RuleSet flattened;
-        private final RuleSet aliased;
-        private final Map<String, String> aliases;
-
-        @SuppressWarnings("unchecked")
-        private LanguageRules(Map<String, Object> rule) {
-            ignored = new RuleSet((Collection<String>) rule.get(YAML_IGNORED));
-            labelIgnored = new RuleSet((Collection<String>) rule.get(YAML_LABEL_IGNORED));
-            flattened = new RuleSet((Collection<String>) rule.get(YAML_FLATTENED));
-            aliases = (Map<String, String>) rule.getOrDefault(YAML_ALIASED, Collections.emptyMap());
-            aliased = new RuleSet(aliases.keySet());
-        }
-    }
-
-    /**
-     * A set of rules, each one a node type or the space-separated types of ancestors ending with the node type.
-     */
-    private static class RuleSet {
-        private final Set<String> rules;
-        private final Set<String> nodeTypeRules = new HashSet<>();
-        private int maxDepth = 1;
-
-        private RuleSet(Collection<String> rules) {
-            this.rules = rules == null ? Collections.emptySet() : new HashSet<>(rules);
-            for (String rule : this.rules) {
-                int depth = rule.split(" ").length;
-                maxDepth = Math.max(maxDepth, depth);
-                if (depth == 1)
-                    nodeTypeRules.add(rule);
-            }
-        }
-
-        /**
-         * Same as matchNodeOrAncestorTypes, where the last ancestor type is the type of the parent.
-         */
-        private String match(String nodeType, List<String> ancestorTypes) {
-            if (rules.isEmpty())
-                return null;
-            if (nodeTypeRules.contains(nodeType))
-                return nodeType;
-            StringBuilder typesBuilder = new StringBuilder(nodeType);
-            for (int depth = 1, i = ancestorTypes.size() - 1; i >= 0 && depth <= maxDepth; depth++, i--) {
-                typesBuilder.insert(0, ' ');
-                typesBuilder.insert(0, ancestorTypes.get(i));
-                String typesString = typesBuilder.toString();
-                if (rules.contains(typesString))
-                    return typesString;
-            }
-            return null;
-        }
     }
 }

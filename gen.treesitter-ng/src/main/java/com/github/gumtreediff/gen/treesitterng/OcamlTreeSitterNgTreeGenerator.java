@@ -27,7 +27,6 @@ import org.treesitter.TreeSitterOcaml;
 @Register(id = "ocaml-treesitter-ng", accept = "\\.ml$", priority = Registry.Priority.MAXIMUM)
 public final class OcamlTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage OCAML_TREE_SITTER_LANGUAGE = new TreeSitterOcaml();
-    private static final String OCAML_LANGUAGE_NAME = "ocaml";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
@@ -35,7 +34,8 @@ public final class OcamlTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGe
     }
 
     @Override
-    protected String getLanguageName() {
-        return OCAML_LANGUAGE_NAME;
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .flatten("string");
     }
 }

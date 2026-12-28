@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterRuby;
 @Register(id = "ruby-treesitter-ng", accept = "\\.rb$", priority = Registry.Priority.HIGH)
 public final class RubyTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage RUBY_TREE_SITTER_LANGUAGE = new TreeSitterRuby();
-    private static final String RUBY_LANGUAGE_NAME = "ruby";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return RUBY_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return RUBY_LANGUAGE_NAME;
     }
 }

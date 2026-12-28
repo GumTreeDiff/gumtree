@@ -27,7 +27,6 @@ import org.treesitter.TreeSitterGo;
 @Register(id = "go-treesitter-ng", accept = "\\.go$", priority = Registry.Priority.MAXIMUM)
 public final class GoTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     private static final TSLanguage GO_TREE_SITTER_LANGUAGE = new TreeSitterGo();
-    private static final String GO_LANGUAGE_NAME = "go";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
@@ -35,7 +34,9 @@ public final class GoTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGener
     }
 
     @Override
-    protected String getLanguageName() {
-        return GO_LANGUAGE_NAME;
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignore("(", ")", "{", "}", ".")
+                .flatten("interpreted_string_literal");
     }
 }

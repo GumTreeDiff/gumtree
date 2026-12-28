@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterPhp;
 @Register(id = "php-treesitter-ng", accept = "\\.php$", priority = Registry.Priority.MAXIMUM)
 public final class PhpTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage PHP_TREE_SITTER_LANGUAGE = new TreeSitterPhp();
-    private static final String PHP_LANGUAGE_NAME = "php";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return PHP_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return PHP_LANGUAGE_NAME;
     }
 }

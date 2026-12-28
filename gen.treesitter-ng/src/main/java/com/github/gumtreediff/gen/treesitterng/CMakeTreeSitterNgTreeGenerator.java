@@ -27,15 +27,9 @@ import org.treesitter.TreeSitterCmake;
 @Register(id = "cmake-treesitter-ng", accept = {"\\.cmake$", ".*CMakeLists.txt$"}, priority = Registry.Priority.MAXIMUM)
 public final class CMakeTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     private static final TSLanguage CMAKE_TREE_SITTER_LANGUAGE = new TreeSitterCmake();
-    private static final String CMAKE_LANGUAGE_NAME = "cmake";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
         return CMAKE_TREE_SITTER_LANGUAGE;
-    }
-
-    @Override
-    protected String getLanguageName() {
-        return CMAKE_LANGUAGE_NAME;
     }
 }

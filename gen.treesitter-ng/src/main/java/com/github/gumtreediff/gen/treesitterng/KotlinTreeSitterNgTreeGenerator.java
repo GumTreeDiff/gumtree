@@ -26,7 +26,6 @@ import org.treesitter.TreeSitterKotlin;
 @Register(id = "kotlin-treesitter-ng", accept = "\\.kt$", priority = Registry.Priority.HIGH)
 public final class KotlinTreeSitterNgTreeGenerator extends AbstractTreeSitterNgGenerator {
     public static final TSLanguage KOTLIN_TREE_SITTER_LANGUAGE = new TreeSitterKotlin();
-    private static final String KOTLIN_LANGUAGE_NAME = "kotlin";
 
     @Override
     protected TSLanguage getTreeSitterLanguage() {
@@ -34,7 +33,58 @@ public final class KotlinTreeSitterNgTreeGenerator extends AbstractTreeSitterNgG
     }
 
     @Override
-    protected String getLanguageName() {
-        return KOTLIN_LANGUAGE_NAME;
+    protected TreeSitterRules rules() {
+        return new TreeSitterRules()
+                .ignore(";", ".", ")", "(", ":", ",", "}", "{", "$", "if", "for", "try", "catch", "finally", "else",
+                        "while", "do", "when", "import")
+                .alias("type_keyword", "class", "interface", "object")
+                .alias("type_body", "class_body", "enum_class_body")
+                .alias("jump_keyword", "return", "throw", "break", "continue")
+                .alias("visibility_modifier", "public", "protected", "private", "internal")
+                .alias("class_modifier", "sealed", "data", "inner", "enum", "annotation")
+                .alias("function_modifier", "tailrec", "operator", "inline", "infix", "suspend", "external")
+                .alias("inherit_modifier", "open", "abstract", "final")
+                .alias("member_modifier", "override", "lateinit")
+                .alias("parameter_modifier", "vararg", "noinline", "crossinline")
+                .alias("platform_modifier", "expect", "actual")
+                .alias("function_keyword", "fun")
+                .alias("delegate_keyword", "by")
+                .alias("initializer_keyword", "init")
+                .alias("typealias_keyword", "typealias")
+                .alias("super_expression_keyword", "super")
+                .alias("constructor_keyword", "constructor")
+                .alias("dynamic_keyword", "dynamic")
+                .alias("comparison_operator", ">=", "!=", "==", "===", "!==")
+                .alias("logical_operator", "&&", "||")
+                .alias("increment_operator", "++", "--")
+                .alias("bitwise_operator", "&")
+                .alias("affectation_operator", "+=", "-=", "*=", "/=", "=")
+                .alias("arithmetic_operator", "-", "+", "/", "*")
+                .alias("property_declaration_keyword", "val", "var")
+                .alias("range_creation_operator", "..")
+                .alias("non-null_assertion_operator", "!!")
+                .alias("null_safe_call_operator", "?.")
+                .alias("type_conversion_or_type_alias_keyword", "as")
+                .alias("null_safe_type_conversion_keyword", "as?")
+                .alias("type_check_operator", "is", "!is")
+                .alias("reference_extraction_operator", "::")
+                .alias("elvis_operator", "?:")
+                .alias("arrow", "->")
+                .alias("at", "@")
+                .inside("setter", in -> in.ignore("set"))
+                .inside("getter", in -> in.ignore("get"))
+                .inside("type_arguments", in -> in.ignore("<", ">"))
+                .inside("type_parameters", in -> in.ignore("<", ">"))
+                .inside("comparison_expression", in -> in.alias("comparison_operator", "<", ">"))
+                .inside("variance_modifier", in -> in
+                        .alias("inverter_keyword", "in")
+                        .alias("covariance_keyword", "out"))
+                .inside("check_expression", in -> in
+                        .alias("collection_contains", "in")
+                        .alias("collection_not_contains", "!in"))
+                .inside("range_test", in -> in
+                        .alias("collection_contains", "in")
+                        .alias("collection_not_contains", "!in"))
+                .inside("for_statement", in -> in.alias("collection_iterated", "in"));
     }
 }
