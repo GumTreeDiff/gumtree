@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -102,9 +103,10 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
     private void visitClass(ClassNode c) {
         inner(c, () -> {
             visitHeader(c, c.getAnnotations(), null, c.getNameWithoutPackage().replaceAll(".*\\$", ""));
+            visitTypeParameters(c.getGenericsTypes());
             visitType(c.getUnresolvedSuperClass(false));
             for (ClassNode i : c.getUnresolvedInterfaces(false))
-                visitType(i);
+                visitType("Interface", i);
             visitMembers(c);
         });
     }
@@ -197,13 +199,28 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
     private void visitAnnotation(AnnotationNode a) {
         inner(a, () -> {
             visitType(a.getClassNode());
-            a.getMembers().values().forEach(e -> e.visit(this));
+            a.getMembers().forEach((name, value) -> {
+                if (hasPosition(value))
+                    lastMatch("(?<![\\w$])" + Pattern.quote(name) + "(?=\\s*=\\s*$)", start(a), start(value), "Name");
+                value.visit(this);
+            });
         });
     }
 
     private void visitType(ClassNode c) {
+        visitType("Type", c);
+    }
+
+    private void visitType(String type, ClassNode c) {
         if (c != null && hasPosition(c))
-            add("Type", start(c), end(c), true);
+            add(type, start(c), end(c), true);
+    }
+
+    private void visitTypeParameters(GenericsType[] parameters) {
+        if (parameters != null)
+            for (GenericsType p : parameters)
+                if (hasPosition(p))
+                    add("TypeParameter", start(p), end(p), true);
     }
 
     // Statements and expressions that need more than their children
@@ -217,8 +234,12 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
     public void visitForLoop(ForStatement s) {
         inner(s, () -> {
             for (Parameter p : new Parameter[] {s.getIndexVariable(), s.getValueVariable()})
-                if (p != null && hasPosition(p))
+                if (p != null && hasPosition(p)) {
+                    // Groovy starts the variable at its name.
+                    if (hasPosition(p.getType()) && end(p.getType()) <= start(p))
+                        visitType(p.getType());
                     visitParameters(new Parameter[] {p});
+                }
             super.visitForLoop(s);
         });
     }
@@ -252,6 +273,7 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
         inner(e, () -> {
             if (!e.isImplicitThis())
                 e.getObjectExpression().visit(this);
+            navigation(e.getObjectExpression(), e.getMethod());
             e.getMethod().visit(this);
             e.getArguments().visit(this);
         });
@@ -270,8 +292,12 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
             else
                 visitType(e.getType().getUnresolvedSuperClass(false));
             super.visitConstructorCallExpression(e);
-            if (e.isUsingAnonymousInnerClass())
+            if (e.isUsingAnonymousInnerClass()) {
+                int start = hasPosition(e.getArguments()) ? end(e.getArguments()) : start(e.getType());
+                parents.push(add("AnonymousClassBody", start, end(e), false));
                 visitMembers(e.getType());
+                parents.pop();
+            }
         });
     }
 
@@ -334,6 +360,9 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
         inner(e, () -> {
             visitType(e.getElementType());
             super.visitArrayExpression(e);
+            // The dimensions without a size, such as the second one of new int[1][].
+            if (hasPosition(e))
+                lastMatch("(\\[\\s*\\]\\s*)+$", start(e), end(e), "Dimensions");
         });
     }
 
@@ -493,17 +522,26 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
 
     @Override
     public void visitRangeExpression(RangeExpression e) {
-        inner(e, () -> super.visitRangeExpression(e));
+        inner(e, () -> {
+            super.visitRangeExpression(e);
+            between(e.getFrom(), e.getTo(), "<?\\.\\.<?");
+        });
     }
 
     @Override
     public void visitPropertyExpression(PropertyExpression e) {
-        inner(e, () -> super.visitPropertyExpression(e));
+        inner(e, () -> {
+            super.visitPropertyExpression(e);
+            navigation(e.getObjectExpression(), e.getProperty());
+        });
     }
 
     @Override
     public void visitAttributeExpression(AttributeExpression e) {
-        inner(e, () -> super.visitAttributeExpression(e));
+        inner(e, () -> {
+            super.visitAttributeExpression(e);
+            navigation(e.getObjectExpression(), e.getProperty());
+        });
     }
 
     @Override
@@ -558,7 +596,24 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
 
     @Override
     public void visitClosureListExpression(ClosureListExpression e) {
-        inner(e, () -> super.visitClosureListExpression(e));
+        inner(e, () -> {
+            // The parts of a for: the missing ones are marked by a semicolon.
+            int position = hasPosition(e) ? start(e) : -1;
+            for (Expression part : e.getExpressions()) {
+                if (hasPosition(part)) {
+                    part.visit(this);
+                    position = end(part);
+                }
+                else if (position != -1) {
+                    int end = text.indexOf(';', position);
+                    if (end == -1 || end >= end(e))
+                        break;
+                    add("EmptyExpression", end, end + 1, true);
+                    position = end;
+                }
+                position = Math.max(position, text.indexOf(';', position) + 1);
+            }
+        });
     }
 
     @Override
@@ -577,9 +632,37 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
         }
     }
 
+    /** Adds the operator of a navigation, unless it is a simple dot. */
+    private void navigation(Expression object, Expression member) {
+        between(object, member, "\\?\\?\\.|\\?\\.|\\*\\.");
+    }
+
+    /** Adds the operator found between two expressions. */
+    private void between(Expression left, Expression right, String operator) {
+        if (hasPosition(left) && hasPosition(right) && end(left) < start(right))
+            lastMatch(operator, end(left), start(right), "Operator");
+    }
+
+    /** Adds a leaf for the last part of the source, between two offsets, that matches an expression. */
+    private void lastMatch(String regex, int start, int end, String type) {
+        Matcher m = Pattern.compile(regex).matcher(text).region(start, end);
+        MatchResult last = null;
+        while (m.find())
+            last = m.toMatchResult();
+        if (last != null)
+            add(type, last.start(), last.end(), true);
+    }
+
     private void leaf(ASTNode n) {
         if (hasPosition(n))
             add(name(n), start(n), end(n), true);
+    }
+
+    /** Adds the label of a statement, which comes before its position. */
+    private void visitLabel(Statement s, String label) {
+        int start = text.lastIndexOf(label, start(s) - 1);
+        if (start != -1 && text.substring(start + label.length(), start(s)).matches("\\s*:[\\s\\S]*"))
+            add("Label", start, start + label.length(), true);
     }
 
     /** Adds a node and its children, or only the children when the node is not in the source. */
@@ -591,6 +674,9 @@ class GroovyTreeVisitor extends CodeVisitorSupport {
         final ASTNode previous = current;
         current = n;
         parents.push(add(name(n), start(n), end(n), false));
+        if (n instanceof Statement s && s.getStatementLabels() != null)
+            for (String label : s.getStatementLabels())
+                visitLabel(s, label);
         children.run();
         parents.pop();
         current = previous;

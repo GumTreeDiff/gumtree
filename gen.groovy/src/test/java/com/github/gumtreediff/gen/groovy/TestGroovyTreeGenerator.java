@@ -25,6 +25,8 @@ import com.github.gumtreediff.tree.Tree;
 import com.github.gumtreediff.tree.TreeContext;
 import com.github.gumtreediff.tree.TreeValidator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.util.List;
@@ -93,7 +95,7 @@ public class TestGroovyTreeGenerator {
         assertEquals(List.of("import a.B"), labels(root, "ImportNode"));
         assertEquals(List.of("class", "private final", "static"), labels(root, "Modifiers"));
         assertEquals(List.of("D", "g", "D", "super", "h", "i"), labels(root, "Name"));
-        assertEquals(List.of("C", "E", "F", "int", "String", "int", "J"), labels(root, "Type"));
+        assertEquals(List.of("C", "E", "int", "String", "int", "J"), labels(root, "Type"));
         assertEquals(List.of("i"), labels(root, "VariableExpression"));
     }
 
@@ -103,6 +105,26 @@ public class TestGroovyTreeGenerator {
         assertEquals(List.of("def"), labels(root, "Modifiers"));
         assertEquals(List.of("+"), labels(root, "Operator"));
         assertEquals(List.of("X | Y e", "f"), labels(root, "CatchParameter"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", value = {
+        "a?.b | a.b",
+        "a*.b() | a.b()",
+        "a??.b | a?.b",
+        "a..b | a..<b",
+        "new A[1][] | new A[1]",
+        "new A() { } | new A()",
+        "for (int a in b) c | for (long a in b) c",
+        "for (a; ; ) { } | for (; a; ) { }",
+        "for (; a; ) { } | for (; ; a) { }",
+        "a: while (b) { } | while (b) { }",
+        "class A extends B { } | class A implements B { }",
+        "class A<T> { } | class A<T extends B> { }",
+        "@A(b = 1) int c | @A(d = 1) int c"
+    })
+    public void testDifferentCodesHaveDifferentTrees(String src, String dst) throws IOException {
+        assertFalse(parse(src).isIsomorphicTo(parse(dst)));
     }
 
     @Test
