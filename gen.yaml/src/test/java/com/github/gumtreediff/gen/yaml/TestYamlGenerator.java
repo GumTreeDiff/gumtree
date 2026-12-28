@@ -19,19 +19,29 @@
 
 package com.github.gumtreediff.gen.yaml;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
 import com.github.gumtreediff.gen.SyntaxException;
 import com.github.gumtreediff.tree.*;
+import com.github.gumtreediff.tree.Tree;
+import com.github.gumtreediff.tree.TreeContext;
+import com.github.gumtreediff.tree.TreeValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
 import static com.github.gumtreediff.tree.TypeSet.type;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 public class TestYamlGenerator {
     @Test
@@ -67,7 +77,7 @@ public class TestYamlGenerator {
                 + "| grep \"projectsVersion =\" | cut -f 2 -d \"'\")\"\n"
                 + "        shell: bash";
         Tree t = new YamlTreeGenerator().generateFrom().string(input).getRoot();
-        assertEquals(83, t.getMetrics().size);
+        assertEquals(84, t.getMetrics().size);
     }
 
     @Test
@@ -78,7 +88,7 @@ public class TestYamlGenerator {
         for (Tree t : root.preOrder())
             if (t.isLeaf())
                 leaves.add(input.substring(t.getPos(), t.getEndPos()));
-        assertEquals(List.of("a", "\"😀\"", "foo", "b", "bar"), leaves);
+        assertEquals(List.of("# 😀", "a", "\"😀\"", "foo", "b", "bar"), leaves);
     }
 
     @Test
@@ -87,5 +97,65 @@ public class TestYamlGenerator {
                 + "    uses: actions/checkout@v2";
         Assertions.assertThrows(SyntaxException.class,
                 () -> new YamlTreeGenerator().generateFrom().string(input));
+    }
+
+    @Test
+    public void testAliasesAreValues() throws IOException {
+        Tree hash = parse("a: *x\nb: c\nd: e").getChild(0).getChild(0);
+        assertEquals(List.of("a", "b", "d"),
+                hash.getChildren().stream().map(tuple -> tuple.getChild(0).getLabel()).toList());
+        assertEquals("*x", hash.getChild(0).getChild(1).getLabel());
+    }
+
+    @Test
+    public void testDocuments() throws IOException {
+        assertEquals(2, parse("--- a\n...\n---\nb: c\n").getChildren().size());
+        assertEquals(0, parse("").getChildren().size());
+    }
+
+    @Test
+    public void testCommentsBelongToTheirBlock() throws IOException {
+        Tree hash = parse("a:\n  b: c # d\n  # e\n# f\ng: h").getChild(0).getChild(0);
+        assertEquals(List.of("YamlTuple", "YamlComment", "YamlTuple"),
+                hash.getChildren().stream().map(child -> child.getType().name).toList());
+        assertEquals("# f", hash.getChild(1).getLabel());
+    }
+
+    static Stream<Arguments> provideDifferentCodes() {
+        return Stream.of(
+                arguments("a: b", "a: c"),
+                arguments("a: 1", "a: \"1\""),
+                arguments("a: b", "a: 'b'"),
+                arguments("a: &b c", "a: &d c"),
+                arguments("a: &b c", "a: c"),
+                arguments("a: &x 1\nb: &y 2\nc: *x", "a: &x 1\nb: &y 2\nc: *y"),
+                arguments("a: !!str 1", "a: !!int 1"),
+                arguments("a: !b c", "a: c"),
+                arguments("a: # b\n  c", "a: # d\n  c"),
+                arguments("# a\nb: c", "# d\nb: c"),
+                arguments("a: |\n  b", "a: >\n  b"),
+                arguments("a: |\n  b\n", "a: |-\n  b\n"),
+                arguments("a: [b]", "a: {b: }"),
+                arguments("a: ", "a: \"\""),
+                arguments("a: ~", "a: null"),
+                arguments("--- a\n--- b", "--- a\n--- c"),
+                arguments("a: 1\n---\nb: 2", "a: 1\n---\nb: 3"),
+                arguments("a: &x {b: c}\nd:\n  <<: *x\n  e: f", "a: &x {b: c}\nd:\n  e: f"),
+                arguments("? [a, b]\n: c", "? [a, d]\n: c"),
+                arguments("%YAML 1.2\n---\na", "%YAML 1.1\n---\na"),
+                arguments("- *a", "- *b"),
+                arguments("&a b: c", "&d b: c"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideDifferentCodes")
+    public void testDifferentCodesHaveDifferentTrees(String src, String dst) throws IOException {
+        assertFalse(parse(src).isIsomorphicTo(parse(dst)));
+    }
+
+    private static Tree parse(String input) throws IOException {
+        TreeContext context = new YamlTreeGenerator().generateFrom().string(input);
+        new TreeValidator().validate(context);
+        return context.getRoot();
     }
 }
