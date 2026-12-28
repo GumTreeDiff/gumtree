@@ -385,8 +385,8 @@ public final class ActionsIoUtils {
         @Override
         public void match(Tree srcNode, Tree destNode) throws Exception {
             writer.beginObject();
-            writer.name("src").value(srcNode.toString());
-            writer.name("dest").value(destNode.toString());
+            writeNode("src", srcNode);
+            writeNode("dest", destNode);
             writer.endObject();
         }
 
@@ -450,14 +450,25 @@ public final class ActionsIoUtils {
         private void writeTarget(Tree parent, int index) throws IOException {
             if (parent == null)
                 return;
-            writer.name("parent").value(parent.toString());
+            writeNode("parent", parent);
             writer.name("at").value(index);
+        }
+
+        /** The label is only written for the nodes that have one. */
+        private void writeNode(String name, Tree node) throws IOException {
+            writer.name(name).beginObject();
+            writer.name("type").value(node.getType().toString());
+            if (node.hasLabel())
+                writer.name("label").value(node.getLabel());
+            writer.name("pos").value(node.getPos());
+            writer.name("length").value(node.getLength());
+            writer.endObject();
         }
 
         private void start(Action action, Tree src) throws IOException {
             writer.beginObject();
             writer.name("action").value(action.getName());
-            writer.name("tree").value(src.toString());
+            writeNode("tree", src);
         }
 
         private void end(Tree node) throws IOException {

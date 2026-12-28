@@ -70,15 +70,31 @@ public class TestActionIoUtils {
         assertEquals("{\n" +
                 "  \"matches\": [\n" +
                 "    {\n" +
-                "      \"src\": \"0 [0,100]\",\n" +
-                "      \"dest\": \"0 [101,201]\"\n" +
+                "      \"src\": {\n" +
+                "        \"type\": \"0\",\n" +
+                "        \"pos\": 0,\n" +
+                "        \"length\": 100\n" +
+                "      },\n" +
+                "      \"dest\": {\n" +
+                "        \"type\": \"0\",\n" +
+                "        \"pos\": 101,\n" +
+                "        \"length\": 100\n" +
+                "      }\n" +
                 "    }\n" +
                 "  ],\n" +
                 "  \"actions\": [\n" +
                 "    {\n" +
                 "      \"action\": \"insert-node\",\n" +
-                "      \"tree\": \"1 [102,104]\",\n" +
-                "      \"parent\": \"0 [0,100]\",\n" +
+                "      \"tree\": {\n" +
+                "        \"type\": \"1\",\n" +
+                "        \"pos\": 102,\n" +
+                "        \"length\": 2\n" +
+                "      },\n" +
+                "      \"parent\": {\n" +
+                "        \"type\": \"0\",\n" +
+                "        \"pos\": 0,\n" +
+                "        \"length\": 100\n" +
+                "      },\n" +
                 "      \"at\": 0\n" +
                 "    }\n" +
                 "  ]\n" +
@@ -144,8 +160,16 @@ public class TestActionIoUtils {
         assertThat(ActionsIoUtils.toJson(tc1, es, ms).toString(), containsString("  \"actions\": [\n" +
                 "    {\n" +
                 "      \"action\": \"move-tree\",\n" +
-                "      \"tree\": \"2 [11,21]\",\n" +
-                "      \"parent\": \"0 [0,100]\",\n" +
+                "      \"tree\": {\n" +
+                "        \"type\": \"2\",\n" +
+                "        \"pos\": 11,\n" +
+                "        \"length\": 10\n" +
+                "      },\n" +
+                "      \"parent\": {\n" +
+                "        \"type\": \"0\",\n" +
+                "        \"pos\": 0,\n" +
+                "        \"length\": 100\n" +
+                "      },\n" +
                 "      \"at\": 0\n" +
                 "    }\n" +
                 "  ]\n"));
@@ -180,7 +204,12 @@ public class TestActionIoUtils {
         assertThat(ActionsIoUtils.toJson(tc1, es, ms).toString(), containsString("  \"actions\": [\n" +
                         "    {\n" +
                         "      \"action\": \"update-node\",\n" +
-                        "      \"tree\": \"0: foo [1,11]\",\n" +
+                        "      \"tree\": {\n" +
+                        "        \"type\": \"0\",\n" +
+                        "        \"label\": \"foo\",\n" +
+                        "        \"pos\": 1,\n" +
+                        "        \"length\": 10\n" +
+                        "      },\n" +
                         "      \"label\": \"bar\"\n" +
                         "    }\n" +
                         "  ]\n"));
@@ -211,7 +240,8 @@ public class TestActionIoUtils {
         assertThat(ActionsIoUtils.toText(null, script, ms).toString(),
                 containsString(name + "\n---\nb [0,0]\n    c [0,0]\nto\nroot\nat 0\n"));
         assertThat(ActionsIoUtils.toJson(null, script, ms).toString(), containsString(
-                "      \"action\": \"" + name + "\",\n      \"tree\": \"b [0,0]\"\n    }"));
+                "      \"action\": \"" + name + "\",\n      \"tree\": {\n        \"type\": \"b\",\n"
+                        + "        \"pos\": 0,\n        \"length\": 0\n      }\n    }"));
         assertThat(ActionsIoUtils.toXml(null, script, ms).toString(),
                 containsString("<" + name + " tree=\"b [0,0]\"/>"));
     }

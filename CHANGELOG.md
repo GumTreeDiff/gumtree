@@ -23,6 +23,7 @@
 * The trees of CSS, JSON, XML, YAML and all the tree-sitter languages have different types or labels. In particular, the XML trees have general types, such as `xml-element` and `xml-attribute`, with the names as leaves, and an `xml-document` as root, and the root of the YAML trees is `YamlStream`
 * The command line rejects unknown options and invalid arguments, with exit code 2
 * The `XML` format of `parse` is the one that GumTree can read back, formerly `FULLXML`. The former `XML`, without the positions, is `COMPACTXML`
+* In the JSON of `textdiff`, a node is an object with its `type`, `label`, `pos` and `length` instead of a text such as `SimpleName: a [16,17]`
 
 ### Breaking changes for the API
 * The command line is parsed with picocli: the clients have a constructor without arguments and declare their options with annotations, the `Option` class is removed, and `AbstractDiffClient` is no longer generic
