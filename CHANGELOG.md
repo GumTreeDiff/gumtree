@@ -28,6 +28,7 @@
 * `textdiff` and `dotdiff` list the matches in the order of the source file, instead of an order that could change between two runs
 * The JDT generator parses `module-info.java` files
 * The tree-sitter generators leave out the keywords and punctuation that carry no information, in all the languages, and turn a change of operator into an update
+* The JavaScript generator accepts `.jsx`, `.mjs` and `.cjs` files, and the default C++ generator `.cxx`, `.hxx` and `.H` files
 * Fix the tree-sitter generators, which ignored some changes, such as `a[b:]` to `a[:b]` in Python, or in the strings of R and CMake
 * The tree-sitter generators keep the code inside strings as nodes, such as the `{user}` of `f"hi {user}"` in Python
 * **Breaking:** The rules of the tree-sitter generators are in `AbstractTreeSitterNgGenerator.rules()`, which replaces `rules.yml` and `getLanguageName()`

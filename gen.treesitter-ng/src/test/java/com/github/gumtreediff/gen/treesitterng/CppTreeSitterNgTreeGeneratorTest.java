@@ -18,12 +18,16 @@
  */
 package com.github.gumtreediff.gen.treesitterng;
 
+import com.github.gumtreediff.gen.TreeGenerators;
 import com.github.gumtreediff.tree.TreeContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 public class CppTreeSitterNgTreeGeneratorTest {
     private final CppTreeSitterNgTreeGenerator generator = new CppTreeSitterNgTreeGenerator();
@@ -37,5 +41,12 @@ public class CppTreeSitterNgTreeGeneratorTest {
                 + "    return 0;\n"
                 + "}");
         assertEquals(19, src.getRoot().getMetrics().size);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"C", "CC", "cpp", "cc", "cxx", "H", "hh", "hpp", "hxx"})
+    public void testFileExtensions(String extension) {
+        assertInstanceOf(CppTreeSitterNgTreeGenerator.class,
+                TreeGenerators.getInstance().get("file." + extension));
     }
 }

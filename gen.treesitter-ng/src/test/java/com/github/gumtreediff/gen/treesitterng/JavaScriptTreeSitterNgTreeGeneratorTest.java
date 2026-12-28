@@ -18,12 +18,18 @@
  */
 package com.github.gumtreediff.gen.treesitterng;
 
+import com.github.gumtreediff.gen.TreeGenerators;
 import com.github.gumtreediff.tree.TreeContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.util.stream.StreamSupport;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class JavaScriptTreeSitterNgTreeGeneratorTest {
     private final JavaScriptTreeSitterNgTreeGenerator generator = new JavaScriptTreeSitterNgTreeGenerator();
@@ -32,5 +38,19 @@ public class JavaScriptTreeSitterNgTreeGeneratorTest {
     public void testHelloWorld() throws IOException {
         TreeContext src = generator.generateFrom().string("alert('Hello World!');");
         assertEquals(6, src.getRoot().getMetrics().size);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"js", "jsx", "mjs", "cjs"})
+    public void testFileExtensions(String extension) {
+        assertInstanceOf(JavaScriptTreeSitterNgTreeGenerator.class,
+                TreeGenerators.getInstance().get("file." + extension));
+    }
+
+    @Test
+    public void testJsx() throws IOException {
+        TreeContext src = generator.generateFrom().string("const a = <B c={d}>e</B>;");
+        assertTrue(StreamSupport.stream(src.getRoot().preOrder().spliterator(), false)
+                .anyMatch(tree -> tree.getType().name.equals("jsx_element")));
     }
 }
