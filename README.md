@@ -1,34 +1,54 @@
 <h1 align="center"><img src="doc/gumtree-logo-name.svg" alt="GumTree" width="400"></h1>
 
-An awesome code differencing tool that you can [integrate with Git](https://github.com/GumTreeDiff/gumtree/wiki/VCS-Integration)!
-
-## Status
+GumTree is a diff tool that understands the syntax of your code. Compared with a line-based diff:
+* the changes follow the structure of the code, not its lines,
+* it finds the code that is moved or renamed, not only deleted and inserted.
 
 [![Build, Test and Deploy GumTree](https://github.com/GumTreeDiff/gumtree/actions/workflows/build-test-gumtree.yml/badge.svg)](https://github.com/GumTreeDiff/gumtree/actions/workflows/build-test-gumtree.yml)
 
-## Description
+![Code diff of a Java file where a method is extracted](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/screenshot-2.png)
 
-GumTree is a syntax-aware diff tool. It improves text-based diff tools in two important ways:
-* the edit actions are always aligned with the syntax,
-* it can detect moved or renamed elements in addition of deleted and inserted code.
+## Quick start
+
+Install GumTree with [Homebrew](https://brew.sh), or [in another way](https://github.com/GumTreeDiff/gumtree/wiki/Getting-Started#install) (ZIP file, Docker, sources):
+
+```
+brew install GumTreeDiff/gumtree/gumtree
+```
+
+Compare two files or two folders, then open http://localhost:4567 in your browser:
+
+```
+gumtree webdiff old.java new.java
+```
+
+Or see your changes in a Git repository:
+
+```
+git config --global difftool.gumtree.cmd 'gumtree webdiff "$LOCAL" "$REMOTE"'
+git difftool -d -t gumtree
+```
 
 ## Documentation
 
-To use GumTree, you can start by consulting the [Getting Started](https://github.com/GumTreeDiff/gumtree/wiki/Getting-Started) page from our [wiki](https://github.com/GumTreeDiff/gumtree/wiki). If you have a question to ask, please use GitHub's [discussions](https://github.com/GumTreeDiff/gumtree/discussions) instead of opening an issue.
+The [wiki](https://github.com/GumTreeDiff/gumtree/wiki) explains how to use GumTree:
+* [Getting started](https://github.com/GumTreeDiff/gumtree/wiki/Getting-Started): install it and read a first diff
+* [Commands](https://github.com/GumTreeDiff/gumtree/wiki/Commands): all the commands, with their options and shortcuts
+* [Git and other tools](https://github.com/GumTreeDiff/gumtree/wiki/VCS-Integration): Git, Jujutsu and GitHub pull requests
+* [Languages](https://github.com/GumTreeDiff/gumtree/wiki/Languages): what GumTree can parse
+* [Java API](https://github.com/GumTreeDiff/gumtree/wiki/GumTree-API): use GumTree in your programs
 
-## Screenshots
+If you have a question, please use the [discussions](https://github.com/GumTreeDiff/gumtree/discussions) instead of opening an issue.
+
+## What it looks like
 
 ### In the browser
 
-`gumtree webdiff` compares two files or two folders. For folders, it lists the changed files and finds the renamed ones:
+`gumtree webdiff` lists the changed files of two folders, and finds the renamed ones:
 
 ![List of the changed files of two folders](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/screenshot-0.png)
 
-The code diff colors the deleted, added, moved and updated code:
-
-![Code diff of a Java file where a method is extracted](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/screenshot-2.png)
-
-The tree diff shows the syntax trees behind it, with the mapped nodes on the same row:
+The tree diff shows the syntax trees behind a diff, with the matched nodes on the same row:
 
 ![Tree diff of the same Java file, above its code](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/tree-diff.png)
 
@@ -40,43 +60,13 @@ The tree diff shows the syntax trees behind it, with the mapped nodes on the sam
 
 ### In a single page
 
-`gumtree htmldiff` writes the diff of two files or two folders in one HTML file, that you can keep or send. It needs no server. With Git, it can show all your changes:
-
-```bash
-git config --global difftool.htmldiff.cmd 'gumtree htmldiff -o diff.html "$LOCAL" "$REMOTE"'
-git difftool --dir-diff --no-prompt --tool=htmldiff main
-```
-
-The page is `diff.html`, at the root of the repository. Until GumTree 5.0 is released, this needs the [nightly version](https://github.com/GumTreeDiff/gumtree/releases/tag/nightly).
+`gumtree htmldiff` writes the diff in one HTML file, that you can keep or send. It can also show the changes of your [pull requests on GitHub](https://github.com/GumTreeDiff/gumtree/wiki/VCS-Integration#github-pull-requests).
 
 ![Diff of the same Java file in an HTML page](https://github.com/GumTreeDiff/gumtree/raw/main/doc/screenshots/htmldiff.png)
 
-## In your pull requests
-
-This GitHub workflow compares each pull request with GumTree:
-
-```yaml
-name: GumTree diff
-on: pull_request
-permissions:
-  contents: read
-jobs:
-  htmldiff:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: GumTreeDiff/gumtree/.github/actions/htmldiff@main
-```
-
-The summary of its run has a link that opens the diff in the browser. Readers must be logged in to GitHub, and the page is deleted after 90 days by default. The [action](.github/actions/htmldiff/action.yml) describes its options.
-
 ## Supported languages
 
-We already deal with a wide range of languages: C, Java, JavaScript, Python, R, Ruby. Click [here](https://github.com/GumTreeDiff/gumtree/wiki/Languages) for more details about the language we support.
-
-More languages are coming soon, if you want to help contact [me](http://www.labri.fr/perso/falleri).
+C, C++, C#, CSS, Go, Groovy, Haskell, Java, JavaScript, JSON, Kotlin, OCaml, PHP, Python, R, Ruby, Rust, Swift, TypeScript, XML, YAML, and [a few others](https://github.com/GumTreeDiff/gumtree/wiki/Languages). You can also [use your own parser](https://github.com/GumTreeDiff/gumtree/wiki/Commands#using-your-own-parser), or [add a language](https://github.com/GumTreeDiff/gumtree/wiki/Tree-sitter-Rules#adding-a-language).
 
 ## Citing GumTree
 
